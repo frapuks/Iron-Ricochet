@@ -6,9 +6,9 @@ const COLMAR = { label: "Colmar", lat: 48.0794, lng: 7.3585 };
 const TOKEN_URL = `/j/${CHAIN_CODE}`;
 const STORY = "Un inconnu m'a aidé à porter mes courses.";
 
-// Serial, in file order: all three tests share CHAIN_CODE. Tests 2 and 3 run on the
-// chain test 1 builds (passage mode), and test 3 adds a passage, which would break
-// test 1's "Lancer la chaîne" and ordinal checks if it ran first.
+// Serial, in file order: every test here shares CHAIN_CODE. The later tests run on the
+// chain test 1 builds (passage mode), and tests 3 and 4 add passages, which would break
+// test 1's "Lancer la chaîne" and ordinal checks if they ran first.
 test.describe.configure({ mode: "serial" });
 
 async function newActor(browser: Browser, geolocation = true): Promise<{ context: BrowserContext; page: Page }> {
