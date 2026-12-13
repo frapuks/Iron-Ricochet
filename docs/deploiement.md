@@ -1,0 +1,106 @@
+# Déployer Ricochet sur le Raspberry Pi
+
+Ce guide est pour toi, le porteur du projet. L'image Docker est construite par GitHub Actions : on ne compile jamais sur le Pi.
+
+## 1. Vérifier que le Pi est en 64 bits
+
+```bash
+uname -m                    # doit afficher : aarch64
+dpkg --print-architecture   # doit afficher : arm64
+```
+
+Si tu vois `armv7l` ou `armhf`, le système est en 32 bits : il faut réinstaller un Raspberry Pi OS 64 bits.
+
+## 2. Installer Docker
+
+```bash
+curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker $USER   # puis déconnecte-toi et reconnecte-toi
+docker compose version
+```
+
+Conseil : fais tourner la base sur un SSD (USB ou NVMe) plutôt que sur la carte SD, qui s'use vite avec les écritures de PostgreSQL.
+
+## 3. Se connecter à GHCR
+
+Tant que le dépôt est privé, l'image aussi : il faut un jeton GitHub pour la télécharger.
+
+1. Sur GitHub : Settings > Developer settings > Personal access tokens, crée un jeton (classic) avec **uniquement** la permission `read:packages`.
+2. Sur le Pi :
+
+```bash
+echo "TON_JETON" | docker login ghcr.io -u frapuks --password-stdin
+```
+
+Quand le dépôt sera public, cette étape ne sera plus nécessaire.
+
+## 4. Copier les fichiers sur le Pi
+
+Crée un dossier, par exemple `~/ricochet`, et copie dedans **uniquement** :
+
+- `docker-compose.yml`
+- `scripts/backup-db.sh` (dans `~/ricochet/scripts/`, puis `chmod +x scripts/backup-db.sh`)
+
+Ne copie **jamais** `docker-compose.override.yml` : c'est un fichier pour le développement, il ouvre le port de la base sur le réseau. Docker Compose le charge tout seul s'il est présent à côté.
+
+Crée ensuite le fichier `.env` à partir de `.env.example` :
+
+```bash
+cd ~/ricochet
+nano .env
+```
+
+À renseigner :
+
+- `POSTGRES_USER`, `POSTGRES_DB` : tu peux garder `ricochet`.
+- `POSTGRES_PASSWORD` : un mot de passe fort, avec **seulement des lettres et des chiffres** (il est placé dans une URL). Par exemple : `openssl rand -hex 24`.
+- `APP_PORT` : le port choisi pour le site sur le Pi.
+- `BACKUP_DIR`, `BACKUP_KEEP_DAYS`, `BACKUP_RCLONE_REMOTE` : voir la section sauvegarde.
+
+Le fichier `.env` ne doit jamais être envoyé sur GitHub.
+
+## 5. Démarrer
+
+```bash
+cd ~/ricochet
+docker compose pull && docker compose up -d
+docker compose ps
+```
+
+Le conteneur `app` attend que la base soit prête, applique les migrations, puis démarre. Teste : `curl http://localhost:APP_PORT/api/health` doit répondre `{"status":"ok"}`.
+
+## 6. Mettre à jour
+
+C'est la même commande :
+
+```bash
+cd ~/ricochet
+docker compose pull && docker compose up -d
+```
+
+Chaque version fusionnée sur `main` (une fois la CI verte) produit une nouvelle image `latest`, aussi taguée `sha-<court>`. Pour figer une version précise, mets `IMAGE_TAG=sha-abc1234` dans `.env`.
+
+## 7. Sauvegarde nocturne
+
+Le script `scripts/backup-db.sh` fait un `pg_dump` dans `BACKUP_DIR`, garde `BACKUP_KEEP_DAYS` jours de sauvegardes, puis copie le fichier hors du Pi avec `rclone`.
+
+1. Installe et configure rclone : `sudo apt install rclone && rclone config` (crée un remote, par exemple `monremote`).
+2. Dans `.env`, mets par exemple `BACKUP_RCLONE_REMOTE=monremote:ricochet-backups`.
+3. Teste à la main : `~/ricochet/scripts/backup-db.sh; echo $?`. Code `0` : tout va bien. Code `2` : la sauvegarde existe sur le Pi mais il n'y a pas de copie hors du Pi (`BACKUP_RCLONE_REMOTE` vide).
+4. Ajoute la ligne cron (`crontab -e`) :
+
+```cron
+30 3 * * * /home/pi/ricochet/scripts/backup-db.sh >> /var/log/ricochet-backup.log 2>&1
+```
+
+Adapte le chemin. Si `/var/log/ricochet-backup.log` n'est pas modifiable par ton utilisateur, crée-le d'abord avec `sudo touch` puis `sudo chown $USER`.
+
+## 8. Restaurer une sauvegarde
+
+```bash
+cd ~/ricochet
+docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < backups/ricochet-AAAA-MM-JJ.dump
+docker compose restart app
+```
+
+Si le fichier est sur un autre support, récupère-le d'abord avec `rclone copy monremote:ricochet-backups/ricochet-AAAA-MM-JJ.dump backups/`.

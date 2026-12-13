@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Nightly PostgreSQL backup for Ricochet. Meant to be run by cron on the Pi.
+# Exit codes: 0 = dump done and copied off the Pi, 2 = dump done but no off-Pi copy configured.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMPOSE_DIR="$(cd "${COMPOSE_DIR:-$SCRIPT_DIR/..}" && pwd)"
+ENV_FILE="$COMPOSE_DIR/.env"
+
+# Values already set in the environment win over .env (read without sourcing, so nothing is echoed).
+get_env() {
+  local key="$1" line
+  if [ -n "${!key:-}" ]; then printf '%s' "${!key}"; return; fi
+  [ -f "$ENV_FILE" ] || return 0
+  line="$(grep -E "^${key}=" "$ENV_FILE" | tail -n 1 || true)"
+  line="${line#*=}"
+  line="${line%\"}"; line="${line#\"}"
+  printf '%s' "$line"
+}
+
+POSTGRES_USER="$(get_env POSTGRES_USER)"
+POSTGRES_DB="$(get_env POSTGRES_DB)"
+BACKUP_DIR="$(get_env BACKUP_DIR)"
+BACKUP_KEEP_DAYS="$(get_env BACKUP_KEEP_DAYS)"
+BACKUP_RCLONE_REMOTE="$(get_env BACKUP_RCLONE_REMOTE)"
+
+: "${POSTGRES_USER:?POSTGRES_USER missing (set it in $ENV_FILE)}"
+: "${POSTGRES_DB:?POSTGRES_DB missing (set it in $ENV_FILE)}"
+BACKUP_DIR="${BACKUP_DIR:-backups}"
+case "$BACKUP_DIR" in /*) ;; *) BACKUP_DIR="$COMPOSE_DIR/${BACKUP_DIR#./}" ;; esac
+BACKUP_KEEP_DAYS="${BACKUP_KEEP_DAYS:-14}"
+
+mkdir -p "$BACKUP_DIR"
+BACKUP_DIR="$(cd "$BACKUP_DIR" && pwd)"
+FILE="$BACKUP_DIR/ricochet-$(date +%F).dump"
+TMP="$FILE.part"
+
+compose() {
+  docker compose --project-directory "$COMPOSE_DIR" -f "$COMPOSE_DIR/docker-compose.yml" "$@"
+}
+
+trap 'rm -f "$TMP"' EXIT
+compose exec -T db pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB" > "$TMP"
+[ -s "$TMP" ] || { echo "backup-db: dump is empty" >&2; exit 1; }
+mv "$TMP" "$FILE"
+echo "backup-db: wrote $FILE"
+
+find "$BACKUP_DIR" -maxdepth 1 -name 'ricochet-*.dump' -mtime "+$BACKUP_KEEP_DAYS" -delete
+
+if [ -n "$BACKUP_RCLONE_REMOTE" ]; then
+  rclone copy "$FILE" "$BACKUP_RCLONE_REMOTE"
+  echo "backup-db: copied to $BACKUP_RCLONE_REMOTE"
+else
+  echo "backup-db: WARNING no off-Pi copy (BACKUP_RCLONE_REMOTE is not set), the backup only exists on the Pi" >&2
+  exit 2
+fi

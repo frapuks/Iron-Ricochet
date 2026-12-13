@@ -48,8 +48,8 @@ Principe fondateur : **rien à gagner**. Pas de points, de classement, de badges
 
 Plan détaillé : section 15 de `docs/conception.md`.
 
-1. Socle : **à démarrer**
-2. Jetons
+1. Socle : **code terminé**, en attente du déploiement sur le Pi
+2. Jetons : **à démarrer**
 3. Réclamation (à la fin de ce lot, une chaîne fonctionne sans compte)
 4. Comptes
 5. Modération
@@ -62,3 +62,4 @@ Mettre à jour cette liste à la fin de chaque lot.
 
 - Licence open source : AGPL-3.0 recommandée, à confirmer avant de rendre le dépôt public.
 - Nom de domaine, service d'emails (Brevo envisagé), durées de conservation des données.
+- Destination de la sauvegarde hors du Pi (remote rclone : quel service, quel compte).
