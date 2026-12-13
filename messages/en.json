@@ -231,5 +231,25 @@
       "invalid": "Write between 3 and 1000 characters.",
       "busy": "This token is in high demand right now. Try again in a moment."
     }
+  },
+  "emails": {
+    "hello": "Hello {pseudonym},",
+    "open": "Open the link",
+    "signature": "Ricochet",
+    "verifyEmail": {
+      "subject": "Confirm your email address",
+      "intro": "Confirm your address to get alerts about your tokens later:",
+      "outro": "This link is valid for 7 days."
+    },
+    "resetPassword": {
+      "subject": "Your link to change your password",
+      "intro": "To choose a new password, open this link. It is valid for 1 hour.",
+      "outro": "If you didn't ask for this, ignore this email: your password stays the same."
+    },
+    "changeEmail": {
+      "subject": "Confirm your new email address",
+      "intro": "To use this address on Ricochet, open this link. It is valid for 24 hours.",
+      "outro": "If you didn't ask for this, ignore this email."
+    }
   }
 }

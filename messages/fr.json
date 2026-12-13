@@ -231,5 +231,25 @@
       "invalid": "Écris entre 3 et 1000 caractères.",
       "busy": "Le jeton est très demandé en ce moment. Réessaie dans un instant."
     }
+  },
+  "emails": {
+    "hello": "Bonjour {pseudonym},",
+    "open": "Ouvrir le lien",
+    "signature": "Ricochet",
+    "verifyEmail": {
+      "subject": "Confirme ton adresse email",
+      "intro": "Confirme ton adresse pour recevoir plus tard les alertes de tes jetons :",
+      "outro": "Ce lien est valable 7 jours."
+    },
+    "resetPassword": {
+      "subject": "Ton lien pour changer de mot de passe",
+      "intro": "Pour choisir un nouveau mot de passe, ouvre ce lien. Il est valable 1 heure.",
+      "outro": "Si tu n'as rien demandé, ignore cet email : ton mot de passe ne change pas."
+    },
+    "changeEmail": {
+      "subject": "Confirme ta nouvelle adresse email",
+      "intro": "Pour utiliser cette adresse sur Ricochet, ouvre ce lien. Il est valable 24 heures.",
+      "outro": "Si tu n'as rien demandé, ignore cet email."
+    }
   }
 }
