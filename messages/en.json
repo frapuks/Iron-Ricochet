@@ -73,12 +73,13 @@
       "start": "Start: {city}",
       "today": "Today: {city}",
       "aria": "Journey map: {cities}",
-      "attribution": "© OpenStreetMap"
+      "attribution": "OpenStreetMap"
     },
     "history": {
       "title": "Its journey",
       "giverNote": "A word from {name}, who gave the token",
       "startPoint": "Starting point",
+      "quote": "“{text}”",
       "hidden": "This story was hidden by moderation.",
       "showPrevious": "{count, plural, one {Show the previous stop} other {Show the # previous stops}}"
     },

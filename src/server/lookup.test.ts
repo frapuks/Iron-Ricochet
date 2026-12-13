@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { lookupTokenCode } from "./lookup";
 import { LOOKUP_LIMIT } from "./lookup-limit";
@@ -14,10 +14,10 @@ describe.skipIf(!run)("lookupTokenCode", () => {
   const existing = "KKUP-TEST-2345";
   const unknown = (i: number) => `UNKN-${"ABCDEFGHJKMNPQRSTUVWXYZ"[i]}222-2345`;
 
-  async function seed() {
+  beforeAll(async () => {
     const batch = await db.batch.create({ data: { name: batchName, quantity: 1 } });
     await db.token.create({ data: { code: existing, batchId: batch.id } });
-  }
+  });
 
   afterAll(async () => {
     await db.tokenLookupFailure.deleteMany({ where: { deviceId: { startsWith: prefix } } });
@@ -26,7 +26,6 @@ describe.skipIf(!run)("lookupTokenCode", () => {
   });
 
   it("finds an existing token typed in lowercase and returns the canonical code", async () => {
-    await seed();
     const result = await lookupTokenCode("kkup test2345", newDevice());
     expect(result).toEqual({ ok: true, code: existing });
   });

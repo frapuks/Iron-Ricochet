@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 export const TOKEN_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
 // Largest multiple of the alphabet size that fits in a byte (31 * 8 = 248).
@@ -36,15 +34,6 @@ export function normalizeTokenCode(input: string): string | null {
   }
   return `${compact.slice(0, 4)}-${compact.slice(4, 8)}-${compact.slice(8, 12)}`;
 }
-
-export const tokenCodeSchema = z.string().transform((value, ctx) => {
-  const code = normalizeTokenCode(value);
-  if (code === null) {
-    ctx.addIssue({ code: "custom", message: "lookup.malformed" });
-    return z.NEVER;
-  }
-  return code;
-});
 
 export function parseScannedText(text: string): string | null {
   const trimmed = text.trim();

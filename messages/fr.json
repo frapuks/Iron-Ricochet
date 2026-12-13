@@ -73,12 +73,13 @@
       "start": "Départ : {city}",
       "today": "Aujourd'hui : {city}",
       "aria": "Carte du voyage : {cities}",
-      "attribution": "© OpenStreetMap"
+      "attribution": "OpenStreetMap"
     },
     "history": {
       "title": "Son voyage",
       "giverNote": "Le mot de {name}, qui a donné le jeton",
       "startPoint": "Point de départ",
+      "quote": "« {text} »",
       "hidden": "Ce récit a été masqué par la modération.",
       "showPrevious": "{count, plural, one {Voir le passage précédent} other {Voir les # passages précédents}}"
     },

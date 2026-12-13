@@ -33,7 +33,7 @@ export default function JourneyMap({
     });
     map.attributionControl.setPrefix(false);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution,
+      attribution: `© <a href="https://www.openstreetmap.org/copyright">${attribution}</a>`,
       maxZoom: 19,
     }).addTo(map);
 

@@ -3,7 +3,6 @@ import {
   generateTokenCode,
   normalizeTokenCode,
   parseScannedText,
-  tokenCodeSchema,
 } from "./token-code";
 
 describe("generateTokenCode", () => {
@@ -47,19 +46,6 @@ describe("normalizeTokenCode", () => {
     ["\u00df\u00df\u00df\u00df-2QXM-H8TB", null],
   ])("normalizeTokenCode(%j) = %j", (i, o) => {
     expect(normalizeTokenCode(i)).toBe(o);
-  });
-});
-
-describe("tokenCodeSchema", () => {
-  it("canonicalizes a valid code", () => {
-    expect(tokenCodeSchema.parse("4f7k2qxmh8tb")).toBe("4F7K-2QXM-H8TB");
-  });
-  it("rejects a malformed code with the lookup.malformed key", () => {
-    const result = tokenCodeSchema.safeParse("4F7K-2QXM-H8T0");
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0].message).toBe("lookup.malformed");
-    }
   });
 });
 

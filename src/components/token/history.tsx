@@ -6,7 +6,7 @@ import { HistoryCollapse } from "./history-collapse";
 function StoryText({ story, className }: { story: StoryView; className: string }) {
   const t = useTranslations("token.history");
   if (story.hidden) return <p className="text-sm text-ink-muted">{t("hidden")}</p>;
-  return <p lang={story.language} className={className}>« {story.text} »</p>;
+  return <p lang={story.language} className={className}>{t("quote", { text: story.text })}</p>;
 }
 
 function PassageCard({ passage }: { passage: PassageView }) {

@@ -49,7 +49,7 @@ Principe fondateur : **rien à gagner**. Pas de points, de classement, de badges
 Plan détaillé : section 15 de `docs/conception.md`.
 
 1. Socle : **code terminé**, en attente du déploiement sur le Pi
-2. Jetons : **terminé**
+2. Jetons : **code terminé**, à valider par une impression et un scan au téléphone
 3. Réclamation : **à démarrer** (à la fin de ce lot, une chaîne fonctionne sans compte)
 4. Comptes
 5. Modération

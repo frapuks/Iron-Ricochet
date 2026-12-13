@@ -10,7 +10,13 @@ test.describe("admin tokens", () => {
   });
 
   test.describe("with credentials", () => {
-    test.skip(!user || !password, "Set ADMIN_USER and ADMIN_PASSWORD to run the admin e2e test.");
+    if (process.env.CI) {
+      test.beforeAll(() => {
+        if (!user || !password) throw new Error("ADMIN_USER and ADMIN_PASSWORD must be set in CI.");
+      });
+    } else {
+      test.skip(!user || !password, "Set ADMIN_USER and ADMIN_PASSWORD to run the admin e2e test.");
+    }
     test.use({ httpCredentials: { username: user ?? "", password: password ?? "" } });
 
     test("creates a batch and downloads its PDF", async ({ page }) => {
