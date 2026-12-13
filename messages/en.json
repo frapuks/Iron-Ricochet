@@ -102,5 +102,19 @@
       "step4Title": "They pass it on",
       "step4Text": "With a good deed of their own."
     }
+  },
+  "lookup": {
+    "label": "I have a token",
+    "placeholder": "4F7K-2QXM-H8TB",
+    "submit": "See the token",
+    "hint": "Enter the 12 characters of the code.",
+    "malformed": "This code is not valid. It has 12 characters.",
+    "notFound": "No token has this code.",
+    "blocked": "Too many attempts. Try again at {time}."
+  },
+  "qr": {
+    "notRicochet": "This QR code is not a Ricochet token.",
+    "noCamera": "No access to the camera. Enter the code instead.",
+    "videoLabel": "Camera preview"
   }
 }

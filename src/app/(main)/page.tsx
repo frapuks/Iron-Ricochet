@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { TokenCodeForm } from "@/components/token-code-form";
 
 const STEPS = ["1", "2", "3", "4"] as const;
 
@@ -7,6 +8,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col gap-8 pt-5">
       <h1 className="font-serif text-[40px] leading-[46px] font-normal">{t("title")}</h1>
+      <TokenCodeForm id="home-code" />
       <section className="flex flex-col gap-4 rounded-[28px] bg-soft px-5 py-6">
         <h2 className="font-serif text-2xl font-normal">{t("howItWorksTitle")}</h2>
         <ol className="grid grid-cols-2 gap-2.5">
