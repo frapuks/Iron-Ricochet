@@ -45,6 +45,26 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ricochet
+          POSTGRES_PASSWORD: ci-password
+          POSTGRES_DB: ricochet
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ricochet -d ricochet"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ricochet:ci-password@localhost:5432/ricochet
+      APP_URL: http://127.0.0.1:3000
+      # Test-only credentials for the e2e admin spec, not secrets.
+      ADMIN_USER: e2e-admin
+      ADMIN_PASSWORD: e2e-password
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,6 +72,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npx prisma migrate deploy
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
         env:

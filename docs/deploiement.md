@@ -44,7 +44,7 @@ Crée un dossier, par exemple `~/ricochet`, et copie dedans **uniquement** :
 
 Ne copie **jamais** `docker-compose.override.yml` : c'est un fichier pour le développement, il ouvre le port de la base sur le réseau. Docker Compose le charge tout seul s'il est présent à côté.
 
-Crée ensuite le fichier `.env` à partir de `.env.example` (`cp .env.example .env`). Sur le Pi, `DB_PORT` et `DATABASE_URL` ne servent pas : Docker Compose construit lui-même l'adresse de la base pour l'app. Il te faut : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_PORT`, `IMAGE_TAG` et les variables `BACKUP_*`.
+Crée ensuite le fichier `.env` à partir de `.env.example` (`cp .env.example .env`). Sur le Pi, `DB_PORT` et `DATABASE_URL` ne servent pas : Docker Compose construit lui-même l'adresse de la base pour l'app. Il te faut : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_PORT`, `APP_URL`, `ADMIN_USER`, `ADMIN_PASSWORD`, `IMAGE_TAG` et les variables `BACKUP_*`.
 
 
 ```bash
@@ -57,9 +57,13 @@ nano .env
 - `POSTGRES_USER`, `POSTGRES_DB` : tu peux garder `ricochet`.
 - `POSTGRES_PASSWORD` : un mot de passe fort, avec **seulement des lettres et des chiffres** (il est placé dans une URL). Par exemple : `openssl rand -hex 24`.
 - `APP_PORT` : le port choisi pour le site sur le Pi.
+- `APP_URL` : l’adresse publique du site en https, **sans barre oblique à la fin** (par exemple `https://ricochet.exemple.fr`). Elle sert à fabriquer les QR codes imprimés : si elle est fausse, les jetons renvoient vers la mauvaise adresse.
+- `ADMIN_USER`, `ADMIN_PASSWORD` : l’identifiant et le mot de passe de l’espace admin. **Sans mot de passe, l’admin reste fermé** (erreur 401 pour tout le monde). Choisis un mot de passe fort, par exemple `openssl rand -hex 24`.
 - `BACKUP_DIR`, `BACKUP_KEEP_DAYS`, `BACKUP_RCLONE_REMOTE` : voir la section sauvegarde.
 
 Le site doit être servi derrière ton reverse proxy HTTPS existant. Ce proxy doit transmettre les en-têtes `Host` et `X-Forwarded-Host` (les actions serveur de Next.js comparent l'origine de la requête à l'hôte, et le HTTPS sera nécessaire pour les notifications Web Push). Si le proxy tourne sur le Pi lui-même, mets `APP_BIND=127.0.0.1` dans `.env` : le port de l'app n'est alors plus joignable depuis le réseau, seulement depuis le Pi.
+
+Le scanner de QR code utilise la caméra, que les navigateurs bloquent hors HTTPS. Sans HTTPS, la page propose de saisir le code à la main à la place.
 
 Le fichier `.env` ne doit jamais être envoyé sur GitHub.
 
@@ -72,6 +76,12 @@ docker compose ps
 ```
 
 Le conteneur `app` attend que la base soit prête, applique les migrations, puis démarre. Teste : `curl http://localhost:APP_PORT/api/health` doit répondre `{"status":"ok"}`.
+
+### Espace admin et impression des jetons
+
+L’admin est à `<APP_URL>/admin` : le navigateur affiche sa fenêtre de connexion, saisis `ADMIN_USER` et `ADMIN_PASSWORD`. Dans « Jetons », crée un lot puis télécharge son PDF.
+
+Avant d’imprimer un grand lot, imprime une seule feuille du PDF et scanne un QR code avec un vrai téléphone : tu dois arriver sur la bonne page du jeton.
 
 ## 6. Mettre à jour
 
