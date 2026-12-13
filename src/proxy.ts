@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEVICE_COOKIE } from "@/lib/device";
+import { DEVICE_COOKIE, isValidDeviceId, shouldUseSecureCookie } from "@/lib/device-cookie";
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 /** Gives every browser an anonymous device id (used for the lookup rate limit). */
 function withDeviceCookie(request: NextRequest): NextResponse {
-  if (request.cookies.has(DEVICE_COOKIE)) return NextResponse.next();
+  if (isValidDeviceId(request.cookies.get(DEVICE_COOKIE)?.value)) return NextResponse.next();
 
   const deviceId = crypto.randomUUID();
   // Forward the cookie on the request so Server Components see it on the first visit.
@@ -14,7 +14,7 @@ function withDeviceCookie(request: NextRequest): NextResponse {
   response.cookies.set(DEVICE_COOKIE, deviceId, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: shouldUseSecureCookie(process.env),
     maxAge: ONE_YEAR_SECONDS,
     path: "/",
   });
