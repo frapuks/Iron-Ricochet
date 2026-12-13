@@ -1,5 +1,11 @@
 # syntax=docker/dockerfile:1
-FROM node:24-bookworm-slim AS deps
+# Shared base: OpenSSL 3 must be present before Prisma is installed, so that npm fetches
+# the openssl-3.0.x schema engine (the one the runner needs) instead of the 1.1.x one.
+FROM node:24-bookworm-slim AS base
+RUN apt-get update -y && apt-get install -y --no-install-recommends openssl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+FROM base AS deps
 WORKDIR /app
 # prisma/ and prisma.config.ts are needed because postinstall runs `prisma generate`.
 COPY package.json package-lock.json ./
@@ -9,12 +15,13 @@ RUN npm ci
 
 # Minimal install of the Prisma CLI (and what prisma.config.ts imports), pinned to
 # the versions locked in the project, used only to run migrations at startup.
-FROM node:24-bookworm-slim AS migrate
+FROM base AS migrate
 WORKDIR /migrate
 COPY --from=deps /app/node_modules/prisma/package.json /tmp/prisma.json
 COPY --from=deps /app/node_modules/dotenv/package.json /tmp/dotenv.json
 RUN node -e 'const v=f=>require(f).version;require("fs").writeFileSync("package.json",JSON.stringify({private:true,dependencies:{prisma:v("/tmp/prisma.json"),dotenv:v("/tmp/dotenv.json")}}))' \
- && npm install --omit=dev --no-audit --no-fund
+ && npm install --omit=dev --no-audit --no-fund \
+ && ls node_modules/@prisma/engines | grep -q "openssl-3.0.x"
 COPY prisma ./prisma
 COPY prisma.config.ts ./
 
@@ -26,13 +33,11 @@ COPY . .
 # src/generated is git-ignored and excluded from the context: generate it here.
 RUN npx prisma generate && npm run build
 
-FROM node:24-bookworm-slim AS runner
+FROM base AS runner
 WORKDIR /app
-# Prisma's schema engine needs OpenSSL, which the slim image does not ship.
-RUN apt-get update -y && apt-get install -y --no-install-recommends openssl \
- && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
+    PRISMA_HIDE_UPDATE_MESSAGE=1 \
     HOSTNAME=0.0.0.0 \
     PORT=3000
 COPY --from=build --chown=node:node /app/.next/standalone ./
