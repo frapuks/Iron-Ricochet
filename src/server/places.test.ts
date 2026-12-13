@@ -3,6 +3,7 @@ import {
   PlacesBusyError,
   PlacesUnavailableError,
   __resetPlacesForTests,
+  __waitingForTests,
   reversePlace,
   searchPlaces,
 } from "./places";
@@ -128,5 +129,51 @@ describe("places", () => {
     const a = reversePlace(0, 0, "fr");
     await vi.advanceTimersByTimeAsync(0);
     expect(await a).toBeNull();
+  });
+
+  it("shares one upstream call between concurrent identical searches", async () => {
+    const a = searchPlaces("Lille", "fr");
+    const b = searchPlaces("lille", "fr");
+    await vi.advanceTimersByTimeAsync(2000);
+    const [ra, rb] = await Promise.all([a, b]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(ra).toEqual(rb);
+    expect(ra).not.toBe(rb);
+  });
+
+  it("returns copies of cached arrays", async () => {
+    fetchMock.mockImplementation(() => ok([{ lat: "1", lon: "2", address: { city: "A" } }]));
+    const a = searchPlaces("zz", "fr");
+    await vi.advanceTimersByTimeAsync(0);
+    (await a)[0].label = "mutated";
+    expect((await searchPlaces("zz", "fr"))[0].label).toBe("A");
+  });
+
+  it("still waits 1000 ms after the start of a failed call", async () => {
+    const starts: number[] = [];
+    fetchMock.mockImplementation(() => {
+      starts.push(performance.now());
+      return starts.length === 1
+        ? Promise.resolve(new Response("x", { status: 500 }))
+        : ok([]);
+    });
+    const a = searchPlaces("fail", "fr");
+    const failed = expect(a).rejects.toBeInstanceOf(PlacesUnavailableError);
+    const b = searchPlaces("next", "fr");
+    await vi.advanceTimersByTimeAsync(3000);
+    await failed;
+    await b;
+    expect(starts[1] - starts[0]).toBeGreaterThanOrEqual(1000);
+  });
+
+  it("returns the waiting count to 0 after the queue drains", async () => {
+    const calls = Array.from({ length: 20 }, (_, i) => searchPlaces(`d${i}`, "fr"));
+    expect(__waitingForTests()).toBe(20);
+    await vi.advanceTimersByTimeAsync(25000);
+    await Promise.all(calls);
+    expect(__waitingForTests()).toBe(0);
+    const again = searchPlaces("again", "fr");
+    await vi.advanceTimersByTimeAsync(1000);
+    await expect(again).resolves.toEqual([]);
   });
 });

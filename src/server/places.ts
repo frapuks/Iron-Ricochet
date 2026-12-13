@@ -24,16 +24,36 @@ export class PlacesUnavailableError extends Error {
   }
 }
 
-let chain: Promise<unknown> = Promise.resolve();
-let waiting = 0;
-let lastStart = 0;
-const cache = new Map<string, unknown>();
+// State lives on globalThis so every route bundle in the process shares one throttle.
+type PlacesState = {
+  chain: Promise<unknown>;
+  waiting: number;
+  lastStart: number;
+  cache: Map<string, unknown>;
+  inflight: Map<string, Promise<unknown>>;
+};
+const STATE_KEY = Symbol.for("ricochet.places.state");
+const g = globalThis as unknown as Record<symbol, PlacesState | undefined>;
+
+function freshState(): PlacesState {
+  return {
+    chain: Promise.resolve(),
+    waiting: 0,
+    lastStart: Number.NEGATIVE_INFINITY,
+    cache: new Map(),
+    inflight: new Map(),
+  };
+}
+function state(): PlacesState {
+  return (g[STATE_KEY] ??= freshState());
+}
 
 export function __resetPlacesForTests() {
-  chain = Promise.resolve();
-  waiting = 0;
-  lastStart = 0;
-  cache.clear();
+  g[STATE_KEY] = freshState();
+}
+
+export function __waitingForTests(): number {
+  return state().waiting;
 }
 
 function baseUrl(): string {
@@ -50,6 +70,7 @@ function userAgent(): string {
 }
 
 function remember<T>(key: string, value: T): T {
+  const { cache } = state();
   cache.delete(key);
   cache.set(key, value);
   if (cache.size > CACHE_SIZE) {
@@ -63,17 +84,32 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 /** One process-wide queue: upstream requests start at least 1 s apart. */
 function enqueue<T>(task: () => Promise<T>): Promise<T> {
-  if (waiting >= MAX_WAITING) return Promise.reject(new PlacesBusyError());
-  waiting++;
-  const run = chain.then(async () => {
-    const wait = lastStart + MIN_INTERVAL_MS - Date.now();
+  const st = state();
+  if (st.waiting >= MAX_WAITING) return Promise.reject(new PlacesBusyError());
+  st.waiting++;
+  const run = st.chain.then(async () => {
+    const wait = st.lastStart + MIN_INTERVAL_MS - performance.now();
     if (wait > 0) await sleep(wait);
-    lastStart = Date.now();
-    waiting--;
+    st.lastStart = performance.now();
+    st.waiting--;
     return task();
   });
-  chain = run.catch(() => undefined);
+  st.chain = run.catch(() => undefined);
   return run;
+}
+
+/** Cache hit, or share an identical in-flight lookup, or run it through the queue. */
+async function cached<T>(key: string, load: () => Promise<T>, copy: (v: T) => T): Promise<T> {
+  const st = state();
+  if (st.cache.has(key)) return copy(st.cache.get(key) as T);
+  let pending = st.inflight.get(key) as Promise<T> | undefined;
+  if (!pending) {
+    pending = load()
+      .then((v) => remember(key, v))
+      .finally(() => st.inflight.delete(key));
+    st.inflight.set(key, pending);
+  }
+  return copy(await pending);
 }
 
 async function fetchJson(path: string): Promise<unknown> {
@@ -113,51 +149,52 @@ function toPlace(raw: Raw): Place | null {
   return { label, lat, lng };
 }
 
-export async function searchPlaces(query: string, locale: PlaceLocale): Promise<Place[]> {
+export function searchPlaces(query: string, locale: PlaceLocale): Promise<Place[]> {
   const key = `search:${locale}:${query.trim().toLowerCase()}`;
-  const hit = cache.get(key) as Place[] | undefined;
-  if (hit) return hit;
-
-  const params = new URLSearchParams({
-    format: "jsonv2",
-    addressdetails: "1",
-    limit: "5",
-    featureType: "settlement",
-    "accept-language": locale,
-    q: query.trim(),
-  });
-  const data = await enqueue(() => fetchJson(`/search?${params}`));
-  if (!Array.isArray(data)) throw new PlacesUnavailableError("Unexpected upstream response");
-
-  const seen = new Set<string>();
-  const places: Place[] = [];
-  for (const raw of data as Raw[]) {
-    const place = toPlace(raw);
-    if (!place || seen.has(place.label)) continue;
-    seen.add(place.label);
-    places.push(place);
-  }
-  return remember(key, places);
+  return cached(
+    key,
+    async () => {
+      const params = new URLSearchParams({
+        format: "jsonv2",
+        addressdetails: "1",
+        limit: "5",
+        featureType: "settlement",
+        "accept-language": locale,
+        q: query.trim(),
+      });
+      const data = await enqueue(() => fetchJson(`/search?${params}`));
+      if (!Array.isArray(data)) throw new PlacesUnavailableError("Unexpected upstream response");
+      const seen = new Set<string>();
+      const places: Place[] = [];
+      for (const raw of data as Raw[]) {
+        const place = toPlace(raw);
+        if (!place || seen.has(place.label)) continue;
+        seen.add(place.label);
+        places.push(place);
+      }
+      return places;
+    },
+    (places) => places.map((p) => ({ ...p })),
+  );
 }
 
-export async function reversePlace(
-  lat: number,
-  lng: number,
-  locale: PlaceLocale,
-): Promise<Place | null> {
+export function reversePlace(lat: number, lng: number, locale: PlaceLocale): Promise<Place | null> {
   const key = `reverse:${locale}:${lat.toFixed(3)},${lng.toFixed(3)}`;
-  if (cache.has(key)) return cache.get(key) as Place | null;
-
-  const params = new URLSearchParams({
-    format: "jsonv2",
-    addressdetails: "1",
-    zoom: "10",
-    lat: String(lat),
-    lon: String(lng),
-    "accept-language": locale,
-  });
-  const data = (await enqueue(() => fetchJson(`/reverse?${params}`))) as Raw & { error?: string };
-  if (!data || typeof data !== "object") throw new PlacesUnavailableError("Unexpected upstream response");
-  const place = data.error ? null : toPlace(data);
-  return remember(key, place);
+  return cached<Place | null>(
+    key,
+    async () => {
+      const params = new URLSearchParams({
+        format: "jsonv2",
+        addressdetails: "1",
+        zoom: "10",
+        lat: String(lat),
+        lon: String(lng),
+        "accept-language": locale,
+      });
+      const data = (await enqueue(() => fetchJson(`/reverse?${params}`))) as Raw & { error?: string };
+      if (!data || typeof data !== "object") throw new PlacesUnavailableError("Unexpected upstream response");
+      return data.error ? null : toPlace(data);
+    },
+    (p) => (p ? { ...p } : null),
+  );
 }
