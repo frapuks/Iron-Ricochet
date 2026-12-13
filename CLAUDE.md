@@ -17,7 +17,7 @@ Principe fondateur : **rien à gagner**. Pas de points, de classement, de badges
 - React Hook Form + Zod (validation partagée navigateur / serveur)
 - next-intl (FR par défaut, EN dès la V1)
 - Leaflet + OpenStreetMap
-- pnpm, Vitest (unitaires), Playwright (parcours clés : scan, réclamation, signalement)
+- npm, Vitest (unitaires), Playwright (parcours clés : scan, réclamation, signalement)
 
 ## Conventions
 

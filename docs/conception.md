@@ -1002,7 +1002,7 @@ Les lots 1 à 3 s'enchaînent dans l'ordre : à la fin du lot 3, l'idée est dé
 - **Open source** : le code est public. Aucun secret dans le dépôt (mots de passe, clés, ports et adresses du Raspberry Pi restent dans des fichiers `.env` non versionnés). Licence à choisir avant de rendre le dépôt public.
 - **Développeur unique** : pas de règles de relecture obligatoire ; vérifications automatiques (lint, types, tests) sur chaque pull request.
 - **Langue** : code, noms de tables, commentaires et messages de commit en anglais ; interface en français et en anglais.
-- **Outils** : pnpm (paquets), Vitest (tests unitaires), Playwright (parcours clés : scan, réclamation, signalement).
+- **Outils** : npm (paquets), Vitest (tests unitaires), Playwright (parcours clés : scan, réclamation, signalement).
 
 Correspondance des noms du modèle de données :
 
