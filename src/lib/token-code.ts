@@ -26,8 +26,11 @@ export function generateTokenCode(
 }
 
 export function normalizeTokenCode(input: string): string | null {
-  const compact = input.replace(/[\s-]/g, "").toUpperCase();
-  if (compact.length !== CODE_LENGTH) return null;
+  // Typographic dashes are treated like "-"; non-ASCII is rejected before
+  // uppercasing (so "ß" or "ſ" can never fold into a valid letter).
+  const stripped = input.replace(/[\s\-\u2010-\u2015\u2212]/g, "");
+  if (!/^[A-Za-z0-9]{12}$/.test(stripped)) return null;
+  const compact = stripped.toUpperCase();
   for (const c of compact) {
     if (!TOKEN_ALPHABET.includes(c)) return null;
   }
@@ -53,6 +56,12 @@ export function parseScannedText(text: string): string | null {
   } catch {
     return null;
   }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
   const match = /^\/j\/([^/]+)\/?$/.exec(url.pathname);
-  return match ? normalizeTokenCode(decodeURIComponent(match[1])) : null;
+  if (!match) return null;
+  try {
+    return normalizeTokenCode(decodeURIComponent(match[1]));
+  } catch {
+    return null;
+  }
 }

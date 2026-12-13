@@ -41,6 +41,10 @@ describe("normalizeTokenCode", () => {
     ["4F7K-2QXM-H8T0", null],
     ["4F7K-2QXM", null],
     ["", null],
+    ["4F7K\u20132QXM\u2014H8TB", "4F7K-2QXM-H8TB"],
+    ["4F7K-2QXM-H8\u00dfB", null],
+    ["4F7K-2QXM-H8\u017fB", null],
+    ["\u00df\u00df\u00df\u00df-2QXM-H8TB", null],
   ])("normalizeTokenCode(%j) = %j", (i, o) => {
     expect(normalizeTokenCode(i)).toBe(o);
   });
@@ -66,6 +70,15 @@ describe("parseScannedText", () => {
     ["4F7K2QXMH8TB", "4F7K-2QXM-H8TB"],
     ["https://example.com/other", null],
     ["hello", null],
+    ["https://x/j/4F7K-2QXM-H8TB/", "4F7K-2QXM-H8TB"],
+    ["https://x/j/4F7K-2QXM-H8TB#x", "4F7K-2QXM-H8TB"],
+    ["https://x/j/4F7K%2D2QXM%2DH8TB", "4F7K-2QXM-H8TB"],
+    ["https://x/j/%zz", null],
+    ["https://x/j/%E0%A4%A", null],
+    ["https://x/j/4F7K-2QXM-H8TB/extra", null],
+    ["", null],
+    ["foo:/j/4F7K-2QXM-H8TB", null],
+    ["ftp://x/j/4F7K-2QXM-H8TB", null],
   ])("parseScannedText(%j) = %j", (i, o) => {
     expect(parseScannedText(i)).toBe(o);
   });
