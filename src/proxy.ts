@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminAuthorized } from "@/lib/admin-auth";
+import { SESSION_COOKIE, SESSION_MAX_AGE, shouldRefreshSessionCookie } from "@/lib/session-cookie";
 import { DEVICE_COOKIE, isValidDeviceId, shouldUseSecureCookie } from "@/lib/device-cookie";
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
@@ -36,7 +37,19 @@ export function proxy(request: NextRequest): NextResponse {
       headers: { "WWW-Authenticate": 'Basic realm="Ricochet admin"' },
     });
   }
-  return withDeviceCookie(request);
+  const response = withDeviceCookie(request);
+  const session = request.cookies.get(SESSION_COOKIE)?.value;
+  if (shouldRefreshSessionCookie(request.method, session)) {
+    // Slide the browser-side expiry; the database side slides in findSessionUser.
+    response.cookies.set(SESSION_COOKIE, session!, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: shouldUseSecureCookie(process.env),
+      maxAge: SESSION_MAX_AGE,
+      path: "/",
+    });
+  }
+  return response;
 }
 
 export const config = {
