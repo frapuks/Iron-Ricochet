@@ -58,8 +58,15 @@ Plan détaillé : section 15 de `docs/conception.md`.
 
 Mettre à jour cette liste à la fin de chaque lot.
 
+## Décisions prises
+
+- Licence : **AGPL-3.0** (fichier `LICENSE`). Le dépôt GitHub est public.
+- Emails : SMTP générique (Brevo ou autre fournisseur branché au déploiement, par variables d'environnement).
+- Lieux : recherche de ville et nom du lieu via Nominatim (OpenStreetMap), avec attribution et au plus 1 requête par seconde.
+- Adresse publique du site : variable `APP_URL` (sert aux QR codes et aux emails) tant que le domaine n'est pas choisi.
+- Pages légales : rédigées avec des emplacements `[à compléter]` (identité de l'éditeur, hébergeur, durées de conservation) que le porteur du projet remplit.
+
 ## Décisions en attente
 
-- Licence open source : AGPL-3.0 recommandée, à confirmer avant de rendre le dépôt public.
-- Nom de domaine, service d'emails (Brevo envisagé), durées de conservation des données.
+- Nom de domaine, fournisseur d'emails définitif, durées de conservation des données.
 - Destination de la sauvegarde hors du Pi (remote rclone : quel service, quel compte).
