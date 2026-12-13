@@ -39,11 +39,13 @@ Quand le dépôt sera public, cette étape ne sera plus nécessaire.
 Crée un dossier, par exemple `~/ricochet`, et copie dedans **uniquement** :
 
 - `docker-compose.yml`
+- `.env.example` (pour créer ton `.env`)
 - `scripts/backup-db.sh` (dans `~/ricochet/scripts/`, puis `chmod +x scripts/backup-db.sh`)
 
 Ne copie **jamais** `docker-compose.override.yml` : c'est un fichier pour le développement, il ouvre le port de la base sur le réseau. Docker Compose le charge tout seul s'il est présent à côté.
 
-Crée ensuite le fichier `.env` à partir de `.env.example` :
+Crée ensuite le fichier `.env` à partir de `.env.example` (`cp .env.example .env`). Sur le Pi, `DB_PORT` et `DATABASE_URL` ne servent pas : Docker Compose construit lui-même l'adresse de la base pour l'app. Il te faut : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_PORT`, `IMAGE_TAG` et les variables `BACKUP_*`.
+
 
 ```bash
 cd ~/ricochet
@@ -93,14 +95,17 @@ Le script `scripts/backup-db.sh` fait un `pg_dump` dans `BACKUP_DIR`, garde `BAC
 30 3 * * * /home/pi/ricochet/scripts/backup-db.sh >> /var/log/ricochet-backup.log 2>&1
 ```
 
+Le script ne supprime pas les anciennes copies sur le remote : fais le ménage toi-même de temps en temps (ou configure une règle de conservation chez le fournisseur).
+
 Adapte le chemin. Si `/var/log/ricochet-backup.log` n'est pas modifiable par ton utilisateur, crée-le d'abord avec `sudo touch` puis `sudo chown $USER`.
 
 ## 8. Restaurer une sauvegarde
 
 ```bash
 cd ~/ricochet
+docker compose stop app
 docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < backups/ricochet-AAAA-MM-JJ.dump
-docker compose restart app
+docker compose up -d
 ```
 
 Si le fichier est sur un autre support, récupère-le d'abord avec `rclone copy monremote:ricochet-backups/ricochet-AAAA-MM-JJ.dump backups/`.

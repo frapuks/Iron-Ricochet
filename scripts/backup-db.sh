@@ -29,6 +29,9 @@ BACKUP_RCLONE_REMOTE="$(get_env BACKUP_RCLONE_REMOTE)"
 BACKUP_DIR="${BACKUP_DIR:-backups}"
 case "$BACKUP_DIR" in /*) ;; *) BACKUP_DIR="$COMPOSE_DIR/${BACKUP_DIR#./}" ;; esac
 BACKUP_KEEP_DAYS="${BACKUP_KEEP_DAYS:-14}"
+case "$BACKUP_KEEP_DAYS" in
+  ""|*[!0-9]*|0) echo "backup-db: BACKUP_KEEP_DAYS must be a positive integer (got '$BACKUP_KEEP_DAYS')" >&2; exit 1 ;;
+esac
 
 mkdir -p "$BACKUP_DIR"
 BACKUP_DIR="$(cd "$BACKUP_DIR" && pwd)"
@@ -45,12 +48,17 @@ compose exec -T db pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB" > "$TMP"
 mv "$TMP" "$FILE"
 echo "backup-db: wrote $FILE"
 
-find "$BACKUP_DIR" -maxdepth 1 -name 'ricochet-*.dump' -mtime "+$BACKUP_KEEP_DAYS" -delete
-
+COPIED=0
 if [ -n "$BACKUP_RCLONE_REMOTE" ]; then
   rclone copy "$FILE" "$BACKUP_RCLONE_REMOTE"
   echo "backup-db: copied to $BACKUP_RCLONE_REMOTE"
-else
+  COPIED=1
+fi
+
+# Prune after the off-Pi copy so a retention problem cannot skip it.
+find "$BACKUP_DIR" -maxdepth 1 -name 'ricochet-*.dump' -mtime "+$((BACKUP_KEEP_DAYS - 1))" -delete
+
+if [ "$COPIED" -eq 0 ]; then
   echo "backup-db: WARNING no off-Pi copy (BACKUP_RCLONE_REMOTE is not set), the backup only exists on the Pi" >&2
   exit 2
 fi
