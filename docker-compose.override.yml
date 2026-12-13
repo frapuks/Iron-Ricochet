@@ -1,0 +1,6 @@
+# Development only: publishes the database port on the host.
+# Automatically merged by `docker compose`; not used in production.
+services:
+  db:
+    ports:
+      - "${DB_PORT:-5432}:5432"

@@ -1,0 +1,328 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+
+  @@map("role")
+}
+
+enum Locale {
+  fr
+  en
+
+  @@map("locale")
+}
+
+enum TokenStatus {
+  ACTIVE
+  LOST
+  RETIRED
+
+  @@map("token_status")
+}
+
+enum PassageType {
+  ORIGIN
+  GOOD_DEED
+  SIMPLE_GIFT
+  DROP
+
+  @@map("passage_type")
+}
+
+enum LocationPrecision {
+  EXACT
+  CITY
+
+  @@map("location_precision")
+}
+
+enum StoryAuthorRole {
+  ORIGIN
+  RECEIVER
+  GIVER
+
+  @@map("story_author_role")
+}
+
+enum NotificationType {
+  NEW_PASSAGE
+  GIVER_VERSION
+  STORY_HIDDEN
+  REPORT_RESOLVED
+
+  @@map("notification_type")
+}
+
+enum ReportTargetType {
+  STORY
+  PHOTO
+  PASSAGE
+  PSEUDONYM
+
+  @@map("report_target_type")
+}
+
+enum ReporterRelation {
+  CURRENT_HOLDER
+  FORMER_HOLDER
+  INVOLVED
+  SCAN
+
+  @@map("reporter_relation")
+}
+
+enum ReportReason {
+  INAPPROPRIATE
+  PSEUDONYM_INAPPROPRIATE
+  CONCERNS_ME
+  ABUSIVE_CLAIM
+  OTHER
+
+  @@map("report_reason")
+}
+
+enum ReportStatus {
+  OPEN
+  REJECTED
+  ACCEPTED
+
+  @@map("report_status")
+}
+
+enum ModerationAction {
+  REJECT
+  HIDE
+  DELETE
+  MARK_DISPUTED
+  REPLACE_PSEUDONYM
+  DELETE_ACCOUNT
+
+  @@map("moderation_action")
+}
+
+model Batch {
+  id        String   @id @default(cuid())
+  name      String
+  quantity  Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  tokens Token[]
+
+  @@map("batches")
+}
+
+model Token {
+  id        String      @id @default(cuid())
+  code      String      @unique
+  batchId   String      @map("batch_id")
+  status    TokenStatus @default(ACTIVE)
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  batch         Batch               @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  passages      Passage[]
+  subscriptions TokenSubscription[]
+  ofTheMonth    TokenOfTheMonth[]
+
+  @@map("tokens")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String    @map("password_hash")
+  pseudonym     String
+  role          Role      @default(USER)
+  locale        Locale    @default(fr)
+  emailVerified Boolean   @default(false) @map("email_verified")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  deletedAt     DateTime? @map("deleted_at")
+
+  holders             Holder[]
+  tokenSubscriptions  TokenSubscription[]
+  pushSubscriptions   PushSubscription[]
+  notifications       Notification[]
+  moderationDecisions ModerationDecision[]
+
+  @@map("users")
+}
+
+model Holder {
+  id           String  @id @default(cuid())
+  userId       String? @map("user_id")
+  pseudonym    String
+  browserToken String? @map("browser_token")
+
+  user             User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  givenPassages    Passage[] @relation("PassageGiver")
+  receivedPassages Passage[] @relation("PassageReceiver")
+  stories          Story[]
+  reports          Report[]
+
+  @@index([browserToken])
+  @@map("holders")
+}
+
+model Passage {
+  id                     String            @id @default(cuid())
+  tokenId                String            @map("token_id")
+  giverId                String?           @map("giver_id")
+  receiverId             String            @map("receiver_id")
+  type                   PassageType
+  date                   DateTime          @db.Date
+  lat                    Float
+  lng                    Float
+  locationPrecision      LocationPrecision @map("location_precision")
+  locationLabel          String            @map("location_label")
+  tokenOfTheMonthConsent Boolean           @default(false) @map("token_of_the_month_consent")
+  disputed               Boolean           @default(false)
+  createdAt              DateTime          @default(now()) @map("created_at")
+
+  token    Token   @relation(fields: [tokenId], references: [id])
+  giver    Holder? @relation("PassageGiver", fields: [giverId], references: [id])
+  receiver Holder  @relation("PassageReceiver", fields: [receiverId], references: [id])
+  stories  Story[]
+
+  @@index([tokenId, date])
+  @@map("passages")
+}
+
+model Story {
+  id         String          @id @default(cuid())
+  passageId  String          @map("passage_id")
+  authorId   String          @map("author_id")
+  authorRole StoryAuthorRole @map("author_role")
+  text       String
+  language   Locale
+  hidden     Boolean         @default(false)
+  createdAt  DateTime        @default(now()) @map("created_at")
+  updatedAt  DateTime        @updatedAt @map("updated_at")
+
+  passage  Passage        @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  author   Holder         @relation(fields: [authorId], references: [id])
+  versions StoryVersion[]
+  photos   Photo[]
+
+  @@unique([passageId, authorRole])
+  @@map("stories")
+}
+
+model StoryVersion {
+  id        String   @id @default(cuid())
+  storyId   String   @map("story_id")
+  text      String
+  photoUrls String[] @map("photo_urls")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@map("story_versions")
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  storyId   String   @map("story_id")
+  url       String
+  hidden    Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@map("photos")
+}
+
+model TokenSubscription {
+  id      String  @id @default(cuid())
+  userId  String  @map("user_id")
+  tokenId String  @map("token_id")
+  push    Boolean @default(false)
+  email   Boolean @default(false)
+
+  user  User  @relation(fields: [userId], references: [id])
+  token Token @relation(fields: [tokenId], references: [id])
+
+  @@unique([userId, tokenId])
+  @@map("token_subscriptions")
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  device    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("push_subscriptions")
+}
+
+model Notification {
+  id         String           @id @default(cuid())
+  userId     String           @map("user_id")
+  type       NotificationType
+  targetType String           @map("target_type")
+  targetId   String           @map("target_id")
+  read       Boolean          @default(false)
+  createdAt  DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, read])
+  @@map("notifications")
+}
+
+model Report {
+  id                 String           @id @default(cuid())
+  targetType         ReportTargetType @map("target_type")
+  targetId           String           @map("target_id")
+  authorId           String?          @map("author_id")
+  email              String
+  browserFingerprint String?          @map("browser_fingerprint")
+  relation           ReporterRelation
+  reason             ReportReason
+  explanation        String
+  status             ReportStatus     @default(OPEN)
+  createdAt          DateTime         @default(now()) @map("created_at")
+
+  author    Holder?              @relation(fields: [authorId], references: [id])
+  decisions ModerationDecision[]
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@map("reports")
+}
+
+model ModerationDecision {
+  id        String           @id @default(cuid())
+  reportId  String           @map("report_id")
+  adminId   String           @map("admin_id")
+  action    ModerationAction
+  comment   String?
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  report Report @relation(fields: [reportId], references: [id])
+  admin  User   @relation(fields: [adminId], references: [id])
+
+  @@map("moderation_decisions")
+}
+
+model TokenOfTheMonth {
+  id      String   @id @default(cuid())
+  tokenId String   @map("token_id")
+  month   DateTime @unique @db.Date
+
+  token Token @relation(fields: [tokenId], references: [id])
+
+  @@map("tokens_of_the_month")
+}

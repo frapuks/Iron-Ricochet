@@ -21,8 +21,25 @@ export default defineConfig({
   plugins: [react(), sameDriveLetterCase],
   resolve: { tsconfigPaths: true },
   test: {
-    environment: "jsdom",
-    setupFiles: ["./vitest.setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          environment: "jsdom",
+          setupFiles: ["./vitest.setup.ts"],
+          include: ["src/**/*.test.{ts,tsx}"],
+        },
+      },
+      {
+        // Integration tests: need a real PostgreSQL (skipped without DATABASE_URL).
+        extends: true,
+        test: {
+          name: "db",
+          environment: "node",
+          include: ["prisma/**/*.test.ts"],
+        },
+      },
+    ],
   },
 });
