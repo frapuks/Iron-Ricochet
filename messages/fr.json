@@ -146,5 +146,26 @@
       "placeRequired": "Choisis un lieu.",
       "dateInvalid": "Cette date n'existe pas."
     }
+  },
+  "place": {
+    "title": "Où ?",
+    "groupLabel": "Précision du lieu",
+    "exact": "Point précis",
+    "city": "Ville seulement",
+    "hintExact": "Tu peux déplacer le point pour rester discret.",
+    "hintCity": "Seule la ville de {city} sera affichée.",
+    "mapAriaExact": "Carte : point précis, tu peux le déplacer en touchant la carte.",
+    "mapAriaCity": "Carte : seule la ville sera affichée.",
+    "attribution": "OpenStreetMap",
+    "locating": "On cherche ta position…",
+    "resolving": "On cherche la ville…",
+    "noCity": "On ne trouve pas de ville ici. Cherche-la.",
+    "error": "La recherche de lieux ne répond pas. Réessaie dans un instant.",
+    "searchLink": "Chercher une ville",
+    "searchLabel": "Chercher une ville",
+    "searchPlaceholder": "Ville ou lieu",
+    "searching": "Recherche…",
+    "noResults": "Aucun résultat.",
+    "results": "Résultats"
   }
 }

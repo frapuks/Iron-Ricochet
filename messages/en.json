@@ -146,5 +146,26 @@
       "placeRequired": "Choose a place.",
       "dateInvalid": "This date doesn't exist."
     }
+  },
+  "place": {
+    "title": "Where?",
+    "groupLabel": "Place precision",
+    "exact": "Exact point",
+    "city": "City only",
+    "hintExact": "You can move the point to stay discreet.",
+    "hintCity": "Only the city of {city} will be shown.",
+    "mapAriaExact": "Map: exact point, you can move it by touching the map.",
+    "mapAriaCity": "Map: only the city will be shown.",
+    "attribution": "OpenStreetMap",
+    "locating": "Finding your position…",
+    "resolving": "Finding the city…",
+    "noCity": "We can't find a city here. Search for it.",
+    "error": "Place search isn't responding. Try again in a moment.",
+    "searchLink": "Search for a city",
+    "searchLabel": "Search for a city",
+    "searchPlaceholder": "City or place",
+    "searching": "Searching…",
+    "noResults": "No results.",
+    "results": "Results"
   }
 }
