@@ -23,7 +23,8 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+# src/generated is git-ignored and excluded from the context: generate it here.
+RUN npx prisma generate && npm run build
 
 FROM node:24-bookworm-slim AS runner
 WORKDIR /app

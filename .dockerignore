@@ -8,3 +8,10 @@ e2e
 playwright-report
 test-results
 .superpowers
+src/generated
+.github
+.claude
+tsconfig.tsbuildinfo
+coverage
+Dockerfile
+docker-compose*.yml
