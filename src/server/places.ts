@@ -5,7 +5,8 @@ type PlaceLocale = "fr" | "en";
 
 const DEFAULT_BASE = "https://nominatim.openstreetmap.org";
 const MIN_INTERVAL_MS = 1000;
-const MAX_WAITING = 20;
+// Requests start 1 s apart: past 4 waiting, the wait would exceed the client's patience.
+const MAX_WAITING = 4;
 const TIMEOUT_MS = 5000;
 const CACHE_SIZE = 500;
 const MAX_LABEL = 120;
@@ -14,6 +15,14 @@ export class PlacesBusyError extends Error {
   constructor() {
     super("Too many place lookups waiting");
     this.name = "PlacesBusyError";
+  }
+}
+
+/** The caller's request was aborted (the browser gave up): nothing was or will be fetched for it. */
+export class PlacesAbortedError extends Error {
+  constructor() {
+    super("Place lookup aborted by the caller");
+    this.name = "PlacesAbortedError";
   }
 }
 
@@ -30,8 +39,10 @@ type PlacesState = {
   waiting: number;
   lastStart: number;
   cache: Map<string, unknown>;
-  inflight: Map<string, Promise<unknown>>;
+  inflight: Map<string, Inflight>;
 };
+/** A lookup shared by identical concurrent requests; cancelled only when all its waiters abort. */
+type Inflight = { promise: Promise<unknown>; controller: AbortController; waiters: number };
 const STATE_KEY = Symbol.for("ricochet.places.state");
 const g = globalThis as unknown as Record<symbol, PlacesState | undefined>;
 
@@ -82,39 +93,112 @@ function remember<T>(key: string, value: T): T {
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** One process-wide queue: upstream requests start at least 1 s apart. */
-function enqueue<T>(task: () => Promise<T>): Promise<T> {
+/**
+ * One process-wide queue: upstream requests start at least 1 s apart. A task whose
+ * signal aborts leaves the queue at once; when its turn comes it is skipped without
+ * calling upstream and without using a 1 s slot.
+ */
+function enqueue<T>(task: () => Promise<T>, signal: AbortSignal): Promise<T> {
   const st = state();
+  if (signal.aborted) return Promise.reject(new PlacesAbortedError());
   if (st.waiting >= MAX_WAITING) return Promise.reject(new PlacesBusyError());
   st.waiting++;
-  const run = st.chain.then(async () => {
-    const wait = st.lastStart + MIN_INTERVAL_MS - performance.now();
-    if (wait > 0) await sleep(wait);
-    st.lastStart = performance.now();
-    st.waiting--;
-    return task();
+  let waiting = true;
+  const leave = () => {
+    if (waiting) {
+      waiting = false;
+      st.waiting--;
+    }
+  };
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => {
+      leave();
+      reject(new PlacesAbortedError());
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    const run = st.chain.then(async () => {
+      if (signal.aborted) return;
+      const wait = st.lastStart + MIN_INTERVAL_MS - performance.now();
+      if (wait > 0) await sleep(wait);
+      if (signal.aborted) return;
+      signal.removeEventListener("abort", onAbort);
+      st.lastStart = performance.now();
+      leave();
+      try {
+        resolve(await task());
+      } catch (error) {
+        reject(error);
+      }
+    });
+    st.chain = run.catch(() => undefined);
   });
-  st.chain = run.catch(() => undefined);
-  return run;
 }
 
-/** Cache hit, or share an identical in-flight lookup, or run it through the queue. */
-async function cached<T>(key: string, load: () => Promise<T>, copy: (v: T) => T): Promise<T> {
+/**
+ * Cache hit, or share an identical in-flight lookup, or run it through the queue.
+ * `signal` is the caller's request: when it aborts, this caller gets PlacesAbortedError
+ * at once, and the shared lookup is cancelled only if no other caller still waits for it.
+ */
+function cached<T>(
+  key: string,
+  load: (signal: AbortSignal) => Promise<T>,
+  copy: (v: T) => T,
+  signal: AbortSignal = new AbortController().signal,
+): Promise<T> {
   const st = state();
-  if (st.cache.has(key)) return copy(st.cache.get(key) as T);
-  let pending = st.inflight.get(key) as Promise<T> | undefined;
-  if (!pending) {
-    pending = load()
+  if (st.cache.has(key)) return Promise.resolve(copy(st.cache.get(key) as T));
+  if (signal.aborted) return Promise.reject(new PlacesAbortedError());
+  let entry = st.inflight.get(key);
+  if (!entry) {
+    const controller = new AbortController();
+    const created: Inflight = { promise: Promise.resolve(), controller, waiters: 0 };
+    created.promise = load(controller.signal)
       .then((v) => remember(key, v))
-      .finally(() => st.inflight.delete(key));
-    st.inflight.set(key, pending);
+      .finally(() => {
+        if (st.inflight.get(key) === created) st.inflight.delete(key);
+      });
+    st.inflight.set(key, created);
+    entry = created;
   }
-  return copy(await pending);
+  const shared = entry;
+  shared.waiters++;
+  return new Promise<T>((resolve, reject) => {
+    let done = false;
+    const finish = () => {
+      done = true;
+      shared.waiters--;
+      signal.removeEventListener("abort", onAbort);
+    };
+    const onAbort = () => {
+      if (done) return;
+      finish();
+      if (shared.waiters === 0) {
+        if (st.inflight.get(key) === shared) st.inflight.delete(key);
+        shared.controller.abort();
+      }
+      reject(new PlacesAbortedError());
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    shared.promise.then(
+      (v) => {
+        if (done) return;
+        finish();
+        resolve(copy(v as T));
+      },
+      (error: unknown) => {
+        if (done) return;
+        finish();
+        reject(error);
+      },
+    );
+  });
 }
 
-async function fetchJson(path: string): Promise<unknown> {
+async function fetchJson(path: string, signal: AbortSignal): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const abort = () => controller.abort();
+  signal.addEventListener("abort", abort, { once: true });
   try {
     const response = await fetch(`${baseUrl()}${path}`, {
       headers: { "User-Agent": userAgent(), Accept: "application/json" },
@@ -127,6 +211,7 @@ async function fetchJson(path: string): Promise<unknown> {
     throw new PlacesUnavailableError();
   } finally {
     clearTimeout(timer);
+    signal.removeEventListener("abort", abort);
   }
 }
 
@@ -149,11 +234,11 @@ function toPlace(raw: Raw): Place | null {
   return { label, lat, lng };
 }
 
-export function searchPlaces(query: string, locale: PlaceLocale): Promise<Place[]> {
+export function searchPlaces(query: string, locale: PlaceLocale, signal?: AbortSignal): Promise<Place[]> {
   const key = `search:${locale}:${query.trim().toLowerCase()}`;
   return cached(
     key,
-    async () => {
+    async (shared) => {
       const params = new URLSearchParams({
         format: "jsonv2",
         addressdetails: "1",
@@ -162,7 +247,7 @@ export function searchPlaces(query: string, locale: PlaceLocale): Promise<Place[
         "accept-language": locale,
         q: query.trim(),
       });
-      const data = await enqueue(() => fetchJson(`/search?${params}`));
+      const data = await enqueue(() => fetchJson(`/search?${params}`, shared), shared);
       if (!Array.isArray(data)) throw new PlacesUnavailableError("Unexpected upstream response");
       const seen = new Set<string>();
       const places: Place[] = [];
@@ -175,26 +260,31 @@ export function searchPlaces(query: string, locale: PlaceLocale): Promise<Place[
       return places;
     },
     (places) => places.map((p) => ({ ...p })),
+    signal,
   );
 }
 
-export function reversePlace(lat: number, lng: number, locale: PlaceLocale): Promise<Place | null> {
-  const key = `reverse:${locale}:${lat.toFixed(3)},${lng.toFixed(3)}`;
+export function reversePlace(lat: number, lng: number, locale: PlaceLocale, signal?: AbortSignal): Promise<Place | null> {
+  // Rounded to about 100 m: the same precision for the cache key and for what leaves the server.
+  const rlat = lat.toFixed(3);
+  const rlng = lng.toFixed(3);
+  const key = `reverse:${locale}:${rlat},${rlng}`;
   return cached<Place | null>(
     key,
-    async () => {
+    async (shared) => {
       const params = new URLSearchParams({
         format: "jsonv2",
         addressdetails: "1",
         zoom: "10",
-        lat: String(lat),
-        lon: String(lng),
+        lat: rlat,
+        lon: rlng,
         "accept-language": locale,
       });
-      const data = (await enqueue(() => fetchJson(`/reverse?${params}`))) as Raw & { error?: string };
+      const data = (await enqueue(() => fetchJson(`/reverse?${params}`, shared), shared)) as Raw & { error?: string };
       if (!data || typeof data !== "object") throw new PlacesUnavailableError("Unexpected upstream response");
       return data.error ? null : toPlace(data);
     },
     (p) => (p ? { ...p } : null),
+    signal,
   );
 }

@@ -1,5 +1,5 @@
 import { getLocale } from "next-intl/server";
-import { PlacesBusyError, PlacesUnavailableError, searchPlaces } from "@/server/places";
+import { PlacesAbortedError, PlacesBusyError, PlacesUnavailableError, searchPlaces } from "@/server/places";
 
 export const dynamic = "force-dynamic";
 
@@ -12,9 +12,14 @@ export async function GET(request: Request) {
   }
   try {
     const locale = (await getLocale()) === "en" ? "en" : "fr";
-    return Response.json(await searchPlaces(q, locale), { headers });
+    return Response.json(await searchPlaces(q, locale, request.signal), { headers });
   } catch (error) {
-    if (error instanceof PlacesBusyError || error instanceof PlacesUnavailableError) {
+    if (
+      error instanceof PlacesBusyError ||
+      error instanceof PlacesUnavailableError ||
+      // The browser gave up: nobody reads this answer.
+      error instanceof PlacesAbortedError
+    ) {
       return Response.json({ error: "unavailable" }, { status: 503, headers });
     }
     throw error;

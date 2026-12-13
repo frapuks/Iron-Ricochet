@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  PlacesAbortedError,
   PlacesBusyError,
   PlacesUnavailableError,
   __resetPlacesForTests,
@@ -52,11 +53,76 @@ describe("places", () => {
     expect(starts[1] - starts[0]).toBeGreaterThanOrEqual(1000);
   });
 
-  it("throws busy for the 21st waiting call", async () => {
-    const calls = Array.from({ length: 20 }, (_, i) => searchPlaces(`q${i}`, "fr"));
+  it("throws busy as soon as the expected wait would exceed about 4 s", async () => {
+    const calls = Array.from({ length: 4 }, (_, i) => searchPlaces(`q${i}`, "fr"));
     await expect(searchPlaces("overflow", "fr")).rejects.toBeInstanceOf(PlacesBusyError);
-    await vi.advanceTimersByTimeAsync(25000);
+    await vi.advanceTimersByTimeAsync(5000);
     await Promise.all(calls);
+  });
+
+  it("skips a queued lookup whose request was aborted, without using a 1 s slot", async () => {
+    const starts: { url: string; at: number }[] = [];
+    fetchMock.mockImplementation((url: string) => {
+      starts.push({ url, at: Date.now() });
+      return ok([]);
+    });
+    const first = searchPlaces("first", "fr");
+    const controller = new AbortController();
+    const aborted = searchPlaces("gone", "fr", controller.signal);
+    const abortedAssertion = expect(aborted).rejects.toBeInstanceOf(PlacesAbortedError);
+    const third = searchPlaces("third", "fr");
+    controller.abort();
+    await abortedAssertion;
+    await vi.advanceTimersByTimeAsync(3000);
+    await Promise.all([first, third]);
+    expect(starts.map((s) => new URL(s.url).searchParams.get("q"))).toEqual(["first", "third"]);
+    expect(starts[1].at - starts[0].at).toBe(1000);
+    expect(__waitingForTests()).toBe(0);
+  });
+
+  it("rejects at once when the request is already aborted", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    await expect(searchPlaces("late", "fr", controller.signal)).rejects.toBeInstanceOf(PlacesAbortedError);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("still serves a shared lookup when one of its waiters aborts", async () => {
+    fetchMock.mockImplementation((url: string) =>
+      ok(new URL(url).searchParams.get("q") === "Lille" ? [{ lat: "50.6", lon: "3.06", address: { city: "Lille" } }] : []),
+    );
+    const blocker = searchPlaces("first", "fr");
+    const controller = new AbortController();
+    const a = searchPlaces("Lille", "fr", controller.signal);
+    const aAssertion = expect(a).rejects.toBeInstanceOf(PlacesAbortedError);
+    const b = searchPlaces("lille", "fr", new AbortController().signal);
+    controller.abort();
+    await aAssertion;
+    await vi.advanceTimersByTimeAsync(3000);
+    await blocker;
+    expect(await b).toEqual([{ label: "Lille", lat: 50.6, lng: 3.06 }]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("cancels a shared lookup once all its waiters abort", async () => {
+    const blocker = searchPlaces("first", "fr");
+    const c1 = new AbortController();
+    const c2 = new AbortController();
+    const a = searchPlaces("Lens", "fr", c1.signal);
+    const b = searchPlaces("lens", "fr", c2.signal);
+    const assertions = [a, b].map((p) => expect(p).rejects.toBeInstanceOf(PlacesAbortedError));
+    c1.abort();
+    c2.abort();
+    await Promise.all(assertions);
+    await vi.advanceTimersByTimeAsync(3000);
+    await blocker;
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // A later identical lookup starts afresh.
+    const again = searchPlaces("Lens", "fr");
+    await vi.advanceTimersByTimeAsync(1000);
+    await again;
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("times out after 5 s as unavailable", async () => {
@@ -120,6 +186,9 @@ describe("places", () => {
     expect(await a).toEqual({ label: "Lyon", lat: 45.76, lng: 4.84 });
     expect(String(fetchMock.mock.calls[0][0])).toContain("/reverse?");
     expect(String(fetchMock.mock.calls[0][0])).toContain("zoom=10");
+    const sent = new URL(String(fetchMock.mock.calls[0][0])).searchParams;
+    expect(sent.get("lat")).toBe("45.760");
+    expect(sent.get("lon")).toBe("4.840");
     await reversePlace(45.7602, 4.8402, "fr");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -166,10 +235,20 @@ describe("places", () => {
     expect(starts[1] - starts[0]).toBeGreaterThanOrEqual(1000);
   });
 
+  it("never sends exponent notation for tiny coordinates", async () => {
+    fetchMock.mockImplementation(() => ok({ error: "Unable to geocode" }));
+    const a = reversePlace(0.0000001, -0.0000001, "fr");
+    await vi.advanceTimersByTimeAsync(0);
+    await a;
+    const sent = new URL(String(fetchMock.mock.calls[0][0])).searchParams;
+    expect(sent.get("lat")).toBe("0.000");
+    expect(sent.get("lon")).toBe("-0.000");
+  });
+
   it("returns the waiting count to 0 after the queue drains", async () => {
-    const calls = Array.from({ length: 20 }, (_, i) => searchPlaces(`d${i}`, "fr"));
-    expect(__waitingForTests()).toBe(20);
-    await vi.advanceTimersByTimeAsync(25000);
+    const calls = Array.from({ length: 4 }, (_, i) => searchPlaces(`d${i}`, "fr"));
+    expect(__waitingForTests()).toBe(4);
+    await vi.advanceTimersByTimeAsync(5000);
     await Promise.all(calls);
     expect(__waitingForTests()).toBe(0);
     const again = searchPlaces("again", "fr");
