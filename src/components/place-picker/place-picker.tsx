@@ -15,6 +15,7 @@ import {
   type PlaceValue,
   type Precision,
 } from "@/lib/place-picker-state";
+import { fetchPlaces } from "@/lib/places-fetch";
 import { PlaceSearch } from "./place-search";
 
 export type { PlaceValue } from "@/lib/place-picker-state";
@@ -92,15 +93,14 @@ export function PlacePicker({
     immediateReverse.current = false;
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/places/reverse?lat=${resolvingPoint.lat}&lng=${resolvingPoint.lng}`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        const place = (await res.json()) as Place | null;
+        const place = await fetchPlaces<Place | null>(
+          `/api/places/reverse?lat=${resolvingPoint.lat}&lng=${resolvingPoint.lng}`,
+          controller.signal,
+        );
         if (place && place.label) dispatch({ type: "reverseOk", city: place });
         else dispatch({ type: "reverseFailed", reason: "noCity" });
-      } catch (error) {
-        if (controller.signal.aborted || (error instanceof DOMException && error.name === "AbortError")) return;
+      } catch {
+        if (controller.signal.aborted) return;
         dispatch({ type: "reverseFailed", reason: "error" });
       }
     }, delay);

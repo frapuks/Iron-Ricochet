@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
+import { fetchPlaces } from "@/lib/places-fetch";
 import type { Place } from "@/lib/place-picker-state";
 
 const DEBOUNCE_MS = 600;
@@ -23,12 +24,10 @@ export function PlaceSearch({ onPick }: { onPick: (place: Place) => void }) {
     const timer = setTimeout(async () => {
       setPhase("loading");
       try {
-        const res = await fetch(`/api/places/search?q=${encodeURIComponent(q)}`, { signal: controller.signal });
-        if (!res.ok) throw new Error(String(res.status));
-        setResults((await res.json()) as Place[]);
+        setResults(await fetchPlaces<Place[]>(`/api/places/search?q=${encodeURIComponent(q)}`, controller.signal));
         setPhase("done");
-      } catch (error) {
-        if (controller.signal.aborted || (error instanceof DOMException && error.name === "AbortError")) return;
+      } catch {
+        if (controller.signal.aborted) return;
         setResults([]);
         setPhase("error");
       }
