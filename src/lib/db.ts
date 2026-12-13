@@ -5,7 +5,11 @@ const globalForDb = globalThis as unknown as { db?: PrismaClient };
 
 function createClient(): PrismaClient {
   return new PrismaClient({
-    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+    adapter: new PrismaPg({
+      connectionString: process.env.DATABASE_URL,
+      // Fail fast so /api/health answers 503 instead of hanging when the database is down.
+      connectionTimeoutMillis: 5000,
+    }),
   });
 }
 
