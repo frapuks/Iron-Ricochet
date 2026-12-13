@@ -115,7 +115,7 @@
       "label": "YOUR TURN",
       "title": "Do a good deed and give this token.",
       "intro": "When you give it, you can say:",
-      "quote": "“This token travels from good deed to good deed. Scan it, tell what happened, then pass it on in your turn.”"
+      "quote": "“This token travels from good deed to good deed. Scan it, tell what happened, then pass it on in turn.”"
     },
     "addVersion": {
       "hint": "You gave this token to {name}. Tell this moment from your side.",
@@ -213,14 +213,14 @@
     "yourTurn": "YOUR TURN",
     "yourTurnTitle": "Do a good deed and give it this token.",
     "sayIntro": "When you give it, you can say:",
-    "sayQuote": "\"This token travels from good deed to good deed. Scan it, tell what happened, then pass it on in your turn.\""
+    "sayQuote": "\"This token travels from good deed to good deed. Scan it, tell what happened, then pass it on in turn.\""
   },
   "version": {
     "back": "Back",
     "title": "Add your version",
-    "subtitle": "Tell the good deed you did.",
+    "subtitle": "Tell us about the good deed you did.",
     "label": "Your version",
-    "placeholder": "Tell the good deed you did…",
+    "placeholder": "Tell us about the good deed you did…",
     "submit": "Save",
     "hint": "To save: write at least 3 characters.",
     "errors": {

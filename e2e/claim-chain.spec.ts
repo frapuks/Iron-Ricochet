@@ -6,6 +6,9 @@ const COLMAR = { label: "Colmar", lat: 48.0794, lng: 7.3585 };
 const TOKEN_URL = `/j/${CHAIN_CODE}`;
 const STORY = "Un inconnu m'a aidé à porter mes courses.";
 
+// Serial, in file order: all three tests share CHAIN_CODE. Tests 2 and 3 run on the
+// chain test 1 builds (passage mode), and test 3 adds a passage, which would break
+// test 1's "Lancer la chaîne" and ordinal checks if it ran first.
 test.describe.configure({ mode: "serial" });
 
 async function newActor(browser: Browser, geolocation = true): Promise<{ context: BrowserContext; page: Page }> {
@@ -82,8 +85,11 @@ test("a chain runs from the first holder to the fifth passage without accounts",
   await claim(actors[0], "Bob", "6e");
   await actors[0].goto(TOKEN_URL);
   await actors[0].getByRole("button", { name: /^Voir (le passage précédent|les \d+ passages précédents)$/ }).click();
-  const body = (await actors[0].locator("main").innerText()) ?? "";
-  expect(body.match(/\bBob\b/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+  // Bob received the token twice: exactly two passage entries carry his name (passages 2 and 6).
+  const bobPassages = actors[0]
+    .locator("main article")
+    .filter({ has: actors[0].getByText("Bob", { exact: true }) });
+  await expect(bobPassages).toHaveCount(2);
 
   for (const context of [alice.context, ...actors.map((p) => p.context())]) await context.close();
 });
@@ -119,6 +125,24 @@ test("without geolocation, a place found by search is enough", async ({ browser 
   await page.getByRole("searchbox", { name: "Chercher une ville" }).fill("Colmar");
   await page.getByRole("button", { name: "Colmar" }).click();
   await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByRole("heading", { name: "Merci ! Ce jeton est à toi." })).toBeVisible();
+  await context.close();
+});
+
+test("when place lookups fail, a typed city name next to the point is enough", async ({ browser }) => {
+  const { context, page } = await newActor(browser);
+  // Registered last, so it wins over newActor's reverse stub: the lookup service is down.
+  await page.route("**/api/places/reverse**", (route) => route.fulfill({ status: 503, json: { error: "unavailable" } }));
+  await page.goto(`${TOKEN_URL}/claim?scan=1`);
+  await fillStoryStep(page, "Inès");
+  await page.getByLabel("J'ai 15 ans ou plus, ou l'accord d'un parent.").check();
+  await expect(page.getByText("La recherche de lieux ne répond pas. Réessaie dans un instant.")).toBeVisible();
+  const submit = page.getByRole("button", { name: "Enregistrer" });
+  await expect(submit).toBeDisabled();
+  await page.getByLabel("Nom de la ville").fill("Strasbourg");
+  await page.getByRole("button", { name: "Ville seulement" }).click();
+  await expect(submit).toBeEnabled();
+  await submit.click();
   await expect(page.getByRole("heading", { name: "Merci ! Ce jeton est à toi." })).toBeVisible();
   await context.close();
 });
