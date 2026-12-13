@@ -118,3 +118,101 @@ describe("samePlaceValue", () => {
     expect(samePlaceValue(a, null)).toBe(false);
   });
 });
+
+describe("restoring a value (C2)", () => {
+  it("an EXACT value toggled to CITY never emits the exact point as the city", () => {
+    const v = { precision: "EXACT" as const, lat: 48.5812, lng: 7.7511, locationLabel: "Strasbourg" };
+    const s = reduce(initialPlacePickerState(v), { type: "precisionToggled", precision: "CITY" });
+    const out = placeValue(s);
+    if (out !== null) {
+      expect(out.lat).not.toBe(v.lat);
+      expect(out.lng).not.toBe(v.lng);
+    }
+    // A fresh reverse lookup then gives the city's own coordinates.
+    const resolved = reduce(s, { type: "reverseOk", city: strasbourg });
+    expect(placeValue(resolved)).toEqual({ precision: "CITY", lat: 48.58, lng: 7.75, locationLabel: "Strasbourg" });
+  });
+
+  it("a CITY value toggled to EXACT never emits the city centre as the exact point", () => {
+    const v = { precision: "CITY" as const, lat: 48.58, lng: 7.75, locationLabel: "Strasbourg" };
+    const s = reduce(initialPlacePickerState(v), { type: "precisionToggled", precision: "EXACT" });
+    const out = placeValue(s);
+    if (out !== null) expect([out.lat, out.lng]).not.toEqual([v.lat, v.lng]);
+    // Placing a point by hand then gives an exact value at that point.
+    const moved = run([
+      { type: "moved", point: { lat: 48.6, lng: 7.8 } },
+      { type: "reverseOk", city: strasbourg },
+    ], s);
+    expect(placeValue(moved)).toEqual({ precision: "EXACT", lat: 48.6, lng: 7.8, locationLabel: "Strasbourg" });
+  });
+
+  it("a restored CITY value is not replaced by a late geolocation", () => {
+    const v = { precision: "CITY" as const, lat: 48.58, lng: 7.75, locationLabel: "Strasbourg" };
+    const s = reduce(initialPlacePickerState(v), { type: "geolocated", point: { lat: 1, lng: 2 } });
+    expect(placeValue(s)).toEqual(v);
+  });
+
+  it("a saved picker state is restored losslessly", () => {
+    const saved = run([
+      { type: "geolocated", point: { lat: 48.5812, lng: 7.7511 } },
+      { type: "reverseOk", city: strasbourg },
+    ]);
+    const restored = initialPlacePickerState(placeValue(saved), saved);
+    expect(restored).toEqual(saved);
+    expect(placeValue(reduce(restored, { type: "precisionToggled", precision: "CITY" }))).toEqual({
+      precision: "CITY",
+      lat: 48.58,
+      lng: 7.75,
+      locationLabel: "Strasbourg",
+    });
+  });
+});
+
+describe("typed city name when lookups fail (I4)", () => {
+  const failed = () =>
+    run([
+      { type: "geolocated", point: { lat: 48.58123, lng: 7.75189 } },
+      { type: "reverseFailed", reason: "error" },
+    ]);
+
+  it("a typed label next to the point completes the value", () => {
+    const s = reduce(failed(), { type: "labelTyped", label: "  Strasbourg  " });
+    expect(placeValue(s)).toEqual({ precision: "EXACT", lat: 48.58123, lng: 7.75189, locationLabel: "Strasbourg" });
+  });
+
+  it("stays incomplete with a blank or too long label", () => {
+    expect(placeValue(reduce(failed(), { type: "labelTyped", label: "   " }))).toBeNull();
+    expect(placeValue(reduce(failed(), { type: "labelTyped", label: "x".repeat(121) }))).toBeNull();
+  });
+
+  it("rounds the point to 2 decimals in city mode", () => {
+    const s = run(
+      [
+        { type: "labelTyped", label: "Strasbourg" },
+        { type: "precisionToggled", precision: "CITY" },
+      ],
+      failed(),
+    );
+    expect(placeValue(s)).toEqual({ precision: "CITY", lat: 48.58, lng: 7.75, locationLabel: "Strasbourg" });
+  });
+
+  it("a successful lookup after a move takes over from the typed label", () => {
+    const s = run(
+      [
+        { type: "labelTyped", label: "Typed" },
+        { type: "moved", point: { lat: 3, lng: 4 } },
+      ],
+      failed(),
+    );
+    expect(placeValue(s)).toBeNull();
+    expect(placeValue(reduce(s, { type: "reverseOk", city: strasbourg }))?.locationLabel).toBe("Strasbourg");
+  });
+
+  it("ignores a typed label outside the failed-lookup fallback", () => {
+    const s = run([
+      { type: "geolocated", point: { lat: 1, lng: 2 } },
+      { type: "labelTyped", label: "Typed" },
+    ]);
+    expect(placeValue(s)).toBeNull();
+  });
+});

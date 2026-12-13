@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { claimMissingHint } from "@/lib/claim-hint";
-import type { PlaceValue } from "@/lib/place-picker-state";
+import type { PlacePickerState, PlaceValue } from "@/lib/place-picker-state";
 import { PSEUDONYM_MAX, STORY_MAX, claimInputSchema, storyTextSchema, type ClaimInput } from "@/lib/story-input";
 import { claimAction, type ClaimActionError } from "./actions";
 
@@ -35,6 +35,8 @@ export function ClaimFlow({
   const locale = useLocale();
   const [step, setStep] = useState<1 | 2>(1);
   const [place, setPlace] = useState<PlaceValue | null>(null);
+  // The picker unmounts on step 1: its full state is kept here so the point and the city come back intact.
+  const [pickerState, setPickerState] = useState<PlacePickerState | null>(null);
   const [serverError, setServerError] = useState<ClaimActionError | null>(null);
   const [pending, startTransition] = useTransition();
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -94,7 +96,7 @@ export function ClaimFlow({
     placeOk: place !== null,
     ageOk: ageConfirmed,
   });
-  const canSubmit = isValid && !pending;
+  const canSubmit = isValid && missing.length === 0 && !pending;
 
   const onSubmit = handleSubmit((data) => {
     setServerError(null);
@@ -150,7 +152,8 @@ export function ClaimFlow({
   const hintItems = new Intl.ListFormat(locale, { type: "conjunction" }).format(
     missing.map((m) => t(`missing.${m}`)),
   );
-  const dateError = errors.date?.message;
+  // An empty date is already named in the hint under the button: no field error for it.
+  const dateError = date === "" ? undefined : errors.date?.message;
 
   return (
     <>
@@ -197,7 +200,7 @@ export function ClaimFlow({
             {dateError && <p className="text-sm text-error">{t(dateError.replace(/^claim\./, ""))}</p>}
           </div>
 
-          <PlacePickerLazy value={place} onChange={onPlace} />
+          <PlacePickerLazy value={place} onChange={onPlace} savedState={pickerState} onStateChange={setPickerState} />
 
           <div className="flex flex-col gap-3 rounded-3xl border border-line bg-white p-[18px]">
             <label className="flex min-h-11 cursor-pointer items-start gap-3">

@@ -5,6 +5,7 @@ import { z } from "zod";
 export const STORY_MIN = 3;
 export const STORY_MAX = 1000;
 export const PSEUDONYM_MAX = 40;
+export const LOCATION_LABEL_MAX = 120;
 
 export const storyTextSchema = z
   .string()
@@ -29,7 +30,7 @@ export const claimInputSchema = z.object({
   precision: z.enum(["EXACT", "CITY"]),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
-  locationLabel: z.string().trim().min(1, "claim.errors.placeRequired").max(120),
+  locationLabel: z.string().trim().min(1, "claim.errors.placeRequired").max(LOCATION_LABEL_MAX),
   consent: z.boolean(),
   ageConfirmed: z.literal(true, "claim.errors.ageRequired"),
 });

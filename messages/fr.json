@@ -198,6 +198,7 @@
     "resolving": "On cherche la ville…",
     "noCity": "On ne trouve pas de ville ici. Cherche-la.",
     "error": "La recherche de lieux ne répond pas. Réessaie dans un instant.",
+    "typedLabel": "Nom de la ville",
     "searchLink": "Chercher une ville",
     "searchLabel": "Chercher une ville",
     "searchPlaceholder": "Ville ou lieu",

@@ -1,24 +1,29 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useId, useReducer, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useTranslations } from "next-intl";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import {
   initialPlacePickerState,
+  isTypedLabelFallback,
   placePickerReducer,
   placeValue,
   samePlaceValue,
   type LatLng,
   type Place,
+  type PlacePickerState,
   type PlaceValue,
   type Precision,
 } from "@/lib/place-picker-state";
 import { fetchPlaces } from "@/lib/places-fetch";
+import { LOCATION_LABEL_MAX } from "@/lib/story-input";
 import { PlaceSearch } from "./place-search";
 
-export type { PlaceValue } from "@/lib/place-picker-state";
+export type { PlacePickerState, PlaceValue } from "@/lib/place-picker-state";
 
 const FRANCE: [number, number] = [46.6, 2.4];
 const FRANCE_ZOOM = 5;
@@ -36,13 +41,21 @@ const markerIcon = () =>
 export function PlacePicker({
   value,
   onChange,
+  savedState,
+  onStateChange,
 }: {
   value: PlaceValue | null;
   onChange: (value: PlaceValue | null) => void;
+  /** The picker's last state, so a remount restores the point and the city without mixing them up. */
+  savedState?: PlacePickerState | null;
+  onStateChange?: (state: PlacePickerState) => void;
 }) {
   const t = useTranslations("place");
-  const [state, dispatch] = useReducer(placePickerReducer, value, initialPlacePickerState);
-  const [searchOpen, setSearchOpen] = useState(() => typeof navigator !== "undefined" && !("geolocation" in navigator));
+  const typedLabelId = useId();
+  const [state, dispatch] = useReducer(placePickerReducer, null, () => initialPlacePickerState(value, savedState));
+  const [searchOpen, setSearchOpen] = useState(
+    () => (typeof navigator !== "undefined" && !("geolocation" in navigator)) || state.status === "manual",
+  );
 
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -56,6 +69,13 @@ export function PlacePicker({
   useEffect(() => {
     onChangeRef.current = onChange;
   });
+  const onStateChangeRef = useRef(onStateChange);
+  useEffect(() => {
+    onStateChangeRef.current = onStateChange;
+  });
+  useEffect(() => {
+    onStateChangeRef.current?.(state);
+  }, [state]);
   const derived = placeValue(state);
   useEffect(() => {
     if (samePlaceValue(lastEmitted.current, derived)) return;
@@ -65,7 +85,7 @@ export function PlacePicker({
 
   // Geolocation on mount.
   useEffect(() => {
-    if (state.point) return; // restored value: nothing to locate
+    if (state.point || state.city) return; // restored value: nothing to locate
     if (!("geolocation" in navigator)) {
       dispatch({ type: "geolocationFailed" });
       return;
@@ -213,6 +233,21 @@ export function PlacePicker({
       <p role="status" aria-live="polite" className={message ? cn("text-sm leading-5", isProblem ? "text-error" : "text-ink-muted") : "sr-only"}>
         {message}
       </p>
+      {isTypedLabelFallback(state) ? (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={typedLabelId} className="text-[15px]">
+            {t("typedLabel")}
+          </Label>
+          <Input
+            id={typedLabelId}
+            type="text"
+            autoComplete="address-level2"
+            maxLength={LOCATION_LABEL_MAX}
+            value={state.typedLabel}
+            onChange={(e) => dispatch({ type: "labelTyped", label: e.target.value })}
+          />
+        </div>
+      ) : null}
       {state.precision === "EXACT" ? (
         <p className="text-[13px] leading-[19px] text-ink-muted">{t("hintExact")}</p>
       ) : state.city ? (
