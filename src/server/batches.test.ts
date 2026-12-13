@@ -24,12 +24,18 @@ describe.skipIf(!run)("batches", () => {
   });
 
   it("regenerates colliding codes until the count is exact", async () => {
-    const existing = await db.token.findFirstOrThrow();
-    const codes = [existing.code, existing.code, "AAAA-AAAA-AAAA", "BBBB-BBBB-BBBB"];
+    const seed = await createBatch({ name: "Seed", quantity: 1 });
+    ids.push(seed.id);
+    const existing = await db.token.findFirstOrThrow({ where: { batchId: seed.id } });
+    const codes = [existing.code, existing.code, "AAAA-AAAA-AAAA", "BBBB-BBBB-BBBB", "CCCC-CCCC-CCCC"];
     let i = 0;
-    const { id } = await createBatch({ name: "Collide", quantity: 3 }, () => codes[i++] ?? `C${i}CC-DDDD-EEEE`);
+    const { id } = await createBatch({ name: "Collide", quantity: 3 }, () => codes[i++] ?? "DDDD-DDDD-DDDD");
     ids.push(id);
-    expect(await db.token.count({ where: { batchId: id } })).toBe(3);
+    const created = (await db.token.findMany({ where: { batchId: id } })).map((t) => t.code);
+    expect(created).toHaveLength(3);
+    expect(new Set(created).size).toBe(3);
+    expect(created).not.toContain(existing.code);
+    expect(await db.token.count({ where: { code: existing.code } })).toBe(1);
   });
 
   it("lists batches, newest first, with quantity", async () => {

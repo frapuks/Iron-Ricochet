@@ -31,22 +31,21 @@ export function BatchForm() {
   // Hint under the disabled button: says what is missing (first failing field).
   const values = useWatch({ control });
   const parsed = batchInputSchema.safeParse(values);
-  const hint = !parsed.success
-    ? t(parsed.error.issues[0].message as never)
-    : status === "error"
-      ? t("admin.batch.error")
-      : status === "created"
-        ? t("admin.batch.created")
-        : "";
+  const hint = !parsed.success ? t(parsed.error.issues[0].message as never) : "";
+  const clearStatus = () => setStatus("idle");
 
   const onSubmit = handleSubmit((data) => {
     setStatus("idle");
     startTransition(async () => {
-      const result = await createBatchAction(data);
-      if (result.ok) {
-        setStatus("created");
-        reset();
-      } else {
+      try {
+        const result = await createBatchAction(data);
+        if (result.ok) {
+          reset();
+          setStatus("created");
+        } else {
+          setStatus("error");
+        }
+      } catch {
         setStatus("error");
       }
     });
@@ -58,7 +57,7 @@ export function BatchForm() {
         <h2 className="font-serif text-[26px] font-normal">{t("admin.batch.formTitle")}</h2>
         <div className="flex flex-col gap-2">
           <Label htmlFor="batch-name">{t("admin.batch.name")}</Label>
-          <Input id="batch-name" autoComplete="off" maxLength={80} aria-invalid={Boolean(errors.name)} {...register("name")} />
+          <Input id="batch-name" autoComplete="off" maxLength={80} aria-invalid={Boolean(errors.name)} {...register("name", { onChange: clearStatus })} />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="batch-quantity">{t("admin.batch.quantity")}</Label>
@@ -69,13 +68,16 @@ export function BatchForm() {
             min={1}
             max={1000}
             aria-invalid={Boolean(errors.quantity)}
-            {...register("quantity")}
+            {...register("quantity", { onChange: clearStatus })}
           />
         </div>
         <Button type="submit" disabled={!isValid || pending}>
           {pending ? t("admin.batch.submitting") : t("admin.batch.submit")}
         </Button>
         <SubmitHint>{hint}</SubmitHint>
+        <p role="status" className="min-h-5 text-center text-sm text-ink-muted">
+          {status === "created" ? t("admin.batch.created") : status === "error" ? t("admin.batch.error") : ""}
+        </p>
       </form>
     </Card>
   );
