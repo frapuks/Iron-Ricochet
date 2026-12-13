@@ -1,0 +1,152 @@
+import "dotenv/config";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { db } from "@/lib/db";
+import { generateTokenCode } from "@/lib/token-code";
+import { getTokenView, tokenExists } from "./token-view";
+
+const run = Boolean(process.env.DATABASE_URL);
+
+describe.skipIf(!run)("token view", () => {
+  let batchId: string;
+  const holderIds: string[] = [];
+  const codes: string[] = [];
+
+  async function holder(pseudonym: string) {
+    const h = await db.holder.create({ data: { pseudonym } });
+    holderIds.push(h.id);
+    return h.id;
+  }
+  async function token() {
+    const code = generateTokenCode();
+    codes.push(code);
+    const t = await db.token.create({ data: { code, batchId } });
+    return { code, id: t.id };
+  }
+  async function passage(
+    tokenId: string,
+    receiverId: string,
+    over: Partial<{ type: "ORIGIN" | "GOOD_DEED"; date: string; label: string; giverId: string; disputed: boolean; createdAt: Date }> = {},
+  ) {
+    return db.passage.create({
+      data: {
+        tokenId,
+        receiverId,
+        giverId: over.giverId,
+        type: over.type ?? "GOOD_DEED",
+        date: new Date(`${over.date ?? "2026-03-10"}T00:00:00Z`),
+        lat: 45,
+        lng: 4,
+        locationPrecision: "CITY",
+        locationLabel: over.label ?? "Lyon",
+        disputed: over.disputed ?? false,
+        ...(over.createdAt ? { createdAt: over.createdAt } : {}),
+      },
+    });
+  }
+  function story(
+    passageId: string,
+    authorId: string,
+    authorRole: "ORIGIN" | "RECEIVER" | "GIVER",
+    text: string,
+    hidden = false,
+  ) {
+    return db.story.create({ data: { passageId, authorId, authorRole, text, language: "fr", hidden } });
+  }
+
+  beforeAll(async () => {
+    batchId = (await db.batch.create({ data: { name: "view-test", quantity: 0 } })).id;
+  });
+
+  afterAll(async () => {
+    const tokens = await db.token.findMany({ where: { batchId }, select: { id: true } });
+    const tokenIds = tokens.map((t) => t.id);
+    await db.story.deleteMany({ where: { passage: { tokenId: { in: tokenIds } } } });
+    await db.passage.deleteMany({ where: { tokenId: { in: tokenIds } } });
+    await db.token.deleteMany({ where: { batchId } });
+    await db.batch.delete({ where: { id: batchId } });
+    await db.holder.deleteMany({ where: { id: { in: holderIds } } });
+  });
+
+  it("returns null for an unknown token and reports existence", async () => {
+    expect(await getTokenView("ZZZZ-ZZZZ-ZZZZ")).toBeNull();
+    expect(await tokenExists("ZZZZ-ZZZZ-ZZZZ")).toBe(false);
+    const t = await token();
+    expect(await tokenExists(t.code)).toBe(true);
+  });
+
+  it("returns no passages and a null summary for a token without passage", async () => {
+    const t = await token();
+    expect(await getTokenView(t.code)).toEqual({ code: t.code, passages: [], summary: null });
+  });
+
+  it("orders passages most recent first with ORIGIN last, and attaches stories to the right slots", async () => {
+    const t = await token();
+    const a = await holder("Alice");
+    const b = await holder("Bob");
+    const c = await holder("Cleo");
+    const origin = await passage(t.id, a, { type: "ORIGIN", date: "2026-03-10", label: "Lyon" });
+    const p2 = await passage(t.id, b, { date: "2026-04-01", label: "Nantes", giverId: a });
+    const p3 = await passage(t.id, c, { date: "2026-05-01", label: "Lyon", giverId: b });
+    await story(origin.id, a, "ORIGIN", "origin text");
+    await story(p2.id, b, "RECEIVER", "bob received");
+    await story(p2.id, a, "GIVER", "alice gave");
+
+    const view = await getTokenView(t.code);
+    expect(view!.passages.map((p) => p.id)).toEqual([p3.id, p2.id, origin.id]);
+    const v2 = view!.passages[1];
+    expect(v2.receiverStory).toEqual({ hidden: false, text: "bob received", language: "fr" });
+    expect(v2.giverStory).toEqual({ hidden: false, text: "alice gave", language: "fr" });
+    expect(v2.originStory).toBeNull();
+    expect(v2.giverName).toBe("Alice");
+    expect(view!.passages[2].originStory).toEqual({ hidden: false, text: "origin text", language: "fr" });
+    expect(view!.passages[0].receiverStory).toBeNull();
+    expect(view!.summary).toEqual({
+      goodDeeds: 2,
+      cities: 2,
+      since: "2026-03",
+      holderName: "Cleo",
+      startCity: "Lyon",
+      currentCity: "Lyon",
+    });
+  });
+
+  it("uses createdAt as tiebreak and keeps the calendar date (no timezone shift)", async () => {
+    const t = await token();
+    const a = await holder("A");
+    const first = await passage(t.id, a, { date: "2026-01-01", createdAt: new Date("2026-01-01T10:00:00Z") });
+    const second = await passage(t.id, a, { date: "2026-01-01", createdAt: new Date("2026-01-01T11:00:00Z") });
+    const view = await getTokenView(t.code);
+    expect(view!.passages.map((p) => p.id)).toEqual([second.id, first.id]);
+    // A local-time format in a UTC- zone would give 2025-12-31.
+    expect(view!.passages[0].date).toBe("2026-01-01");
+  });
+
+  it("never returns the text of a hidden story", async () => {
+    const t = await token();
+    const a = await holder("A");
+    const b = await holder("B");
+    const p = await passage(t.id, b, { giverId: a });
+    await story(p.id, b, "RECEIVER", "SECRET-HIDDEN-RECEIVER", true);
+    await story(p.id, a, "GIVER", "visible giver text");
+    const view = await getTokenView(t.code);
+    expect(view!.passages[0].receiverStory).toEqual({ hidden: true });
+    expect(view!.passages[0].giverStory).toMatchObject({ hidden: false, text: "visible giver text" });
+    expect(JSON.stringify(view)).not.toContain("SECRET-HIDDEN-RECEIVER");
+  });
+
+  it("masks the content of a disputed passage", async () => {
+    const t = await token();
+    const a = await holder("A");
+    const b = await holder("B");
+    const p = await passage(t.id, b, { giverId: a, disputed: true });
+    await story(p.id, b, "RECEIVER", "SECRET-DISPUTED-RECEIVER");
+    await story(p.id, a, "GIVER", "SECRET-DISPUTED-GIVER");
+    const view = await getTokenView(t.code);
+    expect(view!.passages[0].disputed).toBe(true);
+    expect(view!.passages[0].receiverStory).toEqual({ hidden: true });
+    expect(view!.passages[0].giverStory).toEqual({ hidden: true });
+    const json = JSON.stringify(view);
+    expect(json).not.toContain("SECRET-DISPUTED-RECEIVER");
+    expect(json).not.toContain("SECRET-DISPUTED-GIVER");
+  });
+});
