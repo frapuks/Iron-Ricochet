@@ -29,6 +29,7 @@ export default defineConfig({
           environment: "jsdom",
           setupFiles: ["./vitest.setup.ts"],
           include: ["src/**/*.test.{ts,tsx}"],
+          exclude: ["src/server/**/*.test.ts"],
         },
       },
       {
@@ -37,7 +38,7 @@ export default defineConfig({
         test: {
           name: "db",
           environment: "node",
-          include: ["prisma/**/*.test.ts"],
+          include: ["prisma/**/*.test.ts", "src/server/**/*.test.ts"],
         },
       },
     ],

@@ -326,3 +326,12 @@ model TokenOfTheMonth {
 
   @@map("tokens_of_the_month")
 }
+
+model TokenLookupFailure {
+  id        String   @id @default(cuid())
+  deviceId  String   @map("device_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([deviceId, createdAt])
+  @@map("token_lookup_failures")
+}
