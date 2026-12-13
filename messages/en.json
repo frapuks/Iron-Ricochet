@@ -137,6 +137,41 @@
     "videoLabel": "Camera preview"
   },
   "claim": {
+    "back": "Back",
+    "titleOrigin1": "You're starting the chain!",
+    "titlePassage1": "Great, you received this token!",
+    "subtitle1": "How do you want to appear in its story?",
+    "pseudonymLabel": "Your nickname",
+    "pseudonymPlaceholder": "E.g. Camille",
+    "noAccountNote": "Without an account, you won't be able to follow the token's journey later.",
+    "continue": "Continue with this nickname",
+    "titleOrigin2": "Start the chain",
+    "titlePassage2": "Tell your good deed",
+    "publishingAs": "You're posting as <b>{pseudo}</b> · ",
+    "change": "change",
+    "questionOrigin": "Why are you starting this chain?",
+    "questionPassage": "What happened?",
+    "placeholderOrigin": "What makes you want to start…",
+    "placeholderPassage": "Tell the good deed you received…",
+    "when": "When?",
+    "consent": "I agree that this story may be published if this token becomes token of the month.",
+    "age": "I am 15 or older, or I have a parent's consent.",
+    "submit": "Save",
+    "hint": "To save: {items}.",
+    "hintJoin": " and ",
+    "missing": {
+      "text": "write at least 3 characters",
+      "place": "choose a place",
+      "age": "confirm your age"
+    },
+    "serverErrors": {
+      "currentHolder": "This token is already in your hands.",
+      "dateInFuture": "The date can't be in the future.",
+      "dateBeforePrevious": "The date can't be before the previous passage.",
+      "notFound": "This token can't be found.",
+      "invalid": "Some information is not valid. Check the form.",
+      "busy": "This token is in high demand right now. Try again in a moment."
+    },
     "errors": {
       "textTooShort": "Write at least 3 characters.",
       "textTooLong": "1000 characters maximum.",
@@ -167,5 +202,31 @@
     "searching": "Searching…",
     "noResults": "No results.",
     "results": "Results"
+  },
+  "thanks": {
+    "title": "Thank you! This token is yours.",
+    "ordinal": "This is passage {n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of token {code}.",
+    "journey": "See its journey",
+    "yourTurn": "YOUR TURN",
+    "yourTurnTitle": "Do a good deed and give it this token.",
+    "sayIntro": "When you give it, you can say:",
+    "sayQuote": "\"This token travels from good deed to good deed. Scan it, tell what happened, then pass it on in your turn.\""
+  },
+  "version": {
+    "back": "Back",
+    "title": "Add your version",
+    "subtitle": "Tell the good deed you did.",
+    "label": "Your version",
+    "placeholder": "Tell the good deed you did…",
+    "submit": "Save",
+    "hint": "To save: write at least 3 characters.",
+    "errors": {
+      "notGiver": "Only the person who gave the token can add their version.",
+      "alreadyExists": "You already added your version.",
+      "disputed": "This passage is being reviewed.",
+      "notFound": "This passage can't be found.",
+      "invalid": "Write between 3 and 1000 characters.",
+      "busy": "This token is in high demand right now. Try again in a moment."
+    }
   }
 }

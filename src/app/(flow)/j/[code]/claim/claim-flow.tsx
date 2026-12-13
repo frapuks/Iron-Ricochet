@@ -1,0 +1,221 @@
+"use client";
+
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
+import { FlowHeader } from "@/components/flow-header";
+import { PlacePickerLazy } from "@/components/place-picker/place-picker-lazy";
+import { SubmitHint } from "@/components/submit-hint";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { claimMissingHint } from "@/lib/claim-hint";
+import type { PlaceValue } from "@/lib/place-picker-state";
+import { PSEUDONYM_MAX, STORY_MAX, claimInputSchema, storyTextSchema, type ClaimInput } from "@/lib/story-input";
+import { claimAction, type ClaimActionError } from "./actions";
+
+const checkboxClass = "mt-px size-[22px] shrink-0 accent-primary";
+
+export function ClaimFlow({
+  code,
+  mode,
+  today,
+  minDate,
+  knownPseudonym,
+}: {
+  code: string;
+  mode: "origin" | "passage";
+  today: string;
+  minDate: string | null;
+  knownPseudonym: string | null;
+}) {
+  const t = useTranslations("claim");
+  const [step, setStep] = useState<1 | 2>(1);
+  const [place, setPlace] = useState<PlaceValue | null>(null);
+  const [serverError, setServerError] = useState<ClaimActionError | null>(null);
+  const [pending, startTransition] = useTransition();
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    formState: { isValid, errors },
+  } = useForm<ClaimInput>({
+    resolver: zodResolver(claimInputSchema),
+    mode: "onChange",
+    defaultValues: {
+      pseudonym: knownPseudonym ?? "",
+      text: "",
+      date: today,
+      precision: "EXACT",
+      lat: 0,
+      lng: 0,
+      locationLabel: "",
+      consent: false,
+      ageConfirmed: false as unknown as true,
+    },
+  });
+
+  // Move focus to the new step's title so keyboard and screen-reader users follow the change.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    window.scrollTo(0, 0);
+    titleRef.current?.focus();
+  }, [step]);
+
+  const pseudonym = useWatch({ control, name: "pseudonym" }) ?? "";
+  const text = useWatch({ control, name: "text" }) ?? "";
+  const ageConfirmed = useWatch({ control, name: "ageConfirmed" }) === true;
+  const origin = mode === "origin";
+
+  const onPlace = (value: PlaceValue | null) => {
+    setPlace(value);
+    const opts = { shouldValidate: true } as const;
+    setValue("precision", value?.precision ?? "EXACT", opts);
+    setValue("lat", value?.lat ?? 0, opts);
+    setValue("lng", value?.lng ?? 0, opts);
+    setValue("locationLabel", value?.locationLabel ?? "", opts);
+  };
+
+  const missing = claimMissingHint({
+    textOk: storyTextSchema.safeParse(text).success,
+    placeOk: place !== null,
+    ageOk: ageConfirmed,
+  });
+  const canSubmit = isValid && !pending;
+
+  const onSubmit = handleSubmit((data) => {
+    setServerError(null);
+    startTransition(async () => {
+      const res = await claimAction(code, data);
+      // On success the action redirects, so a returned value is always an error.
+      if (res) setServerError(res.error);
+    });
+  });
+
+  if (step === 1) {
+    const hasPseudonym = pseudonym.trim().length > 0;
+    return (
+      <>
+        <FlowHeader code={code} backLabel={t("back")} href={`/j/${code}?scan=1`} />
+        <main className="flex flex-col gap-7 px-5 pt-5 pb-8">
+          <div className="flex flex-col gap-2.5">
+            <h1 ref={titleRef} tabIndex={-1} className="font-serif text-[32px] leading-10 font-normal outline-none">
+              {origin ? t("titleOrigin1") : t("titlePassage1")}
+            </h1>
+            <p className="text-base leading-[25px] text-ink-muted">{t("subtitle1")}</p>
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (hasPseudonym) setStep(2);
+            }}
+            className="flex flex-col gap-3 rounded-[28px] border border-line bg-white p-[22px] shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]"
+          >
+            <Label htmlFor="pseudonym" className="text-[15px]">
+              {t("pseudonymLabel")}
+            </Label>
+            <Input
+              id="pseudonym"
+              type="text"
+              autoComplete="nickname"
+              maxLength={PSEUDONYM_MAX}
+              placeholder={t("pseudonymPlaceholder")}
+              {...register("pseudonym")}
+            />
+            <p className="text-[13px] leading-[19px] text-ink-muted">{t("noAccountNote")}</p>
+            <Button type="submit" size="lg" disabled={!hasPseudonym}>
+              {t("continue")}
+            </Button>
+          </form>
+        </main>
+      </>
+    );
+  }
+
+  const textLen = text.length;
+  const hintItems = missing.map((m) => t(`missing.${m}`)).join(t("hintJoin"));
+  const dateError = errors.date?.message;
+
+  return (
+    <>
+      <FlowHeader code={code} backLabel={t("back")} onBack={() => setStep(1)} />
+      <main className="px-5 pt-3 pb-8">
+        <form onSubmit={onSubmit} className="flex flex-col gap-[26px]">
+          <div className="flex flex-col gap-2">
+            <h1 ref={titleRef} tabIndex={-1} className="font-serif text-[32px] leading-10 font-normal outline-none">
+              {origin ? t("titleOrigin2") : t("titlePassage2")}
+            </h1>
+            <p className="text-sm text-ink-muted">
+              {t.rich("publishingAs", {
+                pseudo: pseudonym.trim(),
+                b: (chunks) => <strong className="font-semibold text-ink">{chunks}</strong>,
+              })}
+              <button type="button" onClick={() => setStep(1)} className="font-semibold text-primary">
+                {t("change")}
+              </button>
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="text" className="text-[15px]">
+              {origin ? t("questionOrigin") : t("questionPassage")}
+            </Label>
+            <Textarea
+              id="text"
+              rows={5}
+              maxLength={STORY_MAX}
+              placeholder={origin ? t("placeholderOrigin") : t("placeholderPassage")}
+              className="resize-none leading-[26px]"
+              {...register("text")}
+            />
+            <div className="flex justify-end text-[13px] text-ink-muted">
+              <span>{textLen} / {STORY_MAX}</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="date" className="text-[15px]">
+              {t("when")}
+            </Label>
+            <Input id="date" type="date" min={minDate ?? undefined} max={today} aria-invalid={dateError ? true : undefined} {...register("date")} />
+            {dateError && <p className="text-sm text-error">{t(dateError.replace(/^claim\./, ""))}</p>}
+          </div>
+
+          <PlacePickerLazy value={place} onChange={onPlace} />
+
+          <div className="flex flex-col gap-3 rounded-3xl border border-line bg-white p-[18px]">
+            <label className="flex min-h-11 cursor-pointer items-start gap-3">
+              <input type="checkbox" className={checkboxClass} {...register("consent")} />
+              <span className="text-sm leading-[21px]">{t("consent")}</span>
+            </label>
+            <label className="flex min-h-11 cursor-pointer items-start gap-3">
+              <input type="checkbox" className={checkboxClass} {...register("ageConfirmed")} />
+              <span className="text-sm leading-[21px]">{t("age")}</span>
+            </label>
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            {serverError && (
+              <p role="alert" className="text-center text-sm font-semibold text-error">
+                {t(`serverErrors.${serverError}`)}
+              </p>
+            )}
+            <Button type="submit" size="lg" disabled={!canSubmit}>
+              {t("submit")}
+            </Button>
+            <SubmitHint>{missing.length > 0 ? t("hint", { items: hintItems }) : null}</SubmitHint>
+          </div>
+        </form>
+      </main>
+    </>
+  );
+}

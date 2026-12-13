@@ -137,6 +137,41 @@
     "videoLabel": "Aperçu de l'appareil photo"
   },
   "claim": {
+    "back": "Retour",
+    "titleOrigin1": "Tu lances la chaîne !",
+    "titlePassage1": "Super, tu as reçu ce jeton !",
+    "subtitle1": "Comment veux-tu apparaître dans son histoire ?",
+    "pseudonymLabel": "Ton pseudo",
+    "pseudonymPlaceholder": "Ex. Camille",
+    "noAccountNote": "Sans compte, tu ne pourras pas suivre le voyage du jeton plus tard.",
+    "continue": "Continuer avec ce pseudo",
+    "titleOrigin2": "Lance la chaîne",
+    "titlePassage2": "Raconte ta bonne action",
+    "publishingAs": "Tu publies en tant que <b>{pseudo}</b> · ",
+    "change": "changer",
+    "questionOrigin": "Pourquoi lances-tu cette chaîne ?",
+    "questionPassage": "Qu'est-ce qui s'est passé ?",
+    "placeholderOrigin": "Ce qui te donne envie de démarrer…",
+    "placeholderPassage": "Raconte la bonne action que tu as reçue…",
+    "when": "Quand ?",
+    "consent": "J'accepte que ce récit soit publié si ce jeton devient jeton du mois.",
+    "age": "J'ai 15 ans ou plus, ou l'accord d'un parent.",
+    "submit": "Enregistrer",
+    "hint": "Pour enregistrer : {items}.",
+    "hintJoin": " et ",
+    "missing": {
+      "text": "écris au moins 3 caractères",
+      "place": "choisis un lieu",
+      "age": "confirme ton âge"
+    },
+    "serverErrors": {
+      "currentHolder": "Ce jeton est déjà entre tes mains.",
+      "dateInFuture": "La date ne peut pas être dans le futur.",
+      "dateBeforePrevious": "La date ne peut pas être avant le passage précédent.",
+      "notFound": "Ce jeton est introuvable.",
+      "invalid": "Certaines informations ne sont pas valides. Vérifie le formulaire.",
+      "busy": "Le jeton est très demandé en ce moment. Réessaie dans un instant."
+    },
     "errors": {
       "textTooShort": "Écris au moins 3 caractères.",
       "textTooLong": "1000 caractères maximum.",
@@ -167,5 +202,31 @@
     "searching": "Recherche…",
     "noResults": "Aucun résultat.",
     "results": "Résultats"
+  },
+  "thanks": {
+    "title": "Merci ! Ce jeton est à toi.",
+    "ordinal": "C'est le {n, selectordinal, one {#er} other {#e}} passage du jeton {code}.",
+    "journey": "Voir son voyage",
+    "yourTurn": "À TON TOUR",
+    "yourTurnTitle": "Fais une bonne action et donne-lui ce jeton.",
+    "sayIntro": "En le donnant, tu peux dire :",
+    "sayQuote": "« Ce jeton voyage de bonne action en bonne action. Scanne-le, raconte ce qui s'est passé, puis transmets-le à ton tour. »"
+  },
+  "version": {
+    "back": "Retour",
+    "title": "Ajoute ta version",
+    "subtitle": "Raconte la bonne action que tu as faite.",
+    "label": "Ta version",
+    "placeholder": "Raconte la bonne action que tu as faite…",
+    "submit": "Enregistrer",
+    "hint": "Pour enregistrer : écris au moins 3 caractères.",
+    "errors": {
+      "notGiver": "Seule la personne qui a donné le jeton peut ajouter sa version.",
+      "alreadyExists": "Tu as déjà ajouté ta version.",
+      "disputed": "Ce passage est en cours de vérification.",
+      "notFound": "Ce passage est introuvable.",
+      "invalid": "Écris entre 3 et 1000 caractères.",
+      "busy": "Le jeton est très demandé en ce moment. Réessaie dans un instant."
+    }
   }
 }
