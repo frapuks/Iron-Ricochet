@@ -9,7 +9,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
   webServer: {
-    command: "npm run build && npm run start",
+    command: "npm run build && npm run start:standalone",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
   },

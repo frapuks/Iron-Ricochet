@@ -1,5 +1,6 @@
 {
   "nav": {
+    "label": "Navigation principale",
     "home": "Accueil",
     "tokens": "Mes jetons",
     "scan": "Scanner",
