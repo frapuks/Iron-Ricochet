@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  /* Height of the fixed bottom nav (without the safe area); the claim bar sits right above it. */
+  --nav-h: 75.5px;
   --background: #fff8f5;
   --foreground: #1f1b18;
   --card: #ffffff;

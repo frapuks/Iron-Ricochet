@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { canAddGiverVersion } from "@/lib/can-add-giver-version";
 import { splitHistory } from "@/lib/history-split";
 import type { PassageView, StoryView } from "@/lib/token-view-types";
 import { HistoryCollapse } from "./history-collapse";
@@ -91,14 +92,13 @@ export function History({
   givenPassageIds = [],
 }: {
   passages: PassageView[];
-  code?: string;
+  code: string;
   /** Passages given by this browser: those without a giver story get an « Ajouter ma version » link. */
   givenPassageIds?: string[];
 }) {
   const t = useTranslations("token.history");
-  const given = new Set(givenPassageIds);
   const versionHref = (p: PassageView) =>
-    code && given.has(p.id) && p.giverStory === null && !p.disputed
+    canAddGiverVersion(p, givenPassageIds)
       ? `/j/${code}/version/${p.id}`
       : undefined;
   const { recent, older, origin } = splitHistory(passages);

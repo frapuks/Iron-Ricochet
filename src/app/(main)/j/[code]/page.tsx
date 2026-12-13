@@ -78,7 +78,7 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
           )}
           {state === "actuel" && <TurnReminder />}
           <JourneyCard passages={view.passages} summary={view.summary} />
-          <History passages={view.passages} code={view.code} givenPassageIds={viewer.givenPassageIds} />
+          <History passages={view.passages} code={view.code} givenPassageIds={state === "ancien" ? viewer.givenPassageIds : []} />
         </>
       ) : (
         <TokenHeader code={view.code} variant="new">

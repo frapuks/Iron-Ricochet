@@ -32,7 +32,7 @@ export function ClaimCta({ code, kind }: { code: string; kind: Kind }) {
 export function ClaimBar({ code, kind }: { code: string; kind: Kind }) {
   const t = useTranslations("token.cta");
   return (
-    <div className="fixed inset-x-0 bottom-[calc(75.5px+env(safe-area-inset-bottom))] z-10 mx-auto max-w-[480px] border-t border-[#F0E6E1] bg-linen px-5 pt-3 pb-9">
+    <div className="fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom))] z-10 mx-auto max-w-[480px] border-t border-[#F0E6E1] bg-linen px-5 pt-3 pb-9">
       <Button asChild size="md" className="w-full text-[15px]">
         <Link href={`/j/${code}/claim?scan=1`}>{t(kind)}</Link>
       </Button>

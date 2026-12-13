@@ -65,7 +65,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t("label")}
-      className="fixed inset-x-0 bottom-0 z-10 mx-auto grid max-w-[480px] grid-cols-5 items-end border-t border-[#F0E6E1] bg-white px-1.5 pt-2 pb-[calc(14px+env(safe-area-inset-bottom))]"
+      className="fixed inset-x-0 bottom-0 z-20 mx-auto grid max-w-[480px] grid-cols-5 items-end border-t border-[#F0E6E1] bg-white px-1.5 pt-2 pb-[calc(14px+env(safe-area-inset-bottom))] min-h-[calc(var(--nav-h)+env(safe-area-inset-bottom))]"
     >
       {NAV_ITEMS.map((item) => {
         const active = isNavItemActive(pathname, item.href);
