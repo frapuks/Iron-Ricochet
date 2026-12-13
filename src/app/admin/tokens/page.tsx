@@ -29,6 +29,7 @@ export default async function AdminTokensPage() {
                   </span>
                   <a
                     href={`/admin/batches/${batch.id}/pdf`}
+                    download
                     className="mt-1 text-sm font-semibold text-primary underline"
                   >
                     {t("batches.pdf")}
