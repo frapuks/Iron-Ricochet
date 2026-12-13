@@ -8,15 +8,14 @@ export type LookupState = {
   error?: "malformed" | "notFound" | "blocked";
   /** ISO date of the unblock time, when blocked. */
   until?: string;
-  /** The typed value, kept so the field survives an error. */
-  value?: string;
 };
 
 export async function lookupToken(_prev: LookupState, formData: FormData): Promise<LookupState> {
   const value = String(formData.get("code") ?? "");
+  // The proxy always issues a device cookie; "anonymous" is only a defensive fallback.
   const deviceId = (await getDeviceId()) ?? "anonymous";
   const result = await lookupTokenCode(value, deviceId);
   if (result.ok) redirect(`/j/${result.code}?scan=1`);
-  if (result.reason === "blocked") return { error: "blocked", until: result.until.toISOString(), value };
-  return { error: result.reason, value };
+  if (result.reason === "blocked") return { error: "blocked", until: result.until.toISOString() };
+  return { error: result.reason };
 }

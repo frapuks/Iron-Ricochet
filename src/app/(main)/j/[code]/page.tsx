@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -20,6 +21,8 @@ function safeDecode(value: string): string {
   }
 }
 
+export const metadata: Metadata = { robots: { index: false } };
+
 export default async function TokenPage({ params, searchParams }: PageProps<"/j/[code]">) {
   const { code: rawCode } = await params;
   const { scan } = await searchParams;
@@ -32,7 +35,9 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
   // 2. Non canonical: go to the canonical URL, keeping the scan marker.
   if (code !== rawCode) redirect(`/j/${code}${scanned ? "?scan=1" : ""}`);
 
-  // 3. Rate limit, whether scanned or not. A missing cookie shares the "anonymous" bucket.
+  // 3. Rate limit, whether scanned or not. The proxy always issues a device cookie, so
+  // "anonymous" is only a defensive fallback; cookie-less clients are not throttled here
+  // (enumeration stays infeasible: 31^12 codes; table growth is bounded by the global purge).
   const deviceId = (await getDeviceId()) ?? "anonymous";
   const block = await getLookupBlock(deviceId);
   if (block.blocked) {

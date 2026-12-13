@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import QRCode from "qrcode";
+import { buildTokenUrl } from "@/lib/app-url";
 
 const MM = 72 / 25.4;
 const PAGE_W = 210 * MM;
@@ -10,7 +11,34 @@ const ROWS = 6;
 const PER_PAGE = COLS * ROWS;
 const GRID_X = (PAGE_W - COLS * CELL) / 2;
 const GRID_BOTTOM = 10 * MM; // header lives in the larger top margin
-const QR_SIZE = 33 * MM;
+const QR_SIZE = 30 * MM;
+const CODE_FONT_SIZE = 9;
+const HOST_FONT_SIZE = 6.5;
+const HELVETICA_BOLD_CAP_HEIGHT = 0.718; // cap height / font size
+/** Clear space above the QR inside the cell: at least 4 modules of a version-4 code (33 modules). */
+const QR_TOP_CLEARANCE = 4 * MM;
+/** Baseline of the bold code text, from the bottom of the cell (leaves >= 2.5 mm under the QR). */
+const CODE_BASELINE = 6 * MM;
+const HOST_BASELINE = 2 * MM;
+
+/** Vertical layout of one cell, in PDF points from the bottom-left corner of the cell. */
+export function cellLayout() {
+  const qrTop = CELL - QR_TOP_CLEARANCE;
+  const qrBottom = qrTop - QR_SIZE;
+  const codeCapTop = CODE_BASELINE + CODE_FONT_SIZE * HELVETICA_BOLD_CAP_HEIGHT;
+  return {
+    cell: CELL,
+    qrSize: QR_SIZE,
+    qrTop,
+    qrBottom,
+    topClearance: CELL - qrTop,
+    codeBaseline: CODE_BASELINE,
+    codeCapTop,
+    gapQrToCode: qrBottom - codeCapTop,
+    hostBaseline: HOST_BASELINE,
+    hostTop: HOST_BASELINE + HOST_FONT_SIZE * 0.72,
+  };
+}
 
 export type LayoutCell = { page: number; x: number; y: number; code: string };
 
@@ -68,6 +96,7 @@ export async function renderBatchPdf(
   const host = encodable(new URL(appUrl).host, regular);
   const title = encodable(batch.name, bold);
   const cut = rgb(0.8, 0.8, 0.8);
+  const layout = cellLayout();
 
   for (let p = 0; p < pageCount; p++) {
     const page = pdf.addPage([PAGE_W, PAGE_H]);
@@ -89,26 +118,43 @@ export async function renderBatchPdf(
         borderColor: cut,
         borderWidth: 0.5,
       });
-      const qr = qrModules(`${appUrl}/j/${cell.code}?scan=1`);
+      const qr = qrModules(buildTokenUrl(appUrl, cell.code));
       const step = QR_SIZE / qr.size;
       const qrX = cell.x + (CELL - QR_SIZE) / 2;
-      const qrTop = cell.y + CELL - 4 * MM;
+      const qrTop = cell.y + layout.qrTop;
       for (let r = 0; r < qr.size; r++) {
-        for (let c = 0; c < qr.size; c++) {
-          if (!qr.isDark(r, c)) continue;
+        // Merge horizontal runs of dark modules into single rectangles.
+        let c = 0;
+        while (c < qr.size) {
+          if (!qr.isDark(r, c)) {
+            c++;
+            continue;
+          }
+          const start = c;
+          while (c < qr.size && qr.isDark(r, c)) c++;
           page.drawRectangle({
-            x: qrX + c * step,
+            x: qrX + start * step,
             y: qrTop - (r + 1) * step,
-            width: step,
+            width: (c - start) * step,
             height: step,
             color: rgb(0, 0, 0),
           });
         }
       }
-      const codeW = bold.widthOfTextAtSize(cell.code, 9);
-      page.drawText(cell.code, { x: cell.x + (CELL - codeW) / 2, y: cell.y + 5 * MM, size: 9, font: bold });
-      const hostW = regular.widthOfTextAtSize(host, 6.5);
-      page.drawText(host, { x: cell.x + (CELL - hostW) / 2, y: cell.y + 2 * MM, size: 6.5, font: regular });
+      const codeW = bold.widthOfTextAtSize(cell.code, CODE_FONT_SIZE);
+      page.drawText(cell.code, {
+        x: cell.x + (CELL - codeW) / 2,
+        y: cell.y + layout.codeBaseline,
+        size: CODE_FONT_SIZE,
+        font: bold,
+      });
+      const hostW = regular.widthOfTextAtSize(host, HOST_FONT_SIZE);
+      page.drawText(host, {
+        x: cell.x + (CELL - hostW) / 2,
+        y: cell.y + layout.hostBaseline,
+        size: HOST_FONT_SIZE,
+        font: regular,
+      });
     }
   }
   return pdf.save();

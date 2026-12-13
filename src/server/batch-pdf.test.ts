@@ -2,7 +2,7 @@ import jsQR from "jsqr";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { generateTokenCode } from "@/lib/token-code";
-import { layoutBatch, qrModules, renderBatchPdf, slugify } from "./batch-pdf";
+import { cellLayout, layoutBatch, qrModules, renderBatchPdf, slugify } from "./batch-pdf";
 
 const MM = 72 / 25.4;
 const A4 = { w: 210 * MM, h: 297 * MM };
@@ -37,6 +37,23 @@ describe("layoutBatch", () => {
           a.y < b.y + CELL - 1e-6 && b.y < a.y + CELL - 1e-6;
         expect(overlap).toBe(false);
       }
+  });
+});
+
+describe("cellLayout", () => {
+  const l = cellLayout();
+  it("leaves a 4-module quiet zone above a version-4 QR code", () => {
+    expect(l.topClearance / MM).toBeGreaterThanOrEqual((4 * 30) / 33 - 1e-6);
+  });
+  it("keeps at least 2.5 mm between the QR and the code text", () => {
+    expect(l.gapQrToCode / MM).toBeGreaterThanOrEqual(2.5);
+  });
+  it("keeps the QR and the texts inside the 45 mm cell, host below the code", () => {
+    expect(l.qrSize / MM).toBe(30);
+    expect(l.qrTop).toBeLessThanOrEqual(CELL);
+    expect(l.hostBaseline / MM).toBeGreaterThan(0.8);
+    expect(l.hostTop).toBeLessThan(l.codeBaseline);
+    expect(l.qrBottom).toBeGreaterThan(l.codeCapTop);
   });
 });
 

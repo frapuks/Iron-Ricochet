@@ -28,18 +28,18 @@ describe.skipIf(!run)("lookup rate limit", () => {
 
   it("blocks after 10 failures until the oldest failure + 1 hour", async () => {
     const device = newDevice();
-    const start = new Date("2030-01-01T10:00:00.000Z");
+    const start = new Date(Date.now() - 5 * 60_000); // near real time: the purge is global
     for (let i = 0; i < LOOKUP_LIMIT; i++) {
       await recordLookupFailure(device, new Date(start.getTime() + i * 60_000));
     }
-    const now = new Date(start.getTime() + 20 * 60_000);
+    const now = new Date(start.getTime() + 10 * 60_000);
     const block = await getLookupBlock(device, now);
     expect(block).toEqual({ blocked: true, until: new Date(start.getTime() + LOOKUP_WINDOW_MS) });
   });
 
   it("unblocks when the window slides past the oldest failure", async () => {
     const device = newDevice();
-    const start = new Date("2030-01-01T10:00:00.000Z");
+    const start = new Date(Date.now() - 5 * 60_000); // near real time: the purge is global
     for (let i = 0; i < LOOKUP_LIMIT; i++) {
       await recordLookupFailure(device, new Date(start.getTime() + i * 60_000));
     }
@@ -57,6 +57,19 @@ describe.skipIf(!run)("lookup rate limit", () => {
     await recordLookupFailure(device, now);
     const rows = await db.tokenLookupFailure.findMany({ where: { deviceId: device } });
     expect(rows).toHaveLength(1);
+  });
+
+  it("purges expired rows of other devices and keeps rows inside the window", async () => {
+    const stale = newDevice();
+    const fresh = newDevice();
+    const recorder = newDevice();
+    const now = new Date();
+    await recordLookupFailure(stale, new Date(now.getTime() - LOOKUP_WINDOW_MS - 60_000));
+    await recordLookupFailure(fresh, new Date(now.getTime() - LOOKUP_WINDOW_MS + 60_000));
+    await recordLookupFailure(recorder, now);
+    expect(await db.tokenLookupFailure.count({ where: { deviceId: stale } })).toBe(0);
+    expect(await db.tokenLookupFailure.count({ where: { deviceId: fresh } })).toBe(1);
+    expect(await db.tokenLookupFailure.count({ where: { deviceId: recorder } })).toBe(1);
   });
 
   it("keeps devices independent", async () => {

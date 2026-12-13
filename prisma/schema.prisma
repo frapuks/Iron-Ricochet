@@ -333,5 +333,6 @@ model TokenLookupFailure {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@index([deviceId, createdAt])
+  @@index([createdAt])
   @@map("token_lookup_failures")
 }

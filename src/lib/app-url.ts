@@ -12,9 +12,14 @@ export function getAppUrl(
   return DEFAULT_DEV_URL;
 }
 
+/** The URL encoded in a token's QR code. */
+export function buildTokenUrl(appUrl: string, code: string): string {
+  return `${appUrl.replace(/\/+$/, "")}/j/${code}?scan=1`;
+}
+
 export function tokenUrl(
   code: string,
   env: { APP_URL?: string; NODE_ENV?: string } = process.env,
 ): string {
-  return `${getAppUrl(env)}/j/${code}?scan=1`;
+  return buildTokenUrl(getAppUrl(env), code);
 }

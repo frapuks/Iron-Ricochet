@@ -121,3 +121,30 @@ docker compose up -d
 ```
 
 Si le fichier est sur un autre support, récupère-le d'abord avec `rclone copy monremote:ricochet-backups/ricochet-AAAA-MM-JJ.dump backups/`.
+
+## 9. Limiter les requêtes par IP (recommandé)
+
+L'appli limite à 10 identifiants introuvables par heure et par appareil, mais un client qui refuse les cookies (curl, robot) est vu comme un nouvel appareil à chaque requête. Pour freiner ces clients, limite le débit par adresse IP dans le reverse proxy placé devant le Pi. L'appli elle-même ne stocke aucune adresse IP.
+
+Exemple nginx (à adapter à ta configuration). Les actions serveur de Next.js sont des requêtes POST ; une clé vide n'est pas limitée, donc seuls les POST comptent dans la seconde zone :
+
+```nginx
+# dans le bloc http { }
+map $request_method $post_limit_key {
+    default "";
+    POST    $binary_remote_addr;
+}
+limit_req_zone $binary_remote_addr zone=ricochet_pages:10m rate=30r/m;
+limit_req_zone $post_limit_key     zone=ricochet_post:10m  rate=10r/m;
+
+# dans le bloc server { }
+location /j/ {
+    limit_req zone=ricochet_pages burst=10 nodelay;
+    proxy_pass http://127.0.0.1:APP_PORT;
+}
+
+location / {
+    limit_req zone=ricochet_post burst=5 nodelay;
+    proxy_pass http://127.0.0.1:APP_PORT;
+}
+```

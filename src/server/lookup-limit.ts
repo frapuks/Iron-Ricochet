@@ -23,13 +23,17 @@ export async function getLookupBlock(
   return { blocked: true, until: new Date(oldest.getTime() + LOOKUP_WINDOW_MS) };
 }
 
+/**
+ * Records a failure and purges every expired row of every device in the same
+ * transaction, so the table stays bounded even when clients drop the device cookie.
+ */
 export async function recordLookupFailure(
   deviceId: string,
   now: Date = new Date(),
 ): Promise<void> {
   const since = new Date(now.getTime() - LOOKUP_WINDOW_MS);
   await db.$transaction([
-    db.tokenLookupFailure.deleteMany({ where: { deviceId, createdAt: { lte: since } } }),
+    db.tokenLookupFailure.deleteMany({ where: { createdAt: { lte: since } } }),
     db.tokenLookupFailure.create({ data: { deviceId, createdAt: now } }),
   ]);
 }
