@@ -1,0 +1,191 @@
+import { Prisma } from "@/generated/prisma/client";
+import { db } from "@/lib/db";
+import { normalizeEmail, type LoginData, type SignupData } from "@/lib/auth-input";
+import {
+  AUTH_WINDOW_MS,
+  LOGIN_DEVICE_EMAIL_LIMIT,
+  LOGIN_EMAIL_LIMIT,
+  MAIL_PER_EMAIL_LIMIT,
+  MAIL_WINDOW_MS,
+  SIGNUP_TAKEN_DEVICE_LIMIT,
+  clearAuthEvents,
+  isThrottled,
+  recordAuthEvent,
+} from "./auth-throttle";
+import { renderEmail } from "./email-templates";
+import { consumeEmailToken, emailLink, issueEmailToken } from "./email-tokens";
+import { sendMail } from "./mailer";
+import { hashPassword, verifyPassword } from "./password";
+import { deleteUserSessions } from "./sessions";
+
+type Locale = "fr" | "en";
+
+const mailRule = (email: string) => ({
+  key: `mail:${email}`,
+  limit: MAIL_PER_EMAIL_LIMIT,
+  windowMs: MAIL_WINDOW_MS,
+});
+
+export async function signUp(
+  input: SignupData,
+  ctx: { deviceId: string; locale: Locale },
+  now: Date = new Date(),
+): Promise<{ ok: true; userId: string } | { ok: false; reason: "emailTaken" | "throttled" }> {
+  const takenKey = `signup:taken:${ctx.deviceId}`;
+  if (await isThrottled([{ key: takenKey, limit: SIGNUP_TAKEN_DEVICE_LIMIT, windowMs: AUTH_WINDOW_MS }], now)) {
+    return { ok: false, reason: "throttled" };
+  }
+  const email = normalizeEmail(input.email);
+  const taken = async () => {
+    await recordAuthEvent([takenKey], now);
+    return { ok: false, reason: "emailTaken" } as const;
+  };
+  if (await db.user.findUnique({ where: { email }, select: { id: true } })) return taken();
+
+  const passwordHash = await hashPassword(input.password);
+  let userId: string;
+  try {
+    const user = await db.user.create({
+      data: {
+        email,
+        passwordHash,
+        pseudonym: input.pseudonym,
+        locale: ctx.locale,
+        emailVerified: false,
+      },
+      select: { id: true },
+    });
+    userId = user.id;
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return taken();
+    throw e;
+  }
+  try {
+    await sendVerificationEmail(userId, now);
+  } catch (e) {
+    console.error("Could not send the verification email", e);
+  }
+  return { ok: true, userId };
+}
+
+export async function logIn(
+  input: LoginData,
+  ctx: { deviceId: string },
+  now: Date = new Date(),
+): Promise<{ ok: true; userId: string; locale: Locale } | { ok: false; reason: "invalid" | "throttled" }> {
+  const email = normalizeEmail(input.email);
+  const deviceKey = `login:de:${ctx.deviceId}:${email}`;
+  const emailKey = `login:e:${email}`;
+  const throttled = await isThrottled(
+    [
+      { key: deviceKey, limit: LOGIN_DEVICE_EMAIL_LIMIT, windowMs: AUTH_WINDOW_MS },
+      { key: emailKey, limit: LOGIN_EMAIL_LIMIT, windowMs: AUTH_WINDOW_MS },
+    ],
+    now,
+  );
+  const user = throttled
+    ? null
+    : await db.user.findUnique({
+        where: { email },
+        select: { id: true, passwordHash: true, locale: true, deletedAt: true },
+      });
+  const active = user && !user.deletedAt ? user : null;
+  // Always do the hashing work so timing does not reveal whether the account exists or is throttled.
+  const passwordOk = await verifyPassword(input.password, active?.passwordHash ?? null);
+  if (throttled) return { ok: false, reason: "throttled" };
+  if (!active || !passwordOk) {
+    await recordAuthEvent([deviceKey, emailKey], now);
+    return { ok: false, reason: "invalid" };
+  }
+  await clearAuthEvents([deviceKey]);
+  return { ok: true, userId: active.id, locale: active.locale };
+}
+
+export async function requestPasswordReset(email: string, now: Date = new Date()): Promise<void> {
+  const normalized = normalizeEmail(email);
+  try {
+    if (await isThrottled([mailRule(normalized)], now)) return;
+    const user = await db.user.findUnique({ where: { email: normalized } });
+    if (!user || user.deletedAt) return;
+    await recordAuthEvent([`mail:${normalized}`], now);
+    const raw = await issueEmailToken(user.id, "RESET_PASSWORD", { now });
+    const mail = await renderEmail("resetPassword", user.locale, {
+      pseudonym: user.pseudonym,
+      link: emailLink("/reset-password", raw),
+    });
+    await sendMail({ to: user.email, ...mail });
+  } catch (e) {
+    console.error("Could not send the password reset email", e);
+  }
+}
+
+export async function resetPassword(
+  rawToken: string,
+  newPassword: string,
+  now: Date = new Date(),
+): Promise<{ ok: true; userId: string } | { ok: false }> {
+  const consumed = await consumeEmailToken(rawToken, "RESET_PASSWORD", now);
+  if (!consumed) return { ok: false };
+  await db.user.update({
+    where: { id: consumed.userId },
+    data: { passwordHash: await hashPassword(newPassword), emailVerified: true },
+  });
+  await deleteUserSessions(consumed.userId);
+  return { ok: true, userId: consumed.userId };
+}
+
+export async function verifyEmail(rawToken: string, now: Date = new Date()): Promise<boolean> {
+  const consumed = await consumeEmailToken(rawToken, "VERIFY_EMAIL", now);
+  if (!consumed) return false;
+  await db.user.update({ where: { id: consumed.userId }, data: { emailVerified: true } });
+  return true;
+}
+
+export async function sendVerificationEmail(userId: string, now: Date = new Date()): Promise<void> {
+  const user = await db.user.findUnique({ where: { id: userId } });
+  if (!user || user.emailVerified) return;
+  if (await isThrottled([mailRule(user.email)], now)) return;
+  await recordAuthEvent([`mail:${user.email}`], now);
+  const raw = await issueEmailToken(user.id, "VERIFY_EMAIL", { now });
+  const mail = await renderEmail("verifyEmail", user.locale, {
+    pseudonym: user.pseudonym,
+    link: emailLink("/verify-email", raw),
+  });
+  await sendMail({ to: user.email, ...mail });
+}
+
+export type AttachableHolder = { holderId: string; pseudonym: string; code: string; date: string };
+
+export async function listAttachableHolders(keyHash: string): Promise<AttachableHolder[]> {
+  const holders = await db.holder.findMany({
+    where: { browserToken: keyHash, userId: null },
+    include: {
+      receivedPassages: {
+        orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+        take: 1,
+        include: { token: { select: { code: true } } },
+      },
+    },
+  });
+  return holders
+    .filter((h) => h.pseudonym != null && h.receivedPassages.length > 0)
+    .sort((a, b) => {
+      const pa = a.receivedPassages[0];
+      const pb = b.receivedPassages[0];
+      return pb.date.getTime() - pa.date.getTime() || pb.createdAt.getTime() - pa.createdAt.getTime();
+    })
+    .map((h) => ({
+      holderId: h.id,
+      pseudonym: h.pseudonym,
+      code: h.receivedPassages[0].token.code,
+      date: h.receivedPassages[0].date.toISOString().slice(0, 10),
+    }));
+}
+
+export async function attachBrowserHolders(userId: string, keyHash: string): Promise<number> {
+  const { count } = await db.holder.updateMany({
+    where: { browserToken: keyHash, userId: null },
+    data: { userId },
+  });
+  return count;
+}
