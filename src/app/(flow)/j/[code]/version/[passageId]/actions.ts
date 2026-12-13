@@ -10,6 +10,7 @@ import { getBrowserKeyHash } from "@/server/holder-session";
 export type VersionActionError = "invalid" | "busy" | "notFound" | "notGiver" | "alreadyExists" | "disputed";
 
 export async function addVersionAction(passageId: string, text: string): Promise<{ error: VersionActionError }> {
+  if (typeof passageId !== "string") return { error: "notFound" };
   const parsed = storyTextSchema.safeParse(text);
   if (!parsed.success) return { error: "invalid" };
 

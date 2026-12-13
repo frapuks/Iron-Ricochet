@@ -16,6 +16,8 @@ export type ClaimActionError =
   | "dateBeforePrevious";
 
 export async function claimAction(code: string, input: ClaimInput): Promise<{ error: ClaimActionError }> {
+  // Server actions take any client payload: a non-string code is refused, not a crash.
+  if (typeof code !== "string") return { error: "invalid" };
   const parsed = claimInputSchema.safeParse(input);
   if (!parsed.success) return { error: "invalid" };
 
@@ -30,6 +32,7 @@ export async function claimAction(code: string, input: ClaimInput): Promise<{ er
     throw e;
   }
   // redirect() throws a special error: it is called outside the try/catch.
-  if (result.ok) redirect(`/j/${code}/thanks`);
+  // The canonical code from the database, never the client's own string.
+  if (result.ok) redirect(`/j/${result.code}/thanks`);
   return { error: result.reason };
 }

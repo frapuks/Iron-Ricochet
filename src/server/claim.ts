@@ -7,7 +7,7 @@ import { normalizeTokenCode } from "@/lib/token-code";
 type Locale = "fr" | "en";
 
 export type ClaimResult =
-  | { ok: true; passageNumber: number }
+  | { ok: true; code: string; passageNumber: number }
   | { ok: false; reason: "notFound" | "currentHolder" | "dateInFuture" | "dateBeforePrevious" };
 
 const KEY_HASH = /^[0-9a-f]{64}$/;
@@ -86,7 +86,7 @@ export async function claimToken(
         },
       });
       const passageNumber = await tx.passage.count({ where: { tokenId } });
-      return { ok: true, passageNumber };
+      return { ok: true, code: canonical, passageNumber };
     },
     { timeout: 10_000 },
   );

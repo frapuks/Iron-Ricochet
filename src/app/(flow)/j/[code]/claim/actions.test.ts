@@ -1,0 +1,43 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  claimToken: vi.fn(),
+  redirect: vi.fn((url: string) => {
+    throw new Error(`REDIRECT ${url}`);
+  }),
+}));
+vi.mock("next/navigation", () => ({ redirect: h.redirect }));
+vi.mock("next-intl/server", () => ({ getLocale: async () => "fr" }));
+vi.mock("@/server/claim", () => ({ claimToken: h.claimToken }));
+vi.mock("@/server/holder-session", () => ({ issueBrowserKey: async () => "a".repeat(64) }));
+
+const { claimAction } = await import("./actions");
+
+const input = {
+  pseudonym: "Alice",
+  text: "Merci pour tout",
+  date: "2026-12-14",
+  precision: "EXACT" as const,
+  lat: 48.58,
+  lng: 7.75,
+  locationLabel: "Strasbourg",
+  consent: false,
+  ageConfirmed: true as const,
+};
+
+beforeEach(() => {
+  h.claimToken.mockReset();
+  h.redirect.mockClear();
+});
+
+describe("claimAction", () => {
+  it("redirects to the canonical code returned by the claim, not the client's input", async () => {
+    h.claimToken.mockResolvedValue({ ok: true, code: "4F7K-2QXM-H8TB", passageNumber: 1 });
+    await expect(claimAction("4f7k2qxmh8tb", input)).rejects.toThrow("REDIRECT /j/4F7K-2QXM-H8TB/thanks");
+  });
+
+  it("refuses a non-string code as invalid without claiming", async () => {
+    expect(await claimAction(42 as unknown as string, input)).toEqual({ error: "invalid" });
+    expect(h.claimToken).not.toHaveBeenCalled();
+  });
+});
