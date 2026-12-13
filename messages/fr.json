@@ -23,7 +23,10 @@
     "tagline": "Rien à gagner. Juste des bonnes actions."
   },
   "tokens": {
-    "title": "Mes jetons"
+    "title": "Mes jetons",
+    "loggedOut": "Connecte-toi pour retrouver les jetons passés entre tes mains.",
+    "login": "Me connecter",
+    "signup": "Créer un compte"
   },
   "scan": {
     "title": "Scanner un jeton"
@@ -32,7 +35,8 @@
     "title": "Notifications"
   },
   "account": {
-    "title": "Mon compte"
+    "title": "Mon compte",
+    "logout": "Me déconnecter"
   },
   "common": {
     "comingSoon": "Bientôt ici."
@@ -251,5 +255,65 @@
       "intro": "Pour utiliser cette adresse sur Ricochet, ouvre ce lien. Il est valable 24 heures.",
       "outro": "Si tu n'as rien demandé, ignore cet email."
     }
+  },
+  "auth": {
+    "back": "Retour",
+    "tabsLabel": "Connexion ou inscription",
+    "tabLogin": "Connexion",
+    "tabSignup": "Créer un compte",
+    "tabLoginLink": "Me connecter",
+    "email": "Email",
+    "password": "Mot de passe",
+    "pseudonym": "Pseudo",
+    "loginTitle": "Bon retour parmi nous",
+    "forgotLink": "Mot de passe oublié ?",
+    "loginSubmit": "Me connecter",
+    "loginHint": "Pour te connecter : {items}.",
+    "loginMissing": {
+      "email": "indique ton email",
+      "password": "indique ton mot de passe"
+    },
+    "signupTitle": "Rejoins la chaîne",
+    "age": "J'ai 15 ans ou plus, ou l'accord d'un parent.",
+    "terms": "J'accepte les <link>conditions d'utilisation</link>.",
+    "signupSubmit": "Créer mon compte",
+    "signupHint": "Pour créer ton compte : {items}.",
+    "signupMissing": {
+      "pseudonym": "choisis un pseudo",
+      "email": "indique ton email",
+      "password": "choisis un mot de passe d'au moins 8 caractères",
+      "age": "confirme ton âge",
+      "terms": "accepte les conditions d'utilisation"
+    },
+    "serverErrors": {
+      "invalid": "Email ou mot de passe incorrect.",
+      "throttled": "Trop d'essais. Réessaie dans quelques minutes.",
+      "emailTaken": "Un compte existe déjà avec cette adresse."
+    },
+    "forgotTitle": "Mot de passe oublié",
+    "forgotSubmit": "Recevoir un lien",
+    "forgotHint": "Pour recevoir un lien : indique ton email.",
+    "forgotSent": "Si un compte existe pour cette adresse, tu vas recevoir un lien valable 1 heure.",
+    "backToLogin": "Retour à la connexion",
+    "linkExpired": "Ce lien n'est plus valable.",
+    "requestNewLink": "Demander un nouveau lien",
+    "resetTitle": "Nouveau mot de passe",
+    "resetPasswordLabel": "Nouveau mot de passe",
+    "resetSubmit": "Changer le mot de passe",
+    "resetHint": "Pour continuer : choisis un mot de passe d'au moins 8 caractères.",
+    "verifyOk": "Ton adresse est confirmée.",
+    "seeMyTokens": "Voir mes jetons",
+    "attachTitle": "Retrouve tes passages",
+    "attachIntro": "Ce navigateur a gardé des passages faits avec un pseudo. Rattache-les à ton compte pour retrouver ces jetons.",
+    "attachSubmit": "Rattacher à mon compte",
+    "attachLater": "Plus tard",
+    "errors": {
+      "emailInvalid": "Cette adresse email n'est pas valide.",
+      "passwordTooShort": "Choisis un mot de passe d'au moins 8 caractères.",
+      "passwordTooLong": "128 caractères maximum."
+    }
+  },
+  "terms": {
+    "title": "Conditions d'utilisation"
   }
 }

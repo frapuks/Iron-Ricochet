@@ -122,6 +122,8 @@ export async function seedE2e(databaseUrl: string): Promise<void> {
 
 /** Deletes in foreign-key order: stories, passages, e2e holders, tokens, batch. */
 async function clean(client: Client): Promise<void> {
+  await client.query("DELETE FROM users WHERE email LIKE '%@e2e.ricochet.test'");
+  await client.query("DELETE FROM auth_events");
   const tokenIds = `SELECT t.id FROM tokens t JOIN batches b ON b.id = t.batch_id WHERE b.name = $1`;
   await client.query(`DELETE FROM stories WHERE passage_id IN (SELECT id FROM passages WHERE token_id IN (${tokenIds}))`, [BATCH_NAME]);
   await client.query(`DELETE FROM passages WHERE token_id IN (${tokenIds})`, [BATCH_NAME]);

@@ -1,5 +1,9 @@
 import "dotenv/config";
+import path from "node:path";
 import { defineConfig } from "@playwright/test";
+
+// Absolute: the standalone server runs from .next/standalone and inherits this variable.
+process.env.MAIL_OUTBOX_DIR = path.resolve(process.env.MAIL_OUTBOX_DIR ?? "e2e/.outbox");
 
 export default defineConfig({
   testDir: "e2e",

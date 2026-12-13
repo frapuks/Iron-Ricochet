@@ -23,7 +23,10 @@
     "tagline": "Nothing to win. Just good deeds."
   },
   "tokens": {
-    "title": "My tokens"
+    "title": "My tokens",
+    "loggedOut": "Log in to find the tokens that passed through your hands.",
+    "login": "Log in",
+    "signup": "Create an account"
   },
   "scan": {
     "title": "Scan a token"
@@ -32,7 +35,8 @@
     "title": "Notifications"
   },
   "account": {
-    "title": "My account"
+    "title": "My account",
+    "logout": "Log out"
   },
   "common": {
     "comingSoon": "Coming soon."
@@ -251,5 +255,65 @@
       "intro": "To use this address on Ricochet, open this link. It is valid for 24 hours.",
       "outro": "If you didn't ask for this, ignore this email."
     }
+  },
+  "auth": {
+    "back": "Back",
+    "tabsLabel": "Log in or sign up",
+    "tabLogin": "Log in",
+    "tabSignup": "Create an account",
+    "tabLoginLink": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "pseudonym": "Nickname",
+    "loginTitle": "Welcome back",
+    "forgotLink": "Forgot your password?",
+    "loginSubmit": "Log in",
+    "loginHint": "To log in: {items}.",
+    "loginMissing": {
+      "email": "enter your email",
+      "password": "enter your password"
+    },
+    "signupTitle": "Join the chain",
+    "age": "I am 15 or older, or I have a parent's consent.",
+    "terms": "I accept the <link>terms of use</link>.",
+    "signupSubmit": "Create my account",
+    "signupHint": "To create your account: {items}.",
+    "signupMissing": {
+      "pseudonym": "choose a nickname",
+      "email": "enter your email",
+      "password": "choose a password of at least 8 characters",
+      "age": "confirm your age",
+      "terms": "accept the terms of use"
+    },
+    "serverErrors": {
+      "invalid": "Incorrect email or password.",
+      "throttled": "Too many attempts. Try again in a few minutes.",
+      "emailTaken": "An account already exists with this address."
+    },
+    "forgotTitle": "Forgot your password",
+    "forgotSubmit": "Get a link",
+    "forgotHint": "To get a link: enter your email.",
+    "forgotSent": "If an account exists for this address, you will receive a link valid for 1 hour.",
+    "backToLogin": "Back to log in",
+    "linkExpired": "This link is no longer valid.",
+    "requestNewLink": "Request a new link",
+    "resetTitle": "New password",
+    "resetPasswordLabel": "New password",
+    "resetSubmit": "Change password",
+    "resetHint": "To continue: choose a password of at least 8 characters.",
+    "verifyOk": "Your address is confirmed.",
+    "seeMyTokens": "See my tokens",
+    "attachTitle": "Find your passages again",
+    "attachIntro": "This browser kept passages made with a nickname. Attach them to your account to find these tokens again.",
+    "attachSubmit": "Attach to my account",
+    "attachLater": "Later",
+    "errors": {
+      "emailInvalid": "This email address is not valid.",
+      "passwordTooShort": "Choose a password of at least 8 characters.",
+      "passwordTooLong": "128 characters maximum."
+    }
+  },
+  "terms": {
+    "title": "Terms of use"
   }
 }

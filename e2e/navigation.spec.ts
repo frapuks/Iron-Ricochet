@@ -12,8 +12,8 @@ test("home in French with the 5-entry nav", async ({ page }) => {
 test("nav links reach each page", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("navigation").getByRole("link", { name: "Compte" }).click();
-  await expect(page).toHaveURL("/account");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mon compte");
+  await expect(page).toHaveURL("/login?next=%2Faccount");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bon retour parmi nous");
 });
 
 test("switching to English persists across pages", async ({ page }) => {
