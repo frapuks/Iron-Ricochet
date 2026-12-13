@@ -33,4 +33,10 @@ describe("claimInputSchema", () => {
   it("refuses a latitude out of range", () => {
     expect(claimInputSchema.safeParse({ ...valid, lat: 91 }).success).toBe(false);
   });
+  it("refuses dates that do not exist", () => {
+    for (const date of ["2026-02-30", "2026-13-01", "2026-12-00"]) {
+      expect(claimInputSchema.safeParse({ ...valid, date }).success).toBe(false);
+    }
+    expect(claimInputSchema.safeParse({ ...valid, date: "2028-02-29" }).success).toBe(true);
+  });
 });

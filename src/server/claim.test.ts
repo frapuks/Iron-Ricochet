@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { generateTokenCode } from "@/lib/token-code";
 import type { ClaimInput } from "@/lib/story-input";
+import { getViewer } from "./viewer";
 import { addGiverStory, claimToken } from "./claim";
 
 const run = Boolean(process.env.DATABASE_URL);
@@ -153,6 +154,35 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
     expect(givers[1]).toBe(ps[0].receiverId);
     expect(givers[2]).toBe(ps[1].receiverId);
     expect(new Set(givers).size).toBe(3);
+    expect(ps[1].createdAt.getTime()).toBeGreaterThan(ps[0].createdAt.getTime());
+    expect(ps[2].createdAt.getTime()).toBeGreaterThan(ps[1].createdAt.getTime());
+  });
+
+  it("orders passages by the lock, not the wall clock", async () => {
+    const t = await newToken();
+    const holder = await db.holder.create({ data: { pseudonym: "Seed", browserToken: hA } });
+    const future = new Date(Date.now() + 3_600_000);
+    const seeded = await db.passage.create({
+      data: {
+        tokenId: t.id,
+        receiverId: holder.id,
+        type: "ORIGIN",
+        date: new Date("2026-06-10T00:00:00.000Z"),
+        lat: 48.85,
+        lng: 2.35,
+        locationPrecision: "CITY",
+        locationLabel: "Paris",
+        createdAt: future,
+      },
+    });
+    const r = await claimToken(t.code, input({ date: "2026-06-10" }), hB, "fr", NOW);
+    expect(r.ok).toBe(true);
+    const latest = await db.passage.findFirstOrThrow({
+      where: { tokenId: t.id, id: { not: seeded.id } },
+    });
+    expect(latest.giverId).toBe(holder.id);
+    expect(latest.createdAt.getTime()).toBeGreaterThan(future.getTime());
+    expect((await getViewer(t.id, hB)).isCurrentHolder).toBe(true);
   });
 
   describe("addGiverStory", () => {

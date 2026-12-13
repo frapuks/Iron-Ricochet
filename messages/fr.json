@@ -125,7 +125,8 @@
       "pseudonymRequired": "Choisis un pseudo.",
       "pseudonymTooLong": "40 caractères maximum.",
       "ageRequired": "Confirme ton âge.",
-      "placeRequired": "Choisis un lieu."
+      "placeRequired": "Choisis un lieu.",
+      "dateInvalid": "Cette date n'existe pas."
     }
   }
 }

@@ -19,7 +19,13 @@ export const claimInputSchema = z.object({
     .min(1, "claim.errors.pseudonymRequired")
     .max(PSEUDONYM_MAX, "claim.errors.pseudonymTooLong"),
   text: storyTextSchema,
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "claim.errors.dateInvalid")
+    .refine((s) => {
+      const d = new Date(`${s}T00:00:00.000Z`);
+      return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+    }, "claim.errors.dateInvalid"),
   precision: z.enum(["EXACT", "CITY"]),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),

@@ -125,7 +125,8 @@
       "pseudonymRequired": "Choose a nickname.",
       "pseudonymTooLong": "40 characters maximum.",
       "ageRequired": "Confirm your age.",
-      "placeRequired": "Choose a place."
+      "placeRequired": "Choose a place.",
+      "dateInvalid": "This date doesn't exist."
     }
   }
 }

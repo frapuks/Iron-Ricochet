@@ -10,6 +10,11 @@ export type ClaimResult =
   | { ok: true; passageNumber: number }
   | { ok: false; reason: "notFound" | "currentHolder" | "dateInFuture" | "dateBeforePrevious" };
 
+const KEY_HASH = /^[0-9a-f]{64}$/;
+function assertKeyHash(h: string) {
+  if (!KEY_HASH.test(h)) throw new Error("Invalid browser key hash");
+}
+
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 /**
@@ -26,10 +31,13 @@ export async function claimToken(
 ): Promise<ClaimResult> {
   const canonical = normalizeTokenCode(code);
   if (!canonical) return { ok: false, reason: "notFound" };
+  assertKeyHash(keyHash);
   const data = claimInputSchema.parse(input);
 
   return db.$transaction(
     async (tx): Promise<ClaimResult> => {
+      // Fail fast on lock waits instead of consuming the whole transaction timeout.
+      await tx.$executeRawUnsafe("SET LOCAL lock_timeout = '5s'");
       const locked = await tx.$queryRaw<{ id: string }[]>`
         SELECT id FROM tokens WHERE code = ${canonical} FOR UPDATE`;
       const tokenId = locked[0]?.id;
@@ -38,7 +46,7 @@ export async function claimToken(
       const last = await tx.passage.findFirst({
         where: { tokenId },
         orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-        select: { date: true, receiverId: true, receiver: { select: { browserToken: true } } },
+        select: { date: true, createdAt: true, receiverId: true, receiver: { select: { browserToken: true } } },
       });
 
       if (last && last.receiver.browserToken === keyHash) {
@@ -64,6 +72,8 @@ export async function claimToken(
           locationPrecision: data.precision,
           locationLabel: data.locationLabel,
           tokenOfTheMonthConsent: data.consent,
+          // Strictly increasing under the lock, whatever the wall clock does.
+          createdAt: new Date(Math.max(Date.now(), last ? last.createdAt.getTime() + 1 : 0)),
         },
       });
       await tx.story.create({
@@ -93,6 +103,7 @@ export async function addGiverStory(
   keyHash: string,
   locale: Locale,
 ): Promise<GiverStoryResult> {
+  assertKeyHash(keyHash);
   const clean = storyTextSchema.parse(text);
   const passage = await db.passage.findUnique({
     where: { id: passageId },
