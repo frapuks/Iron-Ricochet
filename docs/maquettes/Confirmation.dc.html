@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Confirmation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; box-sizing: border-box; background: #FFF8F5; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1F1B18; display: flex; flex-direction: column">
+
+<main style="display: flex; flex-direction: column; gap: 26px; padding: 40px 20px 32px">
+
+<section style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px">
+<div style="width: 96px; height: 96px; border-radius: 999px; background: #BBEED0; display: flex; align-items: center; justify-content: center">
+<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#204F3A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</div>
+<h1 style="margin: 8px 0 0; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 32px; line-height: 40px">Merci ! Ce jeton est à toi.</h1>
+<p style="margin: 0; font-size: 16px; color: #57423D">C'est le 13e passage du jeton 4F7K-2QXM-H8TB.</p>
+<a href="Main.dc.html" style="margin-top: 4px; height: 48px; padding: 0 22px; border-radius: 999px; background: #F6ECE7; color: #1F1B18; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Voir son voyage</a>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #EFE2DC; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 20px -2px rgba(84, 62, 45, 0.06)">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #845000">À TON TOUR</span>
+<h2 style="margin: 0; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 24px; line-height: 32px">Fais une bonne action et donne-lui ce jeton.</h2>
+<p style="margin: 0; font-size: 14px; color: #57423D">En le donnant, tu peux dire :</p>
+<p style="margin: 0; background: #FCF2EC; border-radius: 16px; padding: 14px 16px; font-family: 'Newsreader', Georgia, serif; font-style: italic; font-size: 17px; line-height: 26px">« Ce jeton voyage de bonne action en bonne action. Scanne-le, raconte ce qui s'est passé, puis transmets-le à ton tour. »</p>
+</section>
+
+<sc-if value="{{ pasConnecte }}" hint-placeholder-val="{{ true }}">
+<section style="background: #F6ECE7; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 22px; line-height: 30px">Suis son voyage</h2>
+<p style="margin: -6px 0 0; font-size: 14px; line-height: 21px; color: #57423D">Avec un compte, tu retrouves ce jeton et tu es prévenu de ses prochains passages.</p>
+<label for="email" style="font-size: 14px; font-weight: 600">Email</label>
+<input id="email" type="email" placeholder="ton@email.fr" style="box-sizing: border-box; width: 100%; height: 52px; margin-top: -8px; border: 1.5px solid #E3D8CA; border-radius: 16px; background: #FFFFFF; padding: 0 16px; font: 400 16px 'Plus Jakarta Sans', sans-serif; color: #1F1B18">
+<label for="mdp" style="font-size: 14px; font-weight: 600">Mot de passe</label>
+<input id="mdp" type="password" style="box-sizing: border-box; width: 100%; height: 52px; margin-top: -8px; border: 1.5px solid #E3D8CA; border-radius: 16px; background: #FFFFFF; padding: 0 16px; font: 400 16px 'Plus Jakarta Sans', sans-serif; color: #1F1B18">
+<button style="height: 56px; border: 0; border-radius: 999px; background: #A13923; color: #FFFFFF; font: 600 16px 'Plus Jakarta Sans', sans-serif; cursor: pointer">Créer mon compte</button>
+<a href="Main.dc.html" style="align-self: center; min-height: 44px; display: flex; align-items: center; color: #57423D; font-size: 14px; font-weight: 600">Plus tard</a>
+</section>
+</sc-if>
+
+<sc-if value="{{ connecte }}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border: 1px solid #EFE2DC; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 4px 20px -2px rgba(84, 62, 45, 0.06)">
+<h2 style="margin: 0; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 22px">Suivre son voyage</h2>
+<div style="display: flex; align-items: center; gap: 12px; background: #FCF2EC; border-radius: 18px; padding: 10px 12px 10px 16px">
+<span style="flex: 1; font-size: 15px; font-weight: 500">Notification sur ce téléphone</span>
+<button role="switch" aria-checked="{{ pushAria }}" aria-label="Notification sur ce téléphone" onClick="{{ togglePush }}" style="width: 52px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; cursor: pointer"><span style="width: 48px; height: 28px; border-radius: 999px; background: {{ pushTrack }}; display: flex; align-items: center"><span style="width: 24px; height: 24px; border-radius: 999px; background: #FFFFFF; margin-left: {{ pushKnob }}; box-shadow: 0 1px 3px rgba(0,0,0,0.2)"></span></span></button>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; background: #FCF2EC; border-radius: 18px; padding: 10px 12px 10px 16px">
+<span style="flex: 1; font-size: 15px; font-weight: 500">Email</span>
+<button role="switch" aria-checked="{{ mailAria }}" aria-label="Email" onClick="{{ toggleMail }}" style="width: 52px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; cursor: pointer"><span style="width: 48px; height: 28px; border-radius: 999px; background: {{ mailTrack }}; display: flex; align-items: center"><span style="width: 24px; height: 24px; border-radius: 999px; background: #FFFFFF; margin-left: {{ mailKnob }}; box-shadow: 0 1px 3px rgba(0,0,0,0.2)"></span></span></button>
+</div>
+</section>
+</sc-if>
+</main>
+
+<nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; padding: 8px 6px 14px; background: #FFFFFF; border-top: 1px solid #F0E6E1">
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: flex-end; text-decoration: none; color: #57423D; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#57423D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"></path><path d="M10 20v-5h4v5"></path></svg>Accueil</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: flex-end; text-decoration: none; color: #57423D; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#57423D" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3.5"></circle></svg>Mes jetons</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #A13923; font-size: 11px; font-weight: 700"><span style="width: 58px; height: 58px; margin-top: -26px; border-radius: 999px; background: #A13923; border: 4px solid #FFFFFF; box-sizing: border-box; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px -4px rgba(161, 57, 35, 0.4)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"></path><path d="M8 12h8"></path></svg></span>Scanner</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: flex-end; text-decoration: none; color: #57423D; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#57423D" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 21h4"></path></svg>Notifications</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: flex-end; text-decoration: none; color: #57423D; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#57423D" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Compte</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"connecte":{"editor":"boolean","default":false},"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const connecte = this.props.connecte ?? false;
+    const s = this.state || {};
+    const push = s.push ?? false;
+    const mail = s.mail ?? false;
+    return {
+      connecte: connecte,
+      pasConnecte: !connecte,
+      pushAria: push ? 'true' : 'false',
+      pushTrack: push ? '#A13923' : '#C9B5AE',
+      pushKnob: push ? '22px' : '2px',
+      mailAria: mail ? 'true' : 'false',
+      mailTrack: mail ? '#A13923' : '#C9B5AE',
+      mailKnob: mail ? '22px' : '2px',
+      togglePush: () => this.setState({ push: !push }),
+      toggleMail: () => this.setState({ mail: !mail })
+    };
+  }
+}
+</script>
+</body>
+</html>

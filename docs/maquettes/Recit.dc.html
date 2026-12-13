@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Formulaire du récit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; box-sizing: border-box; background: #FFF8F5; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1F1B18; display: flex; flex-direction: column">
+
+<header style="display: flex; align-items: center; gap: 8px; padding: 12px 12px 4px">
+<a href="Identification.dc.html" aria-label="Retour" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F1B18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<span style="display: inline-flex; align-items: center; gap: 8px; background: #F6ECE7; color: #57423D; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; letter-spacing: 0.1em">4F7K-2QXM-H8TB</span>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 26px; padding: 12px 20px 32px">
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 32px; line-height: 40px">{{ title }}</h1>
+<p style="margin: 0; font-size: 14px; color: #57423D">Tu publies en tant que <strong style="font-weight: 600; color: #1F1B18">Camille</strong> · <a href="#" style="color: #A13923; font-weight: 600">changer</a></p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="recit" style="font-size: 15px; font-weight: 600">{{ question }}</label>
+<textarea id="recit" rows="5" maxlength="1000" placeholder="{{ placeholder }}" value="{{ text }}" onChange="{{ onText }}" style="box-sizing: border-box; width: 100%; resize: none; border: 1.5px solid #E3D8CA; border-radius: 16px; background: #FFFFFF; padding: 14px 16px; font: 400 16px/26px 'Plus Jakarta Sans', sans-serif; color: #1F1B18"></textarea>
+<div style="display: flex; justify-content: flex-end; font-size: 13px; color: #57423D"><span>{{ count }} / 1000</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="date" style="font-size: 15px; font-weight: 600">Quand ?</label>
+<input id="date" type="date" defaultValue="2026-11-26" min="2026-11-14" max="2026-11-26" style="box-sizing: border-box; width: 100%; height: 52px; border: 1.5px solid #E3D8CA; border-radius: 16px; background: #FFFFFF; padding: 0 16px; font: 400 16px 'Plus Jakarta Sans', sans-serif; color: #1F1B18">
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 15px; font-weight: 600">Où ?</span>
+<div role="group" aria-label="Précision du lieu" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #F6ECE7; border-radius: 999px; padding: 4px; gap: 4px">
+<button aria-pressed="{{ preciseAria }}" onClick="{{ setPrecise }}" style="height: 44px; border: 0; border-radius: 999px; background: {{ preciseBg }}; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: {{ preciseColor }}; cursor: pointer">Point précis</button>
+<button aria-pressed="{{ villeAria }}" onClick="{{ setVille }}" style="height: 44px; border: 0; border-radius: 999px; background: {{ villeBg }}; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: {{ villeColor }}; cursor: pointer">Ville seulement</button>
+</div>
+<div style="position: relative; border-radius: 20px; overflow: hidden; border: 1px solid #EFE2DC">
+<svg width="348" height="200" viewBox="0 0 348 200" role="img" aria-label="{{ mapLabel }}" style="display: block; background: #F0E6E1">
+<path d="M0 60 L348 40 M0 140 L348 160 M90 0 L120 200 M240 0 L210 200 M0 100 C 120 90, 220 120, 348 100" stroke="#FFFFFF" stroke-width="8" fill="none"></path>
+<path d="M300 0 C 280 50, 320 110, 290 200" stroke="#C9DCE0" stroke-width="12" fill="none"></path>
+<sc-if value="{{ precise }}" hint-placeholder-val="{{ true }}">
+<circle cx="170" cy="96" r="22" fill="#A13923" opacity="0.15"></circle>
+<path d="M170 100 C 170 100, 156 84, 156 74 A 14 14 0 1 1 184 74 C 184 84, 170 100, 170 100 Z" fill="#A13923"></path>
+<circle cx="170" cy="74" r="5" fill="#FFFFFF"></circle>
+</sc-if>
+<sc-if value="{{ ville }}" hint-placeholder-val="{{ false }}">
+<circle cx="174" cy="100" r="78" fill="#A13923" opacity="0.12" stroke="#A13923" stroke-width="2" stroke-dasharray="6 6"></circle>
+<text x="174" y="105" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="700" fill="#842410">Strasbourg</text>
+</sc-if>
+</svg>
+</div>
+<sc-if value="{{ precise }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; line-height: 19px; color: #57423D">Tu peux déplacer le point pour rester discret.</span></sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; background: #FFFFFF; border: 1px solid #EFE2DC; border-radius: 24px; padding: 18px">
+<label style="display: flex; gap: 12px; align-items: flex-start; min-height: 44px; cursor: pointer">
+<input type="checkbox" checked="{{ consent }}" onChange="{{ toggleConsent }}" style="width: 22px; height: 22px; margin: 1px 0 0; accent-color: #A13923; flex-shrink: 0">
+<span style="font-size: 14px; line-height: 21px">J'accepte que ce récit soit publié si ce jeton devient jeton du mois.</span>
+</label>
+<label style="display: flex; gap: 12px; align-items: flex-start; min-height: 44px; cursor: pointer">
+<input type="checkbox" checked="{{ age }}" onChange="{{ toggleAge }}" style="width: 22px; height: 22px; margin: 1px 0 0; accent-color: #A13923; flex-shrink: 0">
+<span style="font-size: 14px; line-height: 21px">J'ai 15 ans ou plus, ou l'accord d'un parent.</span>
+</label>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{ isValid }}" hint-placeholder-val="{{ false }}">
+<a href="Confirmation.dc.html" style="height: 56px; border-radius: 999px; background: #A13923; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">Enregistrer</a>
+</sc-if>
+<sc-if value="{{ notValid }}" hint-placeholder-val="{{ true }}">
+<button disabled="{{ true }}" style="height: 56px; border: 0; border-radius: 999px; background: #E2D8D3; color: #57423D; font: 600 16px 'Plus Jakarta Sans', sans-serif">Enregistrer</button>
+</sc-if>
+<sc-if value="{{ notValid }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; text-align: center; font-size: 13px; line-height: 19px; color: #57423D">{{ missing }}</p>
+</sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;passage&quot;,&quot;origine&quot;],&quot;default&quot;:&quot;passage&quot;},&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:1400}}">
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'passage';
+    const s = this.state || {};
+    const text = s.text ?? '';
+    const precise = s.precise ?? true;
+    const consent = s.consent ?? false;
+    const age = s.age ?? false;
+    const okText = text.trim().length >= 3;
+    const valid = okText && age;
+    const todo = [];
+    if (!okText) todo.push('écris au moins 3 caractères');
+    if (!age) todo.push('confirme ton âge');
+    const origine = mode === 'origine';
+    return {
+      title: origine ? 'Lance la chaîne' : 'Raconte ta bonne action',
+      question: origine ? 'Pourquoi lances-tu cette chaîne ?' : "Qu'est-ce qui s'est passé ?",
+      placeholder: origine ? 'Ce qui te donne envie de démarrer…' : 'Raconte la bonne action que tu as reçue…',
+      text: text,
+      count: text.length,
+      onText: (e) => this.setState({ text: e.target.value }),
+      precise: precise,
+      ville: !precise,
+      preciseAria: precise ? 'true' : 'false',
+      villeAria: precise ? 'false' : 'true',
+      preciseBg: precise ? '#FFFFFF' : 'transparent',
+      villeBg: precise ? 'transparent' : '#FFFFFF',
+      preciseColor: precise ? '#A13923' : '#57423D',
+      villeColor: precise ? '#57423D' : '#A13923',
+      setPrecise: () => this.setState({ precise: true }),
+      setVille: () => this.setState({ precise: false }),
+      mapLabel: precise ? 'Carte : point précis près de ta position, à Strasbourg' : 'Carte : seule la ville de Strasbourg sera affichée',
+      consent: consent,
+      age: age,
+      toggleConsent: () => this.setState({ consent: !consent }),
+      toggleAge: () => this.setState({ age: !age }),
+      notValid: !valid,
+      isValid: valid,
+      btnBg: valid ? '#A13923' : '#E2D8D3',
+      btnColor: valid ? '#FFFFFF' : '#57423D',
+      missing: todo.length ? 'Pour enregistrer : ' + todo.join(' et ') + '.' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

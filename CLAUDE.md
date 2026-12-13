@@ -1,0 +1,64 @@
+# Ricochet
+
+Application web open source de chaînes de bonnes actions. Quand on fait une bonne action, on donne un jeton physique (QR code + identifiant) à la personne aidée. Elle le scanne, raconte la bonne action reçue, puis le transmet à son tour. Le site retrace le voyage de chaque jeton.
+
+Principe fondateur : **rien à gagner**. Pas de points, de classement, de badges ni de compteurs personnels. On met en avant des histoires, pas des chiffres.
+
+## Sources de vérité
+
+- `docs/conception.md` : document de conception complet (parcours, règles de gestion, modération, RGPD, écrans, modèle de données, plan de développement). **Le lire avant toute tâche fonctionnelle.** En cas de doute, il fait foi.
+- `docs/maquettes/` : maquettes de tous les écrans V1 (fichiers `.dc.html`, à lire comme référence de structure, de textes et de styles). Version interactive : https://claude.ai/artifact/8iVWD1ZRFodRCj1uQTLH1c
+
+## Stack
+
+- Next.js (App Router), TypeScript, Node.js 24 LTS
+- PostgreSQL + Prisma
+- Tailwind CSS v4 + shadcn/ui (pas de MUI)
+- React Hook Form + Zod (validation partagée navigateur / serveur)
+- next-intl (FR par défaut, EN dès la V1)
+- Leaflet + OpenStreetMap
+- pnpm, Vitest (unitaires), Playwright (parcours clés : scan, réclamation, signalement)
+
+## Conventions
+
+- **Code, noms de tables, commentaires et commits en anglais.** Interface en français et en anglais.
+- Correspondance des noms : Jeton → `Token`, Lot → `Batch`, Detenteur → `Holder`, Passage → `Passage`, Recit → `Story`, VersionRecit → `StoryVersion`, Signalement → `Report`, DecisionModeration → `ModerationDecision`, AbonnementJeton → `TokenSubscription`, AbonnementPush → `PushSubscription`, JetonDuMois → `TokenOfTheMonth` (tableau complet : section 16 de `docs/conception.md`).
+- **Dépôt public : aucun secret versionné.** Mots de passe, clés, ports et adresses du Raspberry Pi uniquement dans des `.env` ignorés par git ; fournir un `.env.example`.
+- Développeur unique : pas de relecture obligatoire, mais lint, typecheck et tests doivent passer sur chaque pull request (GitHub Actions).
+
+## Règles d'interface à respecter
+
+- Mobile d'abord (390 px), tutoiement partout, ton simple et chaleureux.
+- Charte : couleur principale `#A13923` (jamais de texte blanc sur `#D96248`), secondaire `#396850`, fond `#FFF8F5`, texte `#1F1B18`, texte secondaire `#57423D`. Titres en Newsreader, texte en Plus Jakarta Sans. Boutons en pilule, cartes très arrondies (section 11).
+- **Pas de petits textes d'explication** sauf vraie raison (conséquence non devinable, action invisible, action bloquée).
+- Bouton d'envoi grisé tant que le formulaire est incomplet, avec une phrase dessous qui dit ce qu'il manque.
+- Écrans de saisie sans barre de navigation. Barre de navigation : Accueil, Mes jetons, **Scanner** (centre), Notifications, Compte.
+- « Je viens de recevoir ce jeton » n'apparaît **que** si la page est ouverte par scan ou saisie de l'identifiant (`/j/<identifiant>?scan=1`), jamais pour le détenteur actuel.
+- Identifiants de jetons : 12 caractères en 3 blocs de 4 (`4F7K-2QXM-H8TB`), sans caractères ambigus ; tirets et casse facultatifs à la saisie ; 10 identifiants introuvables max par heure et par appareil.
+
+## Hébergement V1
+
+- Raspberry Pi **64 bits** (ARM64) déjà exposé sur Internet par le porteur du projet.
+- Deux conteneurs Docker : `app` (Next.js `standalone`, avec le planificateur : jeton du mois le 1er, email quotidien aux admins) et `db` (PostgreSQL, volume persistant).
+- Image construite par GitHub Actions pour `linux/arm64` ; on ne compile pas sur le Pi.
+- Ports fournis plus tard, via variables d'environnement.
+- Sauvegarde nocturne de la base (`pg_dump`) copiée hors du Pi.
+
+## Plan et avancement
+
+Plan détaillé : section 15 de `docs/conception.md`.
+
+1. Socle : **à démarrer**
+2. Jetons
+3. Réclamation (à la fin de ce lot, une chaîne fonctionne sans compte)
+4. Comptes
+5. Modération
+6. Notifications
+7. Finitions et lancement (textes légaux, jeton du mois, accessibilité)
+
+Mettre à jour cette liste à la fin de chaque lot.
+
+## Décisions en attente
+
+- Licence open source : AGPL-3.0 recommandée, à confirmer avant de rendre le dépôt public.
+- Nom de domaine, service d'emails (Brevo envisagé), durées de conservation des données.

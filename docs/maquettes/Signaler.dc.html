@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Signaler un contenu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1000px; box-sizing: border-box; background: #4A3F3A; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1F1B18; display: flex; flex-direction: column; justify-content: flex-end">
+
+<div role="dialog" aria-modal="true" aria-labelledby="titre-signaler" style="background: #FFF8F5; border-radius: 32px 32px 0 0; padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 18px">
+<span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #DEC0B9"></span>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 id="titre-signaler" style="margin: 0; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 28px">Signaler ce contenu</h1>
+<button aria-label="Fermer" style="width: 44px; height: 44px; border: 0; border-radius: 999px; background: #F6ECE7; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F1B18" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 15px; font-weight: 600; margin-bottom: 8px; padding: 0">Pourquoi ?</legend>
+<sc-for list="{{ motifs }}" as="m" hint-placeholder-count="5">
+<label style="display: flex; align-items: center; gap: 12px; min-height: 52px; box-sizing: border-box; border: 1.5px solid {{ m.border }}; background: {{ m.bg }}; border-radius: 16px; padding: 0 14px; cursor: pointer">
+<input type="radio" name="motif" checked="{{ m.on }}" onChange="{{ m.pick }}" style="width: 20px; height: 20px; margin: 0; accent-color: #A13923">
+<span style="font-size: 15px">{{ m.label }}</span>
+</label>
+</sc-for>
+</fieldset>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="explication" style="font-size: 15px; font-weight: 600">Explique pourquoi tu signales</label>
+<textarea id="explication" rows="3" maxlength="1000" value="{{ text }}" onChange="{{ onText }}" style="box-sizing: border-box; width: 100%; resize: none; border: 1.5px solid #E3D8CA; border-radius: 16px; background: #FFFFFF; padding: 14px 16px; font: 400 16px/25px 'Plus Jakarta Sans', sans-serif; color: #1F1B18"></textarea>
+</div>
+
+<sc-if value="{{ sansCompte }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="email" style="font-size: 15px; font-weight: 600">Ton email</label>
+<input id="email" type="email" placeholder="ton@email.fr" value="{{ email }}" onChange="{{ onEmail }}" style="box-sizing: border-box; width: 100%; height: 52px; border: 1.5px solid #E3D8CA; border-radius: 16px; background: #FFFFFF; padding: 0 16px; font: 400 16px 'Plus Jakarta Sans', sans-serif; color: #1F1B18">
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{ valid }}" hint-placeholder-val="{{ false }}">
+<button style="height: 56px; border: 0; border-radius: 999px; background: #A13923; color: #FFFFFF; font: 600 16px 'Plus Jakarta Sans', sans-serif; cursor: pointer">Envoyer</button>
+</sc-if>
+<sc-if value="{{ notValid }}" hint-placeholder-val="{{ true }}">
+<button disabled="{{ true }}" style="height: 56px; border: 0; border-radius: 999px; background: #E2D8D3; color: #57423D; font: 600 16px 'Plus Jakarta Sans', sans-serif">Envoyer</button>
+<p style="margin: 0; text-align: center; font-size: 13px; line-height: 19px; color: #57423D">{{ missing }}</p>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"connecte":{"editor":"boolean","default":false},"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const connecte = this.props.connecte ?? false;
+    const s = this.state || {};
+    const motif = s.motif ?? null;
+    const text = s.text ?? '';
+    const email = s.email ?? '';
+    const labels = ['Ce récit me concerne', 'Contenu inapproprié', 'Pseudo inapproprié', 'Réclamation abusive', 'Autre'];
+    const motifs = labels.map((label, i) => ({
+      label: label,
+      on: motif === i,
+      bg: motif === i ? '#FCF2EC' : '#FFFFFF',
+      border: motif === i ? '#A13923' : '#E3D8CA',
+      pick: () => this.setState({ motif: i })
+    }));
+    const todo = [];
+    if (motif === null) todo.push('choisis un motif');
+    if (text.trim().length < 10) todo.push('explique en quelques mots');
+    if (!connecte && !/^\S+@\S+\.\S+$/.test(email)) todo.push('indique ton email');
+    const valid = todo.length === 0;
+    return {
+      motifs: motifs,
+      text: text,
+      onText: (e) => this.setState({ text: e.target.value }),
+      email: email,
+      onEmail: (e) => this.setState({ email: e.target.value }),
+      sansCompte: !connecte,
+      valid: valid,
+      notValid: !valid,
+      missing: todo.length ? 'Pour envoyer : ' + todo.join(', ') + '.' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

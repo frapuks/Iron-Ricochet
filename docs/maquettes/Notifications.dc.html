@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Notifications</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFF8F5; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1F1B18; display: flex; flex-direction: column">
+
+<main style="flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 28px 20px 24px">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px">
+<h1 style="margin: 0; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 34px; line-height: 42px">Notifications</h1>
+<sc-if value="{{ hasUnread }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ readAll }}" style="height: 44px; border: 0; background: transparent; padding: 0 4px; font: 600 13px 'Plus Jakarta Sans', sans-serif; color: #A13923; cursor: pointer">Tout marquer lu</button>
+</sc-if>
+</div>
+
+<sc-for list="{{ items }}" as="item" hint-placeholder-count="5">
+<a href="{{ item.href }}" onClick="{{ item.read }}" style="display: flex; gap: 12px; align-items: flex-start; background: {{ item.bg }}; border: 1px solid #EFE2DC; border-radius: 20px; padding: 14px; text-decoration: none; color: #1F1B18">
+<span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 999px; background: {{ item.iconBg }}; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ item.iconColor }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ item.icon }}"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; line-height: 22px; font-weight: {{ item.weight }}">{{ item.text }}</span>
+<span style="font-size: 13px; color: #57423D">{{ item.when }}</span>
+</span>
+<sc-if value="{{ item.unread }}" hint-placeholder-val="{{ false }}"><span aria-label="Non lue" style="width: 10px; height: 10px; margin-top: 6px; flex-shrink: 0; border-radius: 999px; background: #A13923"></span></sc-if>
+</a>
+</sc-for>
+</main>
+
+<nav aria-label="Navigation principale" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; padding: 8px 6px 14px; background: #FFFFFF; border-top: 1px solid #F0E6E1">
+<a href="Accueil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: flex-end; text-decoration: none; color: #57423D; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#57423D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"></path><path d="M10 20v-5h4v5"></path></svg>Accueil</a>
+<a href="MesJetons.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: flex-end; text-decoration: none; color: #57423D; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#57423D" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3.5"></circle></svg>Mes jetons</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #A13923; font-size: 11px; font-weight: 700"><span style="width: 58px; height: 58px; margin-top: -26px; border-radius: 999px; background: #A13923; border: 4px solid #FFFFFF; box-sizing: border-box; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px -4px rgba(161, 57, 35, 0.4)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"></path><path d="M8 12h8"></path></svg></span>Scanner</a>
+<a href="Notifications.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: flex-end; text-decoration: none; color: #A13923; font-size: 11px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A13923" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 21h4"></path></svg>Notifications</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: flex-end; text-decoration: none; color: #57423D; font-size: 11px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#57423D" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Compte</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const pin = 'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 11h.01';
+    const chat = 'M4 5h16v11H8l-4 4z';
+    const eye = 'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.7 9.7 0 0 1 12 5c5 0 9 5 9 7a12 12 0 0 1-2.2 3M6.6 6.6C4.4 8 3 10.4 3 12c0 2 4 7 9 7a9.3 9.3 0 0 0 4.4-1.1';
+    const check = 'M5 12.5l4.5 4.5L19 7.5';
+    const base = [
+      { text: 'Ton jeton 9P3Q-XW7A-KD4N vient d’arriver à Lyon.', when: 'il y a 2 h', icon: pin, href: 'Ancien.dc.html', unread: true },
+      { text: 'Thomas a ajouté sa version sur ton passage.', when: 'hier', icon: chat, href: 'Actuel.dc.html', unread: true },
+      { text: 'Ton jeton C7MV-4RTE-9BXH vient d’arriver à Fribourg.', when: '22 nov.', icon: pin, href: 'Ancien.dc.html', unread: false },
+      { text: 'Ton signalement a été traité.', when: '3 nov.', icon: check, href: '#', unread: false },
+      { text: 'Ton récit a été masqué par la modération.', when: '12 oct.', icon: eye, href: '#', unread: false }
+    ];
+    const items = base.map((n, i) => {
+      const unread = n.unread && !s['r' + i] && !s.all;
+      return Object.assign({}, n, {
+        unread: unread,
+        bg: unread ? '#FFFFFF' : 'transparent',
+        weight: unread ? '600' : '400',
+        iconBg: unread ? '#FCF2EC' : '#F6ECE7',
+        iconColor: unread ? '#A13923' : '#57423D',
+        read: () => this.setState({ ['r' + i]: true })
+      });
+    });
+    return {
+      items: items,
+      hasUnread: items.some((n) => n.unread),
+      readAll: () => this.setState({ all: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Admin, signalements</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1040px; box-sizing: border-box; background: #FFF8F5; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1F1B18; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<aside style="flex: 1 1 220px; max-width: 260px; box-sizing: border-box; background: #F6ECE7; padding: 24px 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 8px 20px">
+<svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><circle cx="15" cy="15" r="13" stroke="#A13923" stroke-width="2.2"></circle><circle cx="15" cy="15" r="7.5" stroke="#A13923" stroke-width="2.2" stroke-dasharray="3 3"></circle><circle cx="15" cy="15" r="2.5" fill="#A13923"></circle></svg>
+<span style="font-family: 'Newsreader', Georgia, serif; font-size: 22px; font-weight: 500">Ricochet</span>
+<span style="background: #1F1B18; color: #FFFFFF; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700">ADMIN</span>
+</div>
+<a href="#" aria-current="page" style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; border-radius: 14px; background: #FFFFFF; color: #A13923; text-decoration: none; font-size: 15px; font-weight: 700">Signalements<span style="background: #A13923; color: #FFFFFF; border-radius: 999px; padding: 1px 8px; font-size: 12px">5</span></a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; color: #1F1B18; text-decoration: none; font-size: 15px; font-weight: 500">Jetons</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; color: #1F1B18; text-decoration: none; font-size: 15px; font-weight: 500">Utilisateurs</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; color: #1F1B18; text-decoration: none; font-size: 15px; font-weight: 500">Journal</a>
+</aside>
+
+<div style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section style="flex: 1 1 320px; max-width: 400px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0 0 6px; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 30px">Signalements</h1>
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="5">
+<button onClick="{{ it.pick }}" aria-pressed="{{ it.aria }}" style="text-align: left; border: 1.5px solid {{ it.border }}; background: {{ it.bg }}; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; color: #1F1B18">
+<span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="background: #FCF2EC; color: #842410; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700">{{ it.motif }}</span>
+<sc-if value="{{ it.auto }}" hint-placeholder-val="{{ false }}"><span style="background: #1F1B18; color: #FFFFFF; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600">Masqué</span></sc-if>
+<span style="margin-left: auto; font-size: 12px; color: #57423D">{{ it.date }}</span>
+</span>
+<span style="font-size: 14px; line-height: 20px">{{ it.excerpt }}</span>
+<span style="font-size: 12px; color: #57423D">{{ it.jeton }} · {{ it.count }}</span>
+</button>
+</sc-for>
+</section>
+
+<section style="flex: 999 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #EFE2DC; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 22px; box-shadow: 0 4px 20px -2px rgba(84, 62, 45, 0.06)">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<h2 style="margin: 0; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 26px">{{ sel.motif }}</h2>
+<sc-if value="{{ sel.auto }}" hint-placeholder-val="{{ false }}"><span style="background: #1F1B18; color: #FFFFFF; border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 600">Masqué automatiquement</span></sc-if>
+<span style="margin-left: auto; font-size: 13px; color: #57423D">{{ sel.count }}</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #57423D">CONTENU SIGNALÉ</span>
+<div style="background: #FCF2EC; border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'Newsreader', Georgia, serif; font-style: italic; font-size: 14px; color: #57423D">{{ sel.where }}</span>
+<p style="margin: 0; font-size: 15px; line-height: 24px">{{ sel.content }}</p>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #57423D">EXPLICATION</span>
+<p style="margin: 0; font-size: 15px; line-height: 24px">« {{ sel.explication }} »</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<div style="border: 1px solid #EFE2DC; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #57423D">QUI SIGNALE</span>
+<strong style="font-size: 15px; font-weight: 600">{{ sel.repName }}</strong>
+<span style="font-size: 14px; color: #57423D">{{ sel.repMail }}</span>
+<span style="font-size: 14px">{{ sel.repLink }}</span>
+<span style="font-size: 14px">{{ sel.repHist }}</span>
+</div>
+<div style="border: 1px solid #EFE2DC; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #57423D">AUTEUR DU CONTENU</span>
+<strong style="font-size: 15px; font-weight: 600">{{ sel.autName }}</strong>
+<span style="font-size: 14px">{{ sel.autLink }}</span>
+<span style="font-size: 14px">{{ sel.autPub }}</span>
+<span style="font-size: 14px">{{ sel.autHist }}</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px">
+<button style="height: 44px; border: 0; border-radius: 999px; background: #F6ECE7; padding: 0 18px; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: #1F1B18">Rejeter</button>
+<button style="height: 44px; border: 0; border-radius: 999px; background: #A13923; padding: 0 18px; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: #FFFFFF">Masquer</button>
+<button style="height: 44px; border: 0; border-radius: 999px; background: #F6ECE7; padding: 0 18px; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: #1F1B18">Supprimer</button>
+<button style="height: 44px; border: 0; border-radius: 999px; background: #F6ECE7; padding: 0 18px; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: #1F1B18">Marquer contesté</button>
+<button style="height: 44px; border: 0; border-radius: 999px; background: #F6ECE7; padding: 0 18px; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: #1F1B18">Remplacer le pseudo</button>
+<button style="height: 44px; border: 1.5px solid #BA1A1A; border-radius: 999px; background: transparent; padding: 0 18px; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: #BA1A1A">Supprimer le compte</button>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const cur = s.sel ?? 0;
+    const data = [
+      { motif: 'Ce récit me concerne', auto: true, date: 'il y a 1 h', jeton: '4F7K-2QXM-H8TB', count: '1 signalement',
+        excerpt: '« Ma voisine Sophie, au 12 de notre rue, a gardé mon chien… »',
+        where: 'Récit de Léo · 5 oct. 2026 · Colmar · jeton 4F7K-2QXM-H8TB',
+        content: '« Ma voisine Sophie, au 12 de notre rue, a gardé mon chien pendant tout le week-end. »',
+        explication: 'Je suis Sophie. Mon adresse apparaît, je ne veux pas qu’elle soit publique.',
+        repName: 'Sans compte', repMail: 'sophie.l@mail.fr', repLink: 'Simple scan du jeton', repHist: 'Premier signalement',
+        autName: 'Léo · compte', autLink: 'Receveur de ce passage', autPub: '2 récits publiés', autHist: 'Aucun autre signalement reçu' },
+      { motif: 'Contenu inapproprié', auto: false, date: 'hier', jeton: '9P3Q-XW7A-KD4N', count: '2 signalements',
+        excerpt: '« Une bonne action ? Surtout une bonne blague, ce site… »',
+        where: 'Récit de Max · 21 nov. 2026 · Lyon · jeton 9P3Q-XW7A-KD4N',
+        content: '« Une bonne action ? Surtout une bonne blague, ce site. Je garde le jeton. »',
+        explication: 'Ce message se moque de la chaîne et n’a rien à voir avec une bonne action.',
+        repName: 'Camille · compte', repMail: 'camille.r@mail.fr', repLink: 'Ancienne détentrice du jeton', repHist: '2 signalements : 1 accepté, 1 rejeté',
+        autName: 'Max · pseudo sans compte', autLink: 'Détenteur actuel', autPub: '1 récit publié', autHist: 'Historique indisponible sans compte' },
+      { motif: 'Pseudo inapproprié', auto: false, date: '24 nov.', jeton: 'C7MV-4RTE-9BXH', count: '1 signalement',
+        excerpt: 'Pseudo « LeRoiDesArnaques »',
+        where: 'Passage du 23 nov. 2026 · Fribourg · jeton C7MV-4RTE-9BXH',
+        content: 'Pseudo affiché : « LeRoiDesArnaques »',
+        explication: 'Ce pseudo laisse penser que la chaîne est une arnaque.',
+        repName: 'Julien · compte', repMail: 'julien.m@mail.fr', repLink: 'Ancien détenteur (point de départ)', repHist: '1 signalement, accepté',
+        autName: 'LeRoiDesArnaques · compte', autLink: 'Receveur de ce passage', autPub: '3 récits publiés', autHist: '2 signalements reçus, 1 masquage' },
+      { motif: 'Réclamation abusive', auto: false, date: '22 nov.', jeton: 'H2KD-8NQS-3LWA', count: '1 signalement',
+        excerpt: 'Passage enregistré à Colmar, jeton toujours chez Thomas',
+        where: 'Passage du 22 nov. 2026 · Colmar · jeton H2KD-8NQS-3LWA',
+        content: '« Trouvé sur Internet, je le prends ! »',
+        explication: 'J’ai toujours le jeton dans ma poche. Quelqu’un a dû photographier le QR code.',
+        repName: 'Thomas · compte', repMail: 'thomas.b@mail.fr', repLink: 'Détenteur précédent', repHist: 'Premier signalement',
+        autName: 'Anonyme42 · pseudo sans compte', autLink: 'A réclamé ce passage', autPub: '1 récit publié', autHist: 'Historique indisponible sans compte' },
+      { motif: 'Autre', auto: false, date: '20 nov.', jeton: '4F7K-2QXM-H8TB', count: '1 signalement',
+        excerpt: '« Julien a lancé la chaîne pour remercier… »',
+        where: 'Récit d’origine de Julien · 3 mars 2026 · Mulhouse',
+        content: '« Je lance cette chaîne pour remercier toutes les personnes qui m’ont aidé cette année. À vous de jouer ! »',
+        explication: 'La date est fausse, la chaîne a démarré en avril.',
+        repName: 'Sans compte', repMail: 'nadia.k@mail.fr', repLink: 'Ancienne détentrice du jeton', repHist: 'Premier signalement',
+        autName: 'Julien · compte', autLink: 'Premier détenteur', autPub: '4 récits publiés', autHist: 'Aucun autre signalement reçu' }
+    ];
+    const items = data.map((d, i) => Object.assign({}, d, {
+      aria: i === cur ? 'true' : 'false',
+      bg: i === cur ? '#FFFFFF' : 'transparent',
+      border: i === cur ? '#A13923' : '#EFE2DC',
+      pick: () => this.setState({ sel: i })
+    }));
+    return { items: items, sel: data[cur] };
+  }
+}
+</script>
+</body>
+</html>
