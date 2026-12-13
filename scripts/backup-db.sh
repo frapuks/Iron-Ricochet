@@ -56,7 +56,7 @@ if [ -n "$BACKUP_RCLONE_REMOTE" ]; then
 fi
 
 # Prune after the off-Pi copy so a retention problem cannot skip it.
-find "$BACKUP_DIR" -maxdepth 1 -name 'ricochet-*.dump' -mtime "+$((BACKUP_KEEP_DAYS - 1))" -delete
+find "$BACKUP_DIR" -maxdepth 1 -name 'ricochet-*.dump' -mtime "+$((10#$BACKUP_KEEP_DAYS - 1))" -delete
 
 if [ "$COPIED" -eq 0 ]; then
   echo "backup-db: WARNING no off-Pi copy (BACKUP_RCLONE_REMOTE is not set), the backup only exists on the Pi" >&2

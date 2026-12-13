@@ -7,7 +7,9 @@ it("renders the missing-field sentence", () => {
   expect(screen.getByText("Écris au moins 3 caractères.")).toBeInTheDocument();
 });
 
-it("renders nothing when there is nothing missing", () => {
+it("keeps an empty live region mounted when nothing is missing", () => {
   const { container } = render(<SubmitHint />);
-  expect(container).toBeEmptyDOMElement();
+  const live = container.querySelector("[aria-live=polite]");
+  expect(live).toBeInTheDocument();
+  expect(live).toHaveTextContent("");
 });

@@ -16,3 +16,15 @@ it("disabled button uses the readable disabled colors, not opacity", () => {
   expect(b.className).toMatch(/disabled:text-ink-muted/);
   expect(b.className).not.toMatch(/disabled:opacity/);
 });
+
+it("defaults to type=button and lets props override it", () => {
+  const { rerender } = render(<Button>Ok</Button>);
+  expect(screen.getByRole("button", { name: "Ok" })).toHaveAttribute("type", "button");
+  rerender(<Button type="submit">Ok</Button>);
+  expect(screen.getByRole("button", { name: "Ok" })).toHaveAttribute("type", "submit");
+});
+
+it("does not force a type on asChild", () => {
+  render(<Button asChild><a href="/x">Go</a></Button>);
+  expect(screen.getByRole("link", { name: "Go" })).not.toHaveAttribute("type");
+});

@@ -34,8 +34,9 @@ test("English browser gets English by default", async ({ browser }) => {
 });
 
 test("last content stays visible above the fixed nav", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
   await page.goto("/");
-  await page.mouse.wheel(0, 10000);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const tagline = page.getByText("Rien à gagner. Juste des bonnes actions.");
   const t = await tagline.boundingBox();
   const n = await page.getByRole("navigation").boundingBox();

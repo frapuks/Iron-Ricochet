@@ -6,6 +6,8 @@ import { setLocale } from "@/i18n/actions";
 import { locales, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
+const names: Record<Locale, string> = { fr: "FR – Français", en: "EN – English" };
+
 export function LanguageSwitcher() {
   const t = useTranslations("header");
   const current = useLocale();
@@ -25,6 +27,8 @@ export function LanguageSwitcher() {
           <button
             key={locale}
             type="button"
+            lang={locale}
+            aria-label={names[locale]}
             aria-pressed={active}
             onClick={() => choose(locale)}
             className={cn(
