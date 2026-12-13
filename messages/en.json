@@ -117,5 +117,15 @@
     "notRicochet": "This QR code is not a Ricochet token.",
     "noCamera": "No access to the camera. Enter the code instead.",
     "videoLabel": "Camera preview"
+  },
+  "claim": {
+    "errors": {
+      "textTooShort": "Write at least 3 characters.",
+      "textTooLong": "1000 characters maximum.",
+      "pseudonymRequired": "Choose a nickname.",
+      "pseudonymTooLong": "40 characters maximum.",
+      "ageRequired": "Confirm your age.",
+      "placeRequired": "Choose a place."
+    }
   }
 }

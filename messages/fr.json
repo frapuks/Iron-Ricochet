@@ -117,5 +117,15 @@
     "notRicochet": "Ce QR code n'est pas un jeton Ricochet.",
     "noCamera": "Pas d'accès à l'appareil photo. Saisis l'identifiant à la place.",
     "videoLabel": "Aperçu de l'appareil photo"
+  },
+  "claim": {
+    "errors": {
+      "textTooShort": "Écris au moins 3 caractères.",
+      "textTooLong": "1000 caractères maximum.",
+      "pseudonymRequired": "Choisis un pseudo.",
+      "pseudonymTooLong": "40 caractères maximum.",
+      "ageRequired": "Confirme ton âge.",
+      "placeRequired": "Choisis un lieu."
+    }
   }
 }
