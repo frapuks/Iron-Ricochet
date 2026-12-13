@@ -58,5 +58,49 @@
       "count": "{count, plural, one {# jeton} other {# jetons}}",
       "pdf": "Télécharger le PDF"
     }
+  },
+  "token": {
+    "newBadge": "JETON TOUT NEUF",
+    "titleNew": "Ce jeton n'a pas encore voyagé",
+    "titleJourney": "Un jeton en voyage",
+    "scanPrompt": "Scanne ce jeton pour voir son voyage.",
+    "scanCta": "Scanner un jeton",
+    "summary": "{goodDeeds, plural, one {# bonne action} other {# bonnes actions}} · {cities, plural, one {# ville} other {# villes}} · depuis {since}",
+    "heldBy": "Détenu par <strong>{name}</strong>",
+    "map": {
+      "title": "Carte du voyage",
+      "cities": "{count, plural, one {# ville} other {# villes}}",
+      "start": "Départ : {city}",
+      "today": "Aujourd'hui : {city}",
+      "aria": "Carte du voyage : {cities}",
+      "attribution": "© OpenStreetMap"
+    },
+    "history": {
+      "title": "Son voyage",
+      "giverNote": "Le mot de {name}, qui a donné le jeton",
+      "startPoint": "Point de départ",
+      "hidden": "Ce récit a été masqué par la modération.",
+      "showPrevious": "{count, plural, one {Voir le passage précédent} other {Voir les # passages précédents}}"
+    },
+    "notFound": {
+      "title": "Jeton introuvable",
+      "body": "Vérifie l'identifiant et réessaie.",
+      "cta": "Saisir un autre identifiant"
+    },
+    "blocked": {
+      "title": "Trop d'essais",
+      "body": "Tu pourras réessayer à {time}."
+    },
+    "how": {
+      "title": "Comment ça marche ?",
+      "step1Title": "Fais une bonne action",
+      "step1Text": "Aide un voisin, un ami ou un inconnu.",
+      "step2Title": "Donne le jeton",
+      "step2Text": "Offre-le à la personne que tu as aidée.",
+      "step3Title": "Elle le scanne",
+      "step3Text": "Et raconte ce qui s'est passé.",
+      "step4Title": "Elle le transmet",
+      "step4Text": "Par une bonne action, à son tour."
+    }
   }
 }

@@ -58,5 +58,49 @@
       "count": "{count, plural, one {# token} other {# tokens}}",
       "pdf": "Download the PDF"
     }
+  },
+  "token": {
+    "newBadge": "BRAND NEW TOKEN",
+    "titleNew": "This token hasn't traveled yet",
+    "titleJourney": "A token on the move",
+    "scanPrompt": "Scan this token to see its journey.",
+    "scanCta": "Scan a token",
+    "summary": "{goodDeeds, plural, one {# good deed} other {# good deeds}} · {cities, plural, one {# city} other {# cities}} · since {since}",
+    "heldBy": "Held by <strong>{name}</strong>",
+    "map": {
+      "title": "Journey map",
+      "cities": "{count, plural, one {# city} other {# cities}}",
+      "start": "Start: {city}",
+      "today": "Today: {city}",
+      "aria": "Journey map: {cities}",
+      "attribution": "© OpenStreetMap"
+    },
+    "history": {
+      "title": "Its journey",
+      "giverNote": "A word from {name}, who gave the token",
+      "startPoint": "Starting point",
+      "hidden": "This story was hidden by moderation.",
+      "showPrevious": "{count, plural, one {Show the previous stop} other {Show the # previous stops}}"
+    },
+    "notFound": {
+      "title": "Token not found",
+      "body": "Check the code and try again.",
+      "cta": "Enter another code"
+    },
+    "blocked": {
+      "title": "Too many tries",
+      "body": "You can try again at {time}."
+    },
+    "how": {
+      "title": "How does it work?",
+      "step1Title": "Do a good deed",
+      "step1Text": "Help a neighbor, a friend or a stranger.",
+      "step2Title": "Give the token",
+      "step2Text": "Hand it to the person you helped.",
+      "step3Title": "They scan it",
+      "step3Text": "And tell what happened.",
+      "step4Title": "They pass it on",
+      "step4Text": "With a good deed of their own."
+    }
   }
 }

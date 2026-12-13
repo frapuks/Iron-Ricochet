@@ -1,0 +1,130 @@
+import { randomUUID } from "node:crypto";
+import { Client } from "pg";
+
+// Plain SQL on purpose: Playwright loads this file as CommonJS and cannot load the
+// generated Prisma client (ESM only). Table and column names follow prisma/schema.prisma.
+
+export const NEW_CODE = "E2EA-NEUF-2222";
+export const VOYAGE_CODE = "E2EA-VYGE-3333";
+export const HIDDEN_TEXT = "SECRET-HIDDEN-TEXT";
+
+const BATCH_NAME = "e2e";
+const HOLDER_PREFIX = "e2e-";
+
+const CITIES = {
+  mulhouse: { label: "Mulhouse", lat: 47.7508, lng: 7.3359 },
+  colmar: { label: "Colmar", lat: 48.0794, lng: 7.3585 },
+  selestat: { label: "Sélestat", lat: 48.2595, lng: 7.4541 },
+  strasbourg: { label: "Strasbourg", lat: 48.5734, lng: 7.7521 },
+};
+
+type Role = "ORIGIN" | "RECEIVER" | "GIVER";
+type Step = {
+  type: "ORIGIN" | "GOOD_DEED";
+  date: string;
+  city: keyof typeof CITIES;
+  giver: string | null;
+  receiver: string;
+  stories: { role: Role; author: string; text: string; hidden?: boolean }[];
+};
+
+// Oldest first. 7 passages, 4 distinct cities, one masked story, two giver stories.
+const STEPS: Step[] = [
+  {
+    type: "ORIGIN", date: "2026-03-03", city: "mulhouse", giver: null, receiver: "Julien",
+    stories: [{ role: "ORIGIN", author: "Julien", text: "Je lance cette chaîne pour remercier celles et ceux qui m'ont aidé cette année." }],
+  },
+  {
+    type: "GOOD_DEED", date: "2026-04-12", city: "colmar", giver: "Julien", receiver: "Nadia",
+    stories: [{ role: "RECEIVER", author: "Nadia", text: "Quelqu'un a payé mon café quand j'avais oublié mon portefeuille." }],
+  },
+  {
+    type: "GOOD_DEED", date: "2026-05-20", city: "colmar", giver: "Nadia", receiver: "Léo",
+    stories: [{ role: "RECEIVER", author: "Léo", text: "Un voisin m'a prêté son escabeau un dimanche soir." }],
+  },
+  {
+    type: "GOOD_DEED", date: "2026-07-02", city: "selestat", giver: "Léo", receiver: "Thomas",
+    stories: [
+      { role: "RECEIVER", author: "Thomas", text: "Ma voisine a gardé mon chat pendant une semaine d'hospitalisation." },
+      { role: "GIVER", author: "Léo", text: "Ça m'a pris dix minutes, ça valait le coup." },
+    ],
+  },
+  {
+    type: "GOOD_DEED", date: "2026-09-18", city: "selestat", giver: "Thomas", receiver: "Sara",
+    stories: [{ role: "RECEIVER", author: "Sara", text: HIDDEN_TEXT, hidden: true }],
+  },
+  {
+    type: "GOOD_DEED", date: "2026-10-30", city: "strasbourg", giver: "Sara", receiver: "Hugo",
+    stories: [{ role: "RECEIVER", author: "Hugo", text: "Une inconnue m'a aidé à porter mes courses jusqu'en haut." }],
+  },
+  {
+    type: "GOOD_DEED", date: "2026-11-14", city: "strasbourg", giver: "Hugo", receiver: "Camille",
+    stories: [
+      { role: "RECEIVER", author: "Camille", text: "Mon pneu a crevé sur le chemin du travail. Un inconnu s'est arrêté pour m'aider." },
+      { role: "GIVER", author: "Hugo", text: "Elle avait l'air tellement dépitée." },
+    ],
+  },
+];
+
+export async function seedE2e(databaseUrl: string): Promise<void> {
+  const client = new Client({ connectionString: databaseUrl });
+  await client.connect();
+  try {
+    await client.query("BEGIN");
+    await clean(client);
+    await client.query("DELETE FROM token_lookup_failures");
+
+    const batchId = randomUUID();
+    await client.query("INSERT INTO batches (id, name, quantity) VALUES ($1, $2, 2)", [batchId, BATCH_NAME]);
+    const newTokenId = randomUUID();
+    const voyageTokenId = randomUUID();
+    await client.query("INSERT INTO tokens (id, code, batch_id) VALUES ($1, $2, $4), ($3, $5, $4)", [
+      newTokenId, NEW_CODE, voyageTokenId, batchId, VOYAGE_CODE,
+    ]);
+
+    const holders = new Map<string, string>();
+    for (const name of new Set(STEPS.flatMap((s) => [s.receiver, ...(s.giver ? [s.giver] : [])]))) {
+      const id = randomUUID();
+      holders.set(name, id);
+      await client.query("INSERT INTO holders (id, pseudonym, browser_token) VALUES ($1, $2, $3)", [
+        id, name, `${HOLDER_PREFIX}${name}`,
+      ]);
+    }
+
+    for (const step of STEPS) {
+      const city = CITIES[step.city];
+      const passageId = randomUUID();
+      await client.query(
+        `INSERT INTO passages (id, token_id, giver_id, receiver_id, type, date, lat, lng, location_precision, location_label)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'CITY', $9)`,
+        [
+          passageId, voyageTokenId, step.giver ? holders.get(step.giver) : null, holders.get(step.receiver),
+          step.type, step.date, city.lat, city.lng, city.label,
+        ],
+      );
+      for (const story of step.stories) {
+        await client.query(
+          `INSERT INTO stories (id, passage_id, author_id, author_role, text, language, hidden, updated_at)
+           VALUES ($1, $2, $3, $4, $5, 'fr', $6, now())`,
+          [randomUUID(), passageId, holders.get(story.author), story.role, story.text, story.hidden ?? false],
+        );
+      }
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    await client.end();
+  }
+}
+
+/** Deletes in foreign-key order: stories, passages, e2e holders, tokens, batch. */
+async function clean(client: Client): Promise<void> {
+  const tokenIds = `SELECT t.id FROM tokens t JOIN batches b ON b.id = t.batch_id WHERE b.name = $1`;
+  await client.query(`DELETE FROM stories WHERE passage_id IN (SELECT id FROM passages WHERE token_id IN (${tokenIds}))`, [BATCH_NAME]);
+  await client.query(`DELETE FROM passages WHERE token_id IN (${tokenIds})`, [BATCH_NAME]);
+  await client.query("DELETE FROM holders WHERE browser_token LIKE $1", [`${HOLDER_PREFIX}%`]);
+  await client.query(`DELETE FROM tokens WHERE id IN (${tokenIds})`, [BATCH_NAME]);
+  await client.query("DELETE FROM batches WHERE name = $1", [BATCH_NAME]);
+}
