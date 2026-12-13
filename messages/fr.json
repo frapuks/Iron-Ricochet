@@ -158,11 +158,11 @@
     "age": "J'ai 15 ans ou plus, ou l'accord d'un parent.",
     "submit": "Enregistrer",
     "hint": "Pour enregistrer : {items}.",
-    "hintJoin": " et ",
     "missing": {
       "text": "écris au moins 3 caractères",
       "place": "choisis un lieu",
-      "age": "confirme ton âge"
+      "age": "confirme ton âge",
+      "date": "choisis une date"
     },
     "serverErrors": {
       "currentHolder": "Ce jeton est déjà entre tes mains.",
@@ -180,7 +180,9 @@
       "ageRequired": "Confirme ton âge.",
       "placeRequired": "Choisis un lieu.",
       "dateInvalid": "Cette date n'existe pas."
-    }
+    },
+    "backToToken": "Retour au jeton",
+    "hintStep1": "Pour continuer : choisis un pseudo."
   },
   "place": {
     "title": "Où ?",

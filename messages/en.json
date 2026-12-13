@@ -146,23 +146,23 @@
     "noAccountNote": "Without an account, you won't be able to follow the token's journey later.",
     "continue": "Continue with this nickname",
     "titleOrigin2": "Start the chain",
-    "titlePassage2": "Tell your good deed",
+    "titlePassage2": "Share your good deed",
     "publishingAs": "You're posting as <b>{pseudo}</b> · ",
     "change": "change",
     "questionOrigin": "Why are you starting this chain?",
     "questionPassage": "What happened?",
     "placeholderOrigin": "What makes you want to start…",
-    "placeholderPassage": "Tell the good deed you received…",
+    "placeholderPassage": "Tell us about the good deed you received…",
     "when": "When?",
     "consent": "I agree that this story may be published if this token becomes token of the month.",
     "age": "I am 15 or older, or I have a parent's consent.",
     "submit": "Save",
     "hint": "To save: {items}.",
-    "hintJoin": " and ",
     "missing": {
       "text": "write at least 3 characters",
       "place": "choose a place",
-      "age": "confirm your age"
+      "age": "confirm your age",
+      "date": "choose a date"
     },
     "serverErrors": {
       "currentHolder": "This token is already in your hands.",
@@ -180,7 +180,9 @@
       "ageRequired": "Confirm your age.",
       "placeRequired": "Choose a place.",
       "dateInvalid": "This date doesn't exist."
-    }
+    },
+    "backToToken": "Back to the token",
+    "hintStep1": "To continue: choose a nickname."
   },
   "place": {
     "title": "Where?",
@@ -205,7 +207,7 @@
   },
   "thanks": {
     "title": "Thank you! This token is yours.",
-    "ordinal": "This is passage {n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of token {code}.",
+    "ordinal": "This is the {n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} passage of token {code}.",
     "journey": "See its journey",
     "yourTurn": "YOUR TURN",
     "yourTurnTitle": "Do a good deed and give it this token.",

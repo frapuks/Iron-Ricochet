@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { FlowHeader } from "@/components/flow-header";
 import { PlacePickerLazy } from "@/components/place-picker/place-picker-lazy";
 import { SubmitHint } from "@/components/submit-hint";
@@ -32,6 +32,7 @@ export function ClaimFlow({
   knownPseudonym: string | null;
 }) {
   const t = useTranslations("claim");
+  const locale = useLocale();
   const [step, setStep] = useState<1 | 2>(1);
   const [place, setPlace] = useState<PlaceValue | null>(null);
   const [serverError, setServerError] = useState<ClaimActionError | null>(null);
@@ -73,6 +74,7 @@ export function ClaimFlow({
 
   const pseudonym = useWatch({ control, name: "pseudonym" }) ?? "";
   const text = useWatch({ control, name: "text" }) ?? "";
+  const date = useWatch({ control, name: "date" }) ?? "";
   const ageConfirmed = useWatch({ control, name: "ageConfirmed" }) === true;
   const origin = mode === "origin";
 
@@ -87,6 +89,8 @@ export function ClaimFlow({
 
   const missing = claimMissingHint({
     textOk: storyTextSchema.safeParse(text).success,
+    dateOk:
+      claimInputSchema.shape.date.safeParse(date).success && date <= today && (minDate === null || date >= minDate),
     placeOk: place !== null,
     ageOk: ageConfirmed,
   });
@@ -105,7 +109,7 @@ export function ClaimFlow({
     const hasPseudonym = pseudonym.trim().length > 0;
     return (
       <>
-        <FlowHeader code={code} backLabel={t("back")} href={`/j/${code}?scan=1`} />
+        <FlowHeader code={code} backLabel={t("backToToken")} href={`/j/${code}?scan=1`} />
         <main className="flex flex-col gap-7 px-5 pt-5 pb-8">
           <div className="flex flex-col gap-2.5">
             <h1 ref={titleRef} tabIndex={-1} className="font-serif text-[32px] leading-10 font-normal outline-none">
@@ -135,6 +139,7 @@ export function ClaimFlow({
             <Button type="submit" size="lg" disabled={!hasPseudonym}>
               {t("continue")}
             </Button>
+            <SubmitHint>{hasPseudonym ? null : t("hintStep1")}</SubmitHint>
           </form>
         </main>
       </>
@@ -142,7 +147,9 @@ export function ClaimFlow({
   }
 
   const textLen = text.length;
-  const hintItems = missing.map((m) => t(`missing.${m}`)).join(t("hintJoin"));
+  const hintItems = new Intl.ListFormat(locale, { type: "conjunction" }).format(
+    missing.map((m) => t(`missing.${m}`)),
+  );
   const dateError = errors.date?.message;
 
   return (
