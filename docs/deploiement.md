@@ -58,12 +58,13 @@ nano .env
 - `POSTGRES_PASSWORD` : un mot de passe fort, avec **seulement des lettres et des chiffres** (il est placé dans une URL). Par exemple : `openssl rand -hex 24`.
 - `APP_PORT` : le port choisi pour le site sur le Pi.
 - `APP_URL` : l’adresse publique du site en https, **sans barre oblique à la fin** (par exemple `https://ricochet.exemple.fr`). Elle sert à fabriquer les QR codes imprimés : si elle est fausse, les jetons renvoient vers la mauvaise adresse.
+- `NOMINATIM_URL` : facultatif. Adresse du service de recherche de lieux (par défaut `https://nominatim.openstreetmap.org`, limité à 1 requête par seconde). Laisse vide pour garder la valeur par défaut.
 - `ADMIN_USER`, `ADMIN_PASSWORD` : l’identifiant et le mot de passe de l’espace admin. **Sans mot de passe, l’admin reste fermé** (erreur 401 pour tout le monde). Choisis un mot de passe fort, par exemple `openssl rand -hex 24`.
 - `BACKUP_DIR`, `BACKUP_KEEP_DAYS`, `BACKUP_RCLONE_REMOTE` : voir la section sauvegarde.
 
 Le site doit être servi derrière ton reverse proxy HTTPS existant. Ce proxy doit transmettre les en-têtes `Host` et `X-Forwarded-Host` (les actions serveur de Next.js comparent l'origine de la requête à l'hôte, et le HTTPS sera nécessaire pour les notifications Web Push). Si le proxy tourne sur le Pi lui-même, mets `APP_BIND=127.0.0.1` dans `.env` : le port de l'app n'est alors plus joignable depuis le réseau, seulement depuis le Pi.
 
-Le scanner de QR code utilise la caméra, que les navigateurs bloquent hors HTTPS. Sans HTTPS, la page propose de saisir le code à la main à la place.
+Le scanner de QR code utilise la caméra, que les navigateurs bloquent hors HTTPS. Sans HTTPS, la page propose de saisir le code à la main à la place. La géolocalisation (position proposée par défaut pour le lieu d'un passage) est bloquée de la même façon hors HTTPS : sans elle, la personne cherche une ville à la main.
 
 Le fichier `.env` ne doit jamais être envoyé sur GitHub.
 

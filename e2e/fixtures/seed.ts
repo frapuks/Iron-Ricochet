@@ -6,6 +6,7 @@ import { Client } from "pg";
 
 export const NEW_CODE = "E2EA-NEUF-2222";
 export const VOYAGE_CODE = "E2EA-VYGE-3333";
+export const CHAIN_CODE = "E2EA-CHAN-4444";
 export const HIDDEN_TEXT = "SECRET-HIDDEN-TEXT";
 
 const BATCH_NAME = "e2e";
@@ -75,11 +76,11 @@ export async function seedE2e(databaseUrl: string): Promise<void> {
     await client.query("DELETE FROM token_lookup_failures");
 
     const batchId = randomUUID();
-    await client.query("INSERT INTO batches (id, name, quantity) VALUES ($1, $2, 2)", [batchId, BATCH_NAME]);
+    await client.query("INSERT INTO batches (id, name, quantity) VALUES ($1, $2, 3)", [batchId, BATCH_NAME]);
     const newTokenId = randomUUID();
     const voyageTokenId = randomUUID();
-    await client.query("INSERT INTO tokens (id, code, batch_id) VALUES ($1, $2, $4), ($3, $5, $4)", [
-      newTokenId, NEW_CODE, voyageTokenId, batchId, VOYAGE_CODE,
+    await client.query("INSERT INTO tokens (id, code, batch_id) VALUES ($1, $2, $4), ($3, $5, $4), ($6, $7, $4)", [
+      newTokenId, NEW_CODE, voyageTokenId, batchId, VOYAGE_CODE, randomUUID(), CHAIN_CODE,
     ]);
 
     const holders = new Map<string, string>();
