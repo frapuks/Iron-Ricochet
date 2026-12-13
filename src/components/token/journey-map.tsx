@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { tooltipContent } from "./tooltip-content";
 
 export type MapPoint = { lat: number; lng: number; label: string };
 
@@ -52,7 +53,7 @@ export default function JourneyMap({
         fillColor: color,
         fillOpacity: 1,
       })
-        .bindTooltip(p.label)
+        .bindTooltip(tooltipContent(p.label))
         .addTo(map);
     });
     map.fitBounds(L.latLngBounds(latlngs), { padding: [28, 28], maxZoom: 12 });
