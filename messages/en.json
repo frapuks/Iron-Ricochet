@@ -1,0 +1,29 @@
+{
+  "nav": {
+    "home": "Home",
+    "tokens": "My tokens",
+    "scan": "Scan",
+    "notifications": "Notifications",
+    "account": "Account"
+  },
+  "header": {
+    "language": "Language",
+    "home": "Ricochet, home"
+  },
+  "home": {
+    "title": "One good deed, one token, and a chain that travels.",
+    "howItWorksTitle": "How does it work?",
+    "steps": {
+      "1": "Do a good deed",
+      "2": "Give the token",
+      "3": "They scan it and tell the story",
+      "4": "They pass it on in turn"
+    },
+    "tagline": "Nothing to win. Just good deeds."
+  },
+  "tokens": { "title": "My tokens" },
+  "scan": { "title": "Scan a token" },
+  "notifications": { "title": "Notifications" },
+  "account": { "title": "My account" },
+  "common": { "comingSoon": "Coming soon." }
+}

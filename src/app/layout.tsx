@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -19,10 +21,11 @@ export const metadata: Metadata = {
   title: "Ricochet",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
   return (
-    <html lang="fr" className={`${newsreader.variable} ${plusJakarta.variable}`}>
-      <body className="bg-linen text-ink font-sans antialiased">{children}</body>
+    <html lang={locale} className={`${newsreader.variable} ${plusJakarta.variable}`}>
+      <body className="bg-linen text-ink font-sans antialiased"><NextIntlClientProvider>{children}</NextIntlClientProvider></body>
     </html>
   );
 }

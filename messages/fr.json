@@ -1,0 +1,29 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "tokens": "Mes jetons",
+    "scan": "Scanner",
+    "notifications": "Notifications",
+    "account": "Compte"
+  },
+  "header": {
+    "language": "Langue",
+    "home": "Ricochet, accueil"
+  },
+  "home": {
+    "title": "Une bonne action, un jeton, et une chaîne qui voyage.",
+    "howItWorksTitle": "Comment ça marche ?",
+    "steps": {
+      "1": "Fais une bonne action",
+      "2": "Donne le jeton",
+      "3": "La personne le scanne et raconte",
+      "4": "Elle le transmet à son tour"
+    },
+    "tagline": "Rien à gagner. Juste des bonnes actions."
+  },
+  "tokens": { "title": "Mes jetons" },
+  "scan": { "title": "Scanner un jeton" },
+  "notifications": { "title": "Notifications" },
+  "account": { "title": "Mon compte" },
+  "common": { "comingSoon": "Bientôt ici." }
+}
