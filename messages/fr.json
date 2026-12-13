@@ -22,9 +22,41 @@
     },
     "tagline": "Rien à gagner. Juste des bonnes actions."
   },
-  "tokens": { "title": "Mes jetons" },
-  "scan": { "title": "Scanner un jeton" },
-  "notifications": { "title": "Notifications" },
-  "account": { "title": "Mon compte" },
-  "common": { "comingSoon": "Bientôt ici." }
+  "tokens": {
+    "title": "Mes jetons"
+  },
+  "scan": {
+    "title": "Scanner un jeton"
+  },
+  "notifications": {
+    "title": "Notifications"
+  },
+  "account": {
+    "title": "Mon compte"
+  },
+  "common": {
+    "comingSoon": "Bientôt ici."
+  },
+  "admin": {
+    "title": "Admin",
+    "tabTokens": "Jetons",
+    "batch": {
+      "formTitle": "Nouveau lot",
+      "name": "Nom du lot",
+      "quantity": "Nombre de jetons",
+      "submit": "Créer le lot",
+      "submitting": "Création…",
+      "nameRequired": "Donne un nom au lot.",
+      "nameTooLong": "Le nom est limité à 80 caractères.",
+      "quantityRange": "Choisis entre 1 et 1000 jetons.",
+      "error": "Le lot n’a pas pu être créé. Réessaie.",
+      "created": "Lot créé."
+    },
+    "batches": {
+      "title": "Lots",
+      "empty": "Aucun lot pour l’instant.",
+      "count": "{count, plural, one {# jeton} other {# jetons}}",
+      "pdf": "Télécharger le PDF"
+    }
+  }
 }

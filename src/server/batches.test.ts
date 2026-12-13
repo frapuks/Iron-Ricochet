@@ -1,0 +1,46 @@
+import "dotenv/config";
+import { afterAll, describe, expect, it } from "vitest";
+import { db } from "@/lib/db";
+import { createBatch, listBatches } from "./batches";
+
+const run = Boolean(process.env.DATABASE_URL);
+
+describe.skipIf(!run)("batches", () => {
+  const ids: string[] = [];
+
+  afterAll(async () => {
+    await db.token.deleteMany({ where: { batchId: { in: ids } } });
+    await db.batch.deleteMany({ where: { id: { in: ids } } });
+  });
+
+  it("creates a batch with exactly quantity unique, well-formed tokens", async () => {
+    const { id } = await createBatch({ name: "Test", quantity: 25 });
+    ids.push(id);
+    const tokens = await db.token.findMany({ where: { batchId: id } });
+    expect(tokens).toHaveLength(25);
+    expect(new Set(tokens.map((t) => t.code)).size).toBe(25);
+    for (const t of tokens) expect(t.code).toMatch(/^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
+    expect(tokens.every((t) => t.status === "ACTIVE")).toBe(true);
+  });
+
+  it("regenerates colliding codes until the count is exact", async () => {
+    const existing = await db.token.findFirstOrThrow();
+    const codes = [existing.code, existing.code, "AAAA-AAAA-AAAA", "BBBB-BBBB-BBBB"];
+    let i = 0;
+    const { id } = await createBatch({ name: "Collide", quantity: 3 }, () => codes[i++] ?? `C${i}CC-DDDD-EEEE`);
+    ids.push(id);
+    expect(await db.token.count({ where: { batchId: id } })).toBe(3);
+  });
+
+  it("lists batches, newest first, with quantity", async () => {
+    const a = await createBatch({ name: "List A", quantity: 2 });
+    const b = await createBatch({ name: "List B", quantity: 3 });
+    ids.push(a.id, b.id);
+    const list = await listBatches();
+    const ia = list.findIndex((x) => x.id === a.id);
+    const ib = list.findIndex((x) => x.id === b.id);
+    expect(ib).toBeLessThan(ia);
+    expect(list[ib]).toMatchObject({ name: "List B", quantity: 3 });
+    expect(list[ib].createdAt).toBeInstanceOf(Date);
+  });
+});

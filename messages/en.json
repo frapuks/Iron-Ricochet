@@ -22,9 +22,41 @@
     },
     "tagline": "Nothing to win. Just good deeds."
   },
-  "tokens": { "title": "My tokens" },
-  "scan": { "title": "Scan a token" },
-  "notifications": { "title": "Notifications" },
-  "account": { "title": "My account" },
-  "common": { "comingSoon": "Coming soon." }
+  "tokens": {
+    "title": "My tokens"
+  },
+  "scan": {
+    "title": "Scan a token"
+  },
+  "notifications": {
+    "title": "Notifications"
+  },
+  "account": {
+    "title": "My account"
+  },
+  "common": {
+    "comingSoon": "Coming soon."
+  },
+  "admin": {
+    "title": "Admin",
+    "tabTokens": "Tokens",
+    "batch": {
+      "formTitle": "New batch",
+      "name": "Batch name",
+      "quantity": "Number of tokens",
+      "submit": "Create the batch",
+      "submitting": "Creating…",
+      "nameRequired": "Give the batch a name.",
+      "nameTooLong": "The name is limited to 80 characters.",
+      "quantityRange": "Pick between 1 and 1000 tokens.",
+      "error": "The batch could not be created. Try again.",
+      "created": "Batch created."
+    },
+    "batches": {
+      "title": "Batches",
+      "empty": "No batches yet.",
+      "count": "{count, plural, one {# token} other {# tokens}}",
+      "pdf": "Download the PDF"
+    }
+  }
 }
