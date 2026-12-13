@@ -102,6 +102,24 @@
       "step3Text": "Et raconte ce qui s'est passé.",
       "step4Title": "Elle le transmet",
       "step4Text": "Par une bonne action, à son tour."
+    },
+    "cta": {
+      "start": "Lancer la chaîne",
+      "receive": "Je viens de recevoir ce jeton"
+    },
+    "titleActual": "Ce jeton est entre tes mains",
+    "titleFormer": "Ce jeton a continué sa route",
+    "scanBanner": "Tu as ce jeton en main ? Réclame-le pour suivre son voyage. Sans réclamation, cette consultation est ponctuelle.",
+    "newIntro": "Tu es la première personne à le tenir. Lance la chaîne en racontant pourquoi tu la démarres, puis offre-le lors de ta prochaine bonne action.",
+    "turn": {
+      "label": "À TON TOUR",
+      "title": "Fais une bonne action et donne-lui ce jeton.",
+      "intro": "En le donnant, tu peux dire :",
+      "quote": "« Ce jeton voyage de bonne action en bonne action. Scanne-le, raconte ce qui s'est passé, puis transmets-le à ton tour. »"
+    },
+    "addVersion": {
+      "hint": "Tu as donné ce jeton à {name}. Raconte ce moment de ton côté.",
+      "cta": "Ajouter ma version"
     }
   },
   "lookup": {

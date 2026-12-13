@@ -11,6 +11,11 @@ export async function tokenExists(code: string): Promise<boolean> {
   return (await db.token.count({ where: { code } })) > 0;
 }
 
+/** Id of the token with this canonical code, or null. */
+export async function findTokenId(code: string): Promise<string | null> {
+  return (await db.token.findUnique({ where: { code }, select: { id: true } }))?.id ?? null;
+}
+
 /** `code` must already be in canonical form (see normalizeTokenCode). */
 export async function getTokenView(code: string): Promise<TokenView | null> {
   const token = await db.token.findUnique({

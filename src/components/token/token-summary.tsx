@@ -1,7 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { TokenSummary as Summary } from "@/lib/token-view-types";
 
-export function TokenSummary({ summary }: { summary: Summary }) {
+export function TokenSummary({ summary, showHolder = true }: { summary: Summary; showHolder?: boolean }) {
   const t = useTranslations("token");
   const format = useFormatter();
   const since = format.dateTime(new Date(`${summary.since}-01T00:00:00Z`), {
@@ -14,6 +14,7 @@ export function TokenSummary({ summary }: { summary: Summary }) {
       <p className="text-sm text-ink-muted">
         {t("summary", { goodDeeds: summary.goodDeeds, cities: summary.cities, since })}
       </p>
+      {showHolder && (
       <span className="inline-flex items-center gap-2 rounded-full bg-[#FCF2EC] py-1.5 pr-3.5 pl-1.5 text-sm">
         <span
           aria-hidden="true"
@@ -26,6 +27,7 @@ export function TokenSummary({ summary }: { summary: Summary }) {
           strong: (chunks) => <strong className="font-semibold">{chunks}</strong>,
         })}
       </span>
+      )}
     </>
   );
 }

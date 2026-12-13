@@ -61,5 +61,5 @@ export default function JourneyMap({
     };
   }, [points, attribution]);
 
-  return <div ref={ref} role="img" aria-label={ariaLabel} className="h-[220px] w-full rounded-[28px] bg-[#F0E6E1]" />;
+  return <div ref={ref} role="img" aria-label={ariaLabel} className="isolate h-[220px] w-full rounded-[28px] bg-[#F0E6E1]" />;
 }

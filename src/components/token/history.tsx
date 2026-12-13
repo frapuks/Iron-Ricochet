@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import { splitHistory } from "@/lib/history-split";
 import type { PassageView, StoryView } from "@/lib/token-view-types";
 import { HistoryCollapse } from "./history-collapse";
@@ -6,10 +8,11 @@ import { HistoryCollapse } from "./history-collapse";
 function StoryText({ story, className }: { story: StoryView; className: string }) {
   const t = useTranslations("token.history");
   if (story.hidden) return <p className="text-sm text-ink-muted">{t("hidden")}</p>;
-  return <p lang={story.language} className={className}>{t("quote", { text: story.text })}</p>;
+  return <p lang={story.language} className={`${className} whitespace-pre-line`}>{t("quote", { text: story.text })}</p>;
 }
 
-function PassageCard({ passage }: { passage: PassageView }) {
+function PassageCard({ passage, addVersionHref }: { passage: PassageView; addVersionHref?: string }) {
+  const ta = useTranslations("token.addVersion");
   const t = useTranslations("token.history");
   const format = useFormatter();
   const isOrigin = passage.type === "ORIGIN";
@@ -51,11 +54,19 @@ function PassageCard({ passage }: { passage: PassageView }) {
           </div>
         </div>
       )}
+      {addVersionHref && (
+        <div className="flex flex-col gap-2.5 rounded-2xl border-[1.5px] border-dashed border-[#DEC0B9] p-3.5">
+          <p className="text-sm leading-[21px] text-ink-muted">{ta("hint", { name: passage.receiverName })}</p>
+          <Button asChild variant="soft" size="sm" className="h-11 self-start border-[1.5px] border-primary bg-white">
+            <Link href={addVersionHref}>{ta("cta")}</Link>
+          </Button>
+        </div>
+      )}
     </article>
   );
 }
 
-function TimelineItem({ passage, last }: { passage: PassageView; last?: boolean }) {
+function TimelineItem({ passage, last, addVersionHref }: { passage: PassageView; last?: boolean; addVersionHref?: string }) {
   const isOrigin = passage.type === "ORIGIN";
   return (
     <div className="flex gap-3">
@@ -68,30 +79,44 @@ function TimelineItem({ passage, last }: { passage: PassageView; last?: boolean 
         {!last && <span className="mt-1.5 w-0.5 flex-1 bg-line" />}
       </div>
       <div className={`flex min-w-0 flex-1 ${last ? "" : "pb-4"}`}>
-        <PassageCard passage={passage} />
+        <PassageCard passage={passage} addVersionHref={addVersionHref} />
       </div>
     </div>
   );
 }
 
-export function History({ passages }: { passages: PassageView[] }) {
+export function History({
+  passages,
+  code,
+  givenPassageIds = [],
+}: {
+  passages: PassageView[];
+  code?: string;
+  /** Passages given by this browser: those without a giver story get an « Ajouter ma version » link. */
+  givenPassageIds?: string[];
+}) {
   const t = useTranslations("token.history");
+  const given = new Set(givenPassageIds);
+  const versionHref = (p: PassageView) =>
+    code && given.has(p.id) && p.giverStory === null && !p.disputed
+      ? `/j/${code}/version/${p.id}`
+      : undefined;
   const { recent, older, origin } = splitHistory(passages);
   return (
     <section className="flex flex-col gap-1.5">
       <h2 className="font-serif text-[28px] font-normal">{t("title")}</h2>
       <div className="h-2.5" />
       {recent.map((p) => (
-        <TimelineItem key={p.id} passage={p} />
+        <TimelineItem key={p.id} passage={p} addVersionHref={versionHref(p)} />
       ))}
       {older.length > 0 && (
         <HistoryCollapse label={t("showPrevious", { count: older.length })}>
           {older.map((p) => (
-            <TimelineItem key={p.id} passage={p} />
+            <TimelineItem key={p.id} passage={p} addVersionHref={versionHref(p)} />
           ))}
         </HistoryCollapse>
       )}
-      {origin && <TimelineItem passage={origin} last />}
+      {origin && <TimelineItem passage={origin} last addVersionHref={versionHref(origin)} />}
     </section>
   );
 }

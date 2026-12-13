@@ -102,6 +102,24 @@
       "step3Text": "And tell what happened.",
       "step4Title": "They pass it on",
       "step4Text": "With a good deed of their own."
+    },
+    "cta": {
+      "start": "Start the chain",
+      "receive": "I just received this token"
+    },
+    "titleActual": "This token is in your hands",
+    "titleFormer": "This token has moved on",
+    "scanBanner": "Do you have this token in your hands? Claim it to follow its journey. Without a claim, this visit is one-off.",
+    "newIntro": "You are the first person to hold it. Start the chain by telling why you are starting it, then give it away at your next good deed.",
+    "turn": {
+      "label": "YOUR TURN",
+      "title": "Do a good deed and give this token.",
+      "intro": "When you give it, you can say:",
+      "quote": "“This token travels from good deed to good deed. Scan it, tell what happened, then pass it on in your turn.”"
+    },
+    "addVersion": {
+      "hint": "You gave this token to {name}. Tell this moment from your side.",
+      "cta": "Add my version"
     }
   },
   "lookup": {

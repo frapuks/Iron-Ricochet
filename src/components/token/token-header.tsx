@@ -15,10 +15,13 @@ function CodePill({ code }: { code: string }) {
 export function TokenHeader({
   code,
   variant,
+  title,
   children,
 }: {
   code: string;
   variant: "new" | "journey" | "plain";
+  /** Overrides the default title of the variant. */
+  title?: string;
   children?: React.ReactNode;
 }) {
   const t = useTranslations("token");
@@ -32,7 +35,7 @@ export function TokenHeader({
       <CodePill code={code} />
       {variant !== "plain" && (
         <h1 className="mt-1 font-serif text-[32px] leading-10 font-normal">
-          {variant === "new" ? t("titleNew") : t("titleJourney")}
+          {title ?? (variant === "new" ? t("titleNew") : t("titleJourney"))}
         </h1>
       )}
       {children}

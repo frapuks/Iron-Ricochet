@@ -1,25 +1,21 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
+import { BlockedNotice } from "@/components/token/blocked-notice";
+import { ClaimBar, ClaimCta } from "@/components/token/claim-cta";
 import { HowItWorks } from "@/components/token/how-it-works";
 import { History } from "@/components/token/history";
 import { JourneyCard } from "@/components/token/journey-card";
 import { TokenHeader } from "@/components/token/token-header";
 import { TokenSummary } from "@/components/token/token-summary";
+import { TurnReminder } from "@/components/token/turn-reminder";
 import { Button } from "@/components/ui/button";
-import { getDeviceId } from "@/lib/device";
-import { normalizeTokenCode } from "@/lib/token-code";
-import { getLookupBlock, recordLookupFailure } from "@/server/lookup-limit";
-import { getTokenView, tokenExists } from "@/server/token-view";
-
-function safeDecode(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
-  }
-}
+import { tokenPageState } from "@/lib/token-page-state";
+import { getBrowserKeyHash } from "@/server/holder-session";
+import { resolveTokenVisit } from "@/server/token-access";
+import { getTokenView } from "@/server/token-view";
+import { getViewer } from "@/server/viewer";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -28,38 +24,17 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
   const { scan } = await searchParams;
   const scanned = scan === "1";
 
-  // 1. Malformed: refused without counting and without a database query.
-  const code = normalizeTokenCode(safeDecode(rawCode));
-  if (!code) notFound();
+  const visit = await resolveTokenVisit(rawCode, { scanned });
+  if (visit.kind === "notFound") notFound();
+  if (visit.kind === "redirect") redirect(visit.to);
+  if (visit.kind === "blocked") return <BlockedNotice until={visit.until} />;
+  const { code, tokenId } = visit;
 
-  // 2. Non canonical: go to the canonical URL, keeping the scan marker.
-  if (code !== rawCode) redirect(`/j/${code}${scanned ? "?scan=1" : ""}`);
+  const t = await getTranslations("token");
+  const viewer = await getViewer(tokenId, await getBrowserKeyHash());
 
-  // 3. Rate limit, whether scanned or not. The proxy always issues a device cookie, so
-  // "anonymous" is only a defensive fallback; cookie-less clients are not throttled here
-  // (enumeration stays infeasible: 31^12 codes; table growth is bounded by the global purge).
-  const deviceId = (await getDeviceId()) ?? "anonymous";
-  const block = await getLookupBlock(deviceId);
-  if (block.blocked) {
-    const t = await getTranslations("token.blocked");
-    const format = await getFormatter();
-    const time = format.dateTime(block.until, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-    return (
-      <div className="flex flex-col items-center gap-3 pt-6 text-center">
-        <h1 className="font-serif text-[32px] leading-10 font-normal">{t("title")}</h1>
-        <p className="text-ink-muted">{t("body", { time })}</p>
-      </div>
-    );
-  }
-
-  // 4. Unknown: counted, then not found.
-  // 5. Not scanned: only the existence is checked, no journey data is loaded.
-  if (!scanned) {
-    if (!(await tokenExists(code))) {
-      await recordLookupFailure(deviceId);
-      notFound();
-    }
-    const t = await getTranslations("token");
+  // Strangers without the scan marker only get the code: no journey data is loaded.
+  if (!scanned && !viewer.isCurrentHolder && !viewer.isFormerHolder) {
     return (
       <div className="flex flex-col gap-7 pt-2">
         <TokenHeader code={code} variant="plain">
@@ -72,27 +47,47 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
     );
   }
 
-  // 6. Scanned: the journey.
   const view = await getTokenView(code);
-  if (!view) {
-    await recordLookupFailure(deviceId);
-    notFound();
-  }
+  if (!view) notFound();
+
+  const state = tokenPageState({ scanned, hasPassages: view.summary !== null, viewer });
+  const showCta = state === "neuf" || state === "scan";
 
   return (
-    <div className="flex flex-col gap-7 pt-2">
+    <div className={`flex flex-col gap-7 pt-2 ${showCta ? "pb-28" : ""}`}>
       {view.summary ? (
         <>
-          <TokenHeader code={view.code} variant="journey">
-            <TokenSummary summary={view.summary} />
+          <TokenHeader
+            code={view.code}
+            variant="journey"
+            title={
+              state === "actuel" ? t("titleActual") : state === "ancien" ? t("titleFormer") : undefined
+            }
+          >
+            <TokenSummary summary={view.summary} showHolder={state === "scan" || state === "ancien"} />
+            {state === "scan" && <ClaimCta code={view.code} kind="receive" />}
           </TokenHeader>
+          {state === "scan" && (
+            <div className="flex gap-3 rounded-[20px] bg-soft p-4">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A13923" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="mt-0.5 shrink-0">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v5M12 8h.01" />
+              </svg>
+              <p className="text-sm leading-[22px] text-ink-muted">{t("scanBanner")}</p>
+            </div>
+          )}
+          {state === "actuel" && <TurnReminder />}
           <JourneyCard passages={view.passages} summary={view.summary} />
-          <History passages={view.passages} />
+          <History passages={view.passages} code={view.code} givenPassageIds={viewer.givenPassageIds} />
         </>
       ) : (
-        <TokenHeader code={view.code} variant="new" />
+        <TokenHeader code={view.code} variant="new">
+          <p className="text-base leading-[26px] text-ink-muted">{t("newIntro")}</p>
+          <ClaimCta code={view.code} kind="start" />
+        </TokenHeader>
       )}
-      <HowItWorks />
+      {showCta && <HowItWorks />}
+      {showCta && <ClaimBar code={view.code} kind={state === "neuf" ? "start" : "receive"} />}
     </div>
   );
 }
