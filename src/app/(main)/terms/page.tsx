@@ -1,11 +1,12 @@
-import { useTranslations } from "next-intl";
+import type { Metadata } from "next";
+import { getLegalDoc, LegalPage } from "@/components/legal/legal-page";
 
-export default function Page() {
-  const t = useTranslations();
-  return (
-    <div className="flex flex-col gap-3 pt-5">
-      <h1 className="font-serif text-[32px] leading-10 font-normal">{t("terms.title")}</h1>
-      <p className="text-ink-muted">{t("common.comingSoon")}</p>
-    </div>
-  );
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getLegalDoc("terms")).title };
+}
+
+export default async function TermsPage() {
+  return <LegalPage kind="terms" doc={await getLegalDoc("terms")} />;
 }

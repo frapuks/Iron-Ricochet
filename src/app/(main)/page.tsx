@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { MonthHomeBlock } from "@/components/month/month-home-block";
 import { TokenCodeForm } from "@/components/token-code-form";
+import { getContactEmail } from "@/server/legal-facts";
 import { getTokenOfTheMonthView } from "@/server/token-of-the-month-view";
 
 const STEPS = ["1", "2", "3", "4"] as const;
@@ -31,7 +33,7 @@ export default async function HomePage() {
         </ol>
       </section>
       {view && <MonthHomeBlock view={view} />}
-      <p className="text-center font-serif text-xl text-ink-muted italic">{t("tagline")}</p>
+      <SiteFooter contactEmail={getContactEmail()} />
     </div>
   );
 }

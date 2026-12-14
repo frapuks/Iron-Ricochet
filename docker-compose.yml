@@ -26,6 +26,11 @@ services:
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      # Legal pages and contact (shown publicly). Empty = placeholder on the legal pages.
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      LEGAL_PUBLISHER: ${LEGAL_PUBLISHER:-}
+      LEGAL_ADDRESS: ${LEGAL_ADDRESS:-}
+      LEGAL_HOST: ${LEGAL_HOST:-}
     ports:
       - "${APP_BIND:-0.0.0.0}:${APP_PORT:-3000}:3000"
 

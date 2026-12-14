@@ -1,6 +1,7 @@
 // Pure helpers shared by the proxy and server code (no `next/headers` import).
 
 export const DEVICE_COOKIE = "ricochet_device";
+export const DEVICE_COOKIE_MAX_AGE = 365 * 24 * 3600;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
-import { LOCALE_COOKIE, isLocale } from "@/i18n/config";
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, isLocale } from "@/i18n/config";
 import { loginInputSchema, signupInputSchema, type LoginInput, type SignupInput } from "@/lib/auth-input";
 import { getDeviceId } from "@/lib/device";
 import { logIn, signUp } from "@/server/accounts";
@@ -20,7 +20,7 @@ export async function loginAction(input: LoginInput, next: string): Promise<{ er
   await startSession(result.userId);
   // The account's language wins over the browser's (R15).
   if (isLocale(result.locale)) {
-    (await cookies()).set(LOCALE_COOKIE, result.locale, { maxAge: 60 * 60 * 24 * 365, sameSite: "lax", path: "/" });
+    (await cookies()).set(LOCALE_COOKIE, result.locale, { maxAge: LOCALE_COOKIE_MAX_AGE, sameSite: "lax", path: "/" });
   }
   // redirect() throws: it is called outside any try/catch.
   return postAuthRedirect(next);

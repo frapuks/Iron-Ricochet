@@ -44,7 +44,7 @@ Crée un dossier, par exemple `~/ricochet`, et copie dedans **uniquement** :
 
 Ne copie **jamais** `docker-compose.override.yml` : c'est un fichier pour le développement, il ouvre le port de la base sur le réseau. Docker Compose le charge tout seul s'il est présent à côté.
 
-Crée ensuite le fichier `.env` à partir de `.env.example` (`cp .env.example .env`). Sur le Pi, `DB_PORT` et `DATABASE_URL` ne servent pas : Docker Compose construit lui-même l'adresse de la base pour l'app. Il te faut : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_PORT`, `APP_URL`, `IMAGE_TAG`, les variables `SMTP_*` et les variables `BACKUP_*`.
+Crée ensuite le fichier `.env` à partir de `.env.example` (`cp .env.example .env`). Sur le Pi, `DB_PORT` et `DATABASE_URL` ne servent pas : Docker Compose construit lui-même l'adresse de la base pour l'app. Il te faut : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_PORT`, `APP_URL`, `IMAGE_TAG`, les variables `SMTP_*`, les variables `BACKUP_*` et les variables des pages légales (`LEGAL_*`, `CONTACT_EMAIL`).
 
 
 ```bash
@@ -114,6 +114,19 @@ Les notifications sur le téléphone passent par le Web Push. Sans clés, le sit
 - Mets-les dans le `.env` du Pi, sans jamais les versionner : `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` et `VAPID_SUBJECT` (une adresse `mailto:` ou l'adresse du site).
 - Changer les clés désactive tous les appareils déjà inscrits : chaque personne doit réactiver les notifications depuis « Mon compte ».
 - Vérification à faire après chaque déploiement : sur un premier téléphone, active « Notification » pour un jeton. Depuis un deuxième téléphone, réclame ce jeton : le premier téléphone doit sonner.
+
+### Pages légales et contact
+
+Les mentions légales (`/legal`), la politique de confidentialité (`/privacy`) et les conditions d’utilisation (`/terms`) affichent ton identité d’éditeur. Elle vient du `.env` du Pi, jamais du dépôt GitHub, pour que ton adresse n’entre pas dans l’historique public :
+
+- `LEGAL_PUBLISHER` : ton nom (l’éditeur, aussi directeur de la publication) ;
+- `LEGAL_ADDRESS` : ton adresse postale ;
+- `LEGAL_HOST` : le nom et l’adresse de l’hébergeur (avec le Pi chez toi, c’est toi : reprends ton nom et ton adresse) ;
+- `CONTACT_EMAIL` : l’adresse de contact. Quand elle est renseignée, l’accueil affiche un lien « Contact » et les pages légales l’indiquent. Elle doit être une adresse email valide.
+
+Mets entre guillemets une valeur qui contient des espaces ou un `#` (par exemple `LEGAL_ADDRESS="12 rue X, 68000 Colmar"`). Une variable vide affiche « [à compléter] » sur les pages légales.
+
+Les autres trous sont dans le code, à remplir dans `src/legal/fr.ts` et `src/legal/en.ts` (recherche `TO_FILL`) : le nom du fournisseur d’emails, les journaux du reverse proxy, et les durées de conservation des signalements, du journal de modération et des sauvegardes. Change aussi `LEGAL_UPDATED` dans `src/legal/constants.ts` à chaque modification du texte.
 
 ## 6. Mettre à jour
 

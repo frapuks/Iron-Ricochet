@@ -23,6 +23,11 @@
     },
     "tagline": "Nothing to win. Just good deeds."
   },
+  "footer": {
+    "legal": "Legal notice",
+    "privacy": "Privacy",
+    "contact": "Contact"
+  },
   "month": {
     "title": "Token of the month",
     "badge": "Token of the month · {month}",
@@ -149,9 +154,6 @@
       "disable": "Turn off",
       "perToken": "Settings token by token"
     }
-  },
-  "common": {
-    "comingSoon": "Coming soon."
   },
   "admin": {
     "title": "Admin",
@@ -657,8 +659,13 @@
       "passwordTooLong": "128 characters maximum."
     }
   },
-  "terms": {
-    "title": "Terms of use"
+  "legal": {
+    "updated": "Last updated: {date}",
+    "links": {
+      "legal": "Legal notice",
+      "privacy": "Privacy policy",
+      "terms": "Terms of use"
+    }
   },
   "storyEdit": {
     "hiddenNote": "This story is hidden by moderation. It will stay hidden after your changes.",

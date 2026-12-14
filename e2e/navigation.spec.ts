@@ -37,8 +37,9 @@ test("last content stays visible above the fixed nav", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 600 });
   await page.goto("/");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  const tagline = page.getByText("Rien à gagner. Juste des bonnes actions.");
-  const t = await tagline.boundingBox();
+  // The footer links are the last content of the home page.
+  const lastLink = page.getByRole("link", { name: "Confidentialité" });
+  const t = await lastLink.boundingBox();
   const n = await page.getByRole("navigation").boundingBox();
   expect(t!.y + t!.height).toBeLessThanOrEqual(n!.y);
 });

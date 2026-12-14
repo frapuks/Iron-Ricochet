@@ -23,6 +23,11 @@
     },
     "tagline": "Rien à gagner. Juste des bonnes actions."
   },
+  "footer": {
+    "legal": "Mentions légales",
+    "privacy": "Confidentialité",
+    "contact": "Contact"
+  },
   "month": {
     "title": "Jeton du mois",
     "badge": "Jeton du mois · {month}",
@@ -149,9 +154,6 @@
       "disable": "Désactiver",
       "perToken": "Réglages jeton par jeton"
     }
-  },
-  "common": {
-    "comingSoon": "Bientôt ici."
   },
   "admin": {
     "title": "Admin",
@@ -657,8 +659,13 @@
       "passwordTooLong": "128 caractères maximum."
     }
   },
-  "terms": {
-    "title": "Conditions d'utilisation"
+  "legal": {
+    "updated": "Dernière mise à jour : {date}",
+    "links": {
+      "legal": "Mentions légales",
+      "privacy": "Politique de confidentialité",
+      "terms": "Conditions générales d’utilisation"
+    }
   },
   "storyEdit": {
     "hiddenNote": "Ce récit est masqué par la modération. Il le restera après tes modifications.",

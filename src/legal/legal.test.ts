@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import type { Locale } from "@/i18n/config";
+import { legalDoc } from "./index";
+import type { LegalDoc, LegalFacts, LegalKind } from "./types";
+
+const facts: LegalFacts = { publisher: null, address: null, host: null, contactEmail: null };
+const LOCALES: Locale[] = ["fr", "en"];
+
+const REQUIRED_IDS: Record<LegalKind, string[]> = {
+  legal: ["publisher", "host", "contact", "moderation", "source", "maps"],
+  privacy: ["controller", "data", "purposes", "visibility", "cookies", "recipients", "retention", "rights", "minors", "security"],
+  terms: [
+    "purpose", "access", "accounts", "content", "token-of-the-month", "moderation",
+    "tokens", "notifications", "liability", "deletion", "changes", "law",
+  ],
+};
+
+function flat(doc: LegalDoc): string {
+  return [
+    doc.title,
+    ...doc.sections.flatMap((s) => [s.heading, ...s.blocks.flatMap((b) => ("p" in b ? [b.p] : b.list))]),
+  ].join("\n");
+}
+
+describe("legal documents", () => {
+  for (const kind of Object.keys(REQUIRED_IDS) as LegalKind[]) {
+    it(`${kind}: FR and EN have the required section ids, in order`, () => {
+      for (const locale of LOCALES) {
+        expect(legalDoc(kind, locale, facts).sections.map((s) => s.id)).toEqual(REQUIRED_IDS[kind]);
+      }
+    });
+  }
+
+  it("privacy names the cookies, durations, third parties and the minimum age", () => {
+    for (const locale of LOCALES) {
+      const text = flat(legalDoc("privacy", locale, facts));
+      for (const needle of [
+        "ricochet_device", "ricochet_holder", "ricochet_session", "NEXT_LOCALE",
+        "365", "400", "90", "OpenStreetMap", "Nominatim", "Google", "Mozilla", "Microsoft", "Apple", "15",
+      ]) {
+        expect(text, `${locale} privacy should contain ${needle}`).toContain(needle);
+      }
+    }
+  });
+
+  it("FR privacy mentions the moderation log", () => {
+    expect(flat(legalDoc("privacy", "fr", facts))).toContain("journal de modération");
+  });
+
+  it("the legal notice shows placeholders, the 72 h target and the licence", () => {
+    const fr = flat(legalDoc("legal", "fr", facts));
+    expect(fr).toContain("[à compléter]");
+    expect(fr).toContain("72");
+    expect(fr).toContain("AGPL");
+    expect(flat(legalDoc("legal", "en", facts))).toContain("[to be completed]");
+  });
+
+  it("no document leaks null or undefined", () => {
+    for (const locale of LOCALES) {
+      for (const kind of Object.keys(REQUIRED_IDS) as LegalKind[]) {
+        const text = flat(legalDoc(kind, locale, facts));
+        expect(text).not.toContain("null");
+        expect(text).not.toContain("undefined");
+      }
+    }
+  });
+
+  it("prints the contact address on the legal notice and the privacy policy", () => {
+    const withContact = { ...facts, contactEmail: "bonjour@ricochet.test" };
+    for (const locale of LOCALES) {
+      expect(flat(legalDoc("legal", locale, withContact))).toContain("bonjour@ricochet.test");
+      expect(flat(legalDoc("privacy", locale, withContact))).toContain("bonjour@ricochet.test");
+    }
+  });
+
+  it("prints the publisher, address and host when they are set", () => {
+    const set = { publisher: "Camille Exemple", address: "1 rue de l’Exemple, 68000 Colmar", host: "Hébergeur Exemple", contactEmail: null };
+    for (const locale of LOCALES) {
+      const text = flat(legalDoc("legal", locale, set));
+      expect(text).toContain("Camille Exemple");
+      expect(text).toContain("1 rue de l’Exemple, 68000 Colmar");
+      expect(text).toContain("Hébergeur Exemple");
+    }
+  });
+});

@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, SESSION_MAX_AGE, shouldRefreshSessionCookie } from "@/lib/session-cookie";
-import { DEVICE_COOKIE, isValidDeviceId, shouldUseSecureCookie } from "@/lib/device-cookie";
-
-const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
+import { DEVICE_COOKIE, DEVICE_COOKIE_MAX_AGE, isValidDeviceId, shouldUseSecureCookie } from "@/lib/device-cookie";
 
 /** Gives every browser an anonymous device id (used for the lookup rate limit). */
 function withDeviceCookie(request: NextRequest): NextResponse {
@@ -16,7 +14,7 @@ function withDeviceCookie(request: NextRequest): NextResponse {
     httpOnly: true,
     sameSite: "lax",
     secure: shouldUseSecureCookie(process.env),
-    maxAge: ONE_YEAR_SECONDS,
+    maxAge: DEVICE_COOKIE_MAX_AGE,
     path: "/",
   });
   return response;

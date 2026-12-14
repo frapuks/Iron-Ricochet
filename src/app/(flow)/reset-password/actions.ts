@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { LOCALE_COOKIE, isLocale } from "@/i18n/config";
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, isLocale } from "@/i18n/config";
 import { passwordSchema } from "@/lib/auth-input";
 import { resetPassword } from "@/server/accounts";
 import { startSession } from "@/server/current-user";
@@ -17,7 +17,7 @@ export async function resetAction(token: string, password: string): Promise<{ er
   await startSession(result.userId);
   // Same steps as a login: the account's language wins (R15), then the attach offer.
   if (isLocale(result.locale)) {
-    (await cookies()).set(LOCALE_COOKIE, result.locale, { maxAge: 60 * 60 * 24 * 365, sameSite: "lax", path: "/" });
+    (await cookies()).set(LOCALE_COOKIE, result.locale, { maxAge: LOCALE_COOKIE_MAX_AGE, sameSite: "lax", path: "/" });
   }
   // redirect() throws: it is called outside any try/catch.
   return postAuthRedirect("/tokens");
