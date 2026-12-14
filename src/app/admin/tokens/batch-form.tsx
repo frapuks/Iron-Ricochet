@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { batchInputSchema, type BatchData, type BatchInput } from "@/lib/batch-input";
+import { batchInputSchema, isBatchErrorKey, type BatchData, type BatchInput } from "@/lib/batch-input";
 import { createBatchAction } from "./actions";
 
 export function BatchForm() {
@@ -31,7 +31,8 @@ export function BatchForm() {
   // Hint under the disabled button: says what is missing (first failing field).
   const values = useWatch({ control });
   const parsed = batchInputSchema.safeParse(values);
-  const hint = !parsed.success ? t(parsed.error.issues[0].message as never) : "";
+  const firstIssue = parsed.success ? undefined : parsed.error.issues[0].message;
+  const hint = firstIssue && isBatchErrorKey(firstIssue) ? t(firstIssue) : "";
   const clearStatus = () => setStatus("idle");
 
   const onSubmit = handleSubmit((data) => {

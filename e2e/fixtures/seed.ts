@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
+import { hashPassword } from "../../src/server/password";
 
 // Plain SQL on purpose: Playwright loads this file as CommonJS and cannot load the
 // generated Prisma client (ESM only). Table and column names follow prisma/schema.prisma.
@@ -8,6 +9,10 @@ export const NEW_CODE = "E2EA-NEUF-2222";
 export const VOYAGE_CODE = "E2EA-VYGE-3333";
 export const CHAIN_CODE = "E2EA-CHAN-4444";
 export const HIDDEN_TEXT = "SECRET-HIDDEN-TEXT";
+
+// Test-only credentials, not secrets.
+export const E2E_ADMIN = { email: "admin@e2e.ricochet.test", password: "e2e-admin-password" };
+export const E2E_USER = { email: "user@e2e.ricochet.test", password: "e2e-user-password" };
 
 const BATCH_NAME = "e2e";
 const HOLDER_PREFIX = "e2e-";
@@ -74,6 +79,13 @@ export async function seedE2e(databaseUrl: string): Promise<void> {
     await client.query("BEGIN");
     await clean(client);
     await client.query("DELETE FROM token_lookup_failures");
+
+    for (const [account, role] of [[E2E_ADMIN, "ADMIN"], [E2E_USER, "USER"]] as const) {
+      await client.query(
+        "INSERT INTO users (id, email, password_hash, pseudonym, role, locale, email_verified) VALUES ($1, $2, $3, 'E2E', $4, 'fr', true)",
+        [randomUUID(), account.email, await hashPassword(account.password), role],
+      );
+    }
 
     const batchId = randomUUID();
     await client.query("INSERT INTO batches (id, name, quantity) VALUES ($1, $2, 3)", [batchId, BATCH_NAME]);

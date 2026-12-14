@@ -44,7 +44,7 @@ Crée un dossier, par exemple `~/ricochet`, et copie dedans **uniquement** :
 
 Ne copie **jamais** `docker-compose.override.yml` : c'est un fichier pour le développement, il ouvre le port de la base sur le réseau. Docker Compose le charge tout seul s'il est présent à côté.
 
-Crée ensuite le fichier `.env` à partir de `.env.example` (`cp .env.example .env`). Sur le Pi, `DB_PORT` et `DATABASE_URL` ne servent pas : Docker Compose construit lui-même l'adresse de la base pour l'app. Il te faut : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_PORT`, `APP_URL`, `ADMIN_USER`, `ADMIN_PASSWORD`, `IMAGE_TAG` et les variables `BACKUP_*`.
+Crée ensuite le fichier `.env` à partir de `.env.example` (`cp .env.example .env`). Sur le Pi, `DB_PORT` et `DATABASE_URL` ne servent pas : Docker Compose construit lui-même l'adresse de la base pour l'app. Il te faut : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_PORT`, `APP_URL`, `IMAGE_TAG` les variables `SMTP_*` et les variables `BACKUP_*`.
 
 
 ```bash
@@ -59,7 +59,7 @@ nano .env
 - `APP_PORT` : le port choisi pour le site sur le Pi.
 - `APP_URL` : l’adresse publique du site en https, **sans barre oblique à la fin** (par exemple `https://ricochet.exemple.fr`). Elle sert à fabriquer les QR codes imprimés : si elle est fausse, les jetons renvoient vers la mauvaise adresse.
 - `NOMINATIM_URL` : facultatif. Adresse du service de recherche de lieux (par défaut `https://nominatim.openstreetmap.org`, limité à 1 requête par seconde). Laisse vide pour garder la valeur par défaut.
-- `ADMIN_USER`, `ADMIN_PASSWORD` : l’identifiant et le mot de passe de l’espace admin. **Sans mot de passe, l’admin reste fermé** (erreur 401 pour tout le monde). Choisis un mot de passe fort, par exemple `openssl rand -hex 24`.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` : le serveur d’envoi des emails (confirmation d’adresse, mot de passe oublié). Avec `SMTP_HOST` vide, les emails ne sont pas envoyés, seulement écrits dans les journaux : en production, renseigne-les.
 - `BACKUP_DIR`, `BACKUP_KEEP_DAYS`, `BACKUP_RCLONE_REMOTE` : voir la section sauvegarde.
 
 Le site doit être servi derrière ton reverse proxy HTTPS existant. Ce proxy doit transmettre les en-têtes `Host` et `X-Forwarded-Host` (les actions serveur de Next.js comparent l'origine de la requête à l'hôte, et le HTTPS sera nécessaire pour les notifications Web Push). Si le proxy tourne sur le Pi lui-même, mets `APP_BIND=127.0.0.1` dans `.env` : le port de l'app n'est alors plus joignable depuis le réseau, seulement depuis le Pi.
@@ -80,7 +80,13 @@ Le conteneur `app` attend que la base soit prête, applique les migrations, puis
 
 ### Espace admin et impression des jetons
 
-L’admin est à `<APP_URL>/admin` : le navigateur affiche sa fenêtre de connexion, saisis `ADMIN_USER` et `ADMIN_PASSWORD`. Dans « Jetons », crée un lot puis télécharge son PDF.
+L’admin est réservé aux comptes qui ont le rôle ADMIN. Pour t’en donner un :
+
+1. Crée ton compte sur le site, comme n’importe qui.
+2. Depuis une machine qui peut joindre la base : `npm run admin:promote -- toi@exemple.fr`.
+3. Sur le Pi : `docker compose exec db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "UPDATE users SET role='ADMIN' WHERE email='toi@exemple.fr';"`
+
+Ensuite, connecte-toi et ouvre `<APP_URL>/admin` (un compte sans le rôle ADMIN reçoit une page introuvable). Dans « Jetons », crée un lot puis télécharge son PDF.
 
 Avant d’imprimer un grand lot, imprime une seule feuille du PDF et scanne un QR code avec un vrai téléphone : tu dois arriver sur la bonne page du jeton.
 

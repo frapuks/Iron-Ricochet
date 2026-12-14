@@ -62,9 +62,6 @@ jobs:
     env:
       DATABASE_URL: postgresql://ricochet:ci-password@localhost:5432/ricochet
       APP_URL: http://127.0.0.1:3000
-      # Test-only credentials for the e2e admin spec, not secrets.
-      ADMIN_USER: e2e-admin
-      ADMIN_PASSWORD: e2e-password
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

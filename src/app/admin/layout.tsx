@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { requireAdminPage } from "@/server/admin-guard";
 
 export const metadata: Metadata = {
   title: "Ricochet admin",
   robots: { index: false },
 };
 
-export default function AdminLayout({ children }: LayoutProps<"/admin">) {
-  const t = useTranslations("admin");
+export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
+  await requireAdminPage("/admin/tokens");
+  const t = await getTranslations("admin");
   return (
     <div className="min-h-dvh">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-2 bg-soft px-4 py-4 sm:px-8">

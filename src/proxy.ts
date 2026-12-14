@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isAdminAuthorized } from "@/lib/admin-auth";
 import { SESSION_COOKIE, SESSION_MAX_AGE, shouldRefreshSessionCookie } from "@/lib/session-cookie";
 import { DEVICE_COOKIE, isValidDeviceId, shouldUseSecureCookie } from "@/lib/device-cookie";
 
@@ -23,20 +22,7 @@ function withDeviceCookie(request: NextRequest): NextResponse {
   return response;
 }
 
-function isAdminPath(pathname: string): boolean {
-  return pathname === "/admin" || pathname.startsWith("/admin/");
-}
-
 export function proxy(request: NextRequest): NextResponse {
-  if (
-    isAdminPath(request.nextUrl.pathname) &&
-    !isAdminAuthorized(request.headers.get("authorization"), process.env)
-  ) {
-    return new NextResponse("Authentication required", {
-      status: 401,
-      headers: { "WWW-Authenticate": 'Basic realm="Ricochet admin"' },
-    });
-  }
   const response = withDeviceCookie(request);
   const session = request.cookies.get(SESSION_COOKIE)?.value;
   if (shouldRefreshSessionCookie(request.method, session)) {

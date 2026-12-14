@@ -1,11 +1,13 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/card";
+import { requireAdminPage } from "@/server/admin-guard";
 import { listBatches } from "@/server/batches";
 import { BatchForm } from "./batch-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminTokensPage() {
+  await requireAdminPage("/admin/tokens");
   const t = await getTranslations("admin");
   const format = await getFormatter();
   const batches = await listBatches();
@@ -22,7 +24,7 @@ export default async function AdminTokensPage() {
             {batches.map((batch) => (
               <li key={batch.id}>
                 <Card className="flex flex-col gap-1 p-4">
-                  <strong className="text-[15px] font-semibold">{batch.name}</strong>
+                  <strong className="text-[15px] font-semibold [overflow-wrap:anywhere]">{batch.name}</strong>
                   <span className="text-sm text-ink-muted">
                     {format.dateTime(batch.createdAt, { dateStyle: "medium" })} ·{" "}
                     {t("batches.count", { count: batch.quantity })}

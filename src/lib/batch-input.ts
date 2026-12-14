@@ -15,5 +15,13 @@ export const batchInputSchema = z.object({
     .max(1000, "admin.batch.quantityRange"),
 });
 
+export type BatchErrorKey = "admin.batch.nameRequired" | "admin.batch.nameTooLong" | "admin.batch.quantityRange";
+
+const BATCH_ERROR_KEYS: readonly string[] = ["admin.batch.nameRequired", "admin.batch.nameTooLong", "admin.batch.quantityRange"];
+
+export function isBatchErrorKey(v: string): v is BatchErrorKey {
+  return BATCH_ERROR_KEYS.includes(v);
+}
+
 export type BatchInput = z.input<typeof batchInputSchema>;
 export type BatchData = z.output<typeof batchInputSchema>;
