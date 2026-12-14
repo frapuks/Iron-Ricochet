@@ -9,7 +9,7 @@ import { HistoryCollapse } from "./history-collapse";
 import { ReportButton } from "./report-sheet";
 
 /** Display name of a holder; null (anonymous) is handled by the callers that need other grammar. */
-function useNameLabel() {
+export function useNameLabel() {
   const tt = useTranslations("token");
   return (name: DisplayName) => (nameKind(name) === "masked" ? tt("masked") : typeof name === "string" ? name : tt("anonymous"));
 }

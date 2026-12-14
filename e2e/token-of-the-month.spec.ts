@@ -5,7 +5,7 @@ test("the home block shows the token of the month without its code", async ({ pa
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2, name: "De Mulhouse à Strasbourg, 6 bonnes actions" })).toBeVisible();
   await expect(page.getByText("Mon pneu a crevé", { exact: false })).toBeVisible();
-  await expect(page.getByText("Un inconnu s'est arrêté", { exact: false })).toBeVisible();
+  await expect(page.getByText("Quelqu'un a payé mon café", { exact: false })).toBeVisible();
   await expect(page.getByText("Hugo")).toBeHidden();
   expect(await page.content()).not.toContain(MONTH_CODE);
   await page.getByRole("link", { name: "Voir tout son voyage" }).click();
