@@ -52,7 +52,7 @@ Plan détaillé : section 15 de `docs/conception.md`.
 2. Jetons : **code terminé**, à valider par une impression et un scan au téléphone
 3. Réclamation : **terminé** (une chaîne fonctionne sans compte, vérifié par un test e2e)
 4. Comptes : **terminé** (un compte se crée, retrouve ses jetons et suit leur voyage, vérifié par un test e2e)
-5. Modération : **terminé**
+5. Modération : **terminé** (un signalement est traité de bout en bout par un admin, sur ordinateur et sur téléphone, vérifié par un test e2e)
 6. Notifications : **à démarrer**
 7. Finitions et lancement (textes légaux, jeton du mois, accessibilité)
 

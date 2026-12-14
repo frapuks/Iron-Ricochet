@@ -20,6 +20,8 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-}
+      # 1 = scheduler off (daily admin recap email).
+      SCHEDULER_DISABLED: ${SCHEDULER_DISABLED:-}
     ports:
       - "${APP_BIND:-0.0.0.0}:${APP_PORT:-3000}:3000"
 
