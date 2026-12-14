@@ -230,6 +230,44 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
       );
       expect(r).toEqual({ ok: true, code: t.code });
     });
+
+    it("does not let a second account on the same browser act as the first account's holder", async () => {
+      const alice = await mkUser("s1", "Alice");
+      const bob = await mkUser("s2", "Bob");
+      const asBob = { keyHash: hA, user: { id: bob.id, pseudonym: "Bob" } };
+      const loggedOut = { keyHash: hA, user: null };
+
+      // Alice claims t1 logged in on the shared browser.
+      const t1 = await newToken();
+      await claimToken(t1.code, input(), { keyHash: hA, userId: alice.id }, "fr", NOW);
+      expect(await getViewer(t1.id, asBob)).toMatchObject({
+        isCurrentHolder: false,
+        isFormerHolder: false,
+        receivedPassageIds: [],
+        givenPassageIds: [],
+      });
+      // Logged out, the browser is still recognised.
+      expect((await getViewer(t1.id, loggedOut)).isCurrentHolder).toBe(true);
+      expect(await claimToken(t1.code, input(), { keyHash: hA, userId: null }, "fr", NOW)).toEqual({
+        ok: false,
+        reason: "currentHolder",
+      });
+      // Bob can claim it from Alice on the same browser.
+      const r = await claimToken(t1.code, input({ date: "2026-06-11" }), { keyHash: hA, userId: bob.id }, "fr", NOW);
+      expect(r).toMatchObject({ ok: true, passageNumber: 2 });
+      const [, second] = await passagesOf(t1.id);
+      expect(second.receiver).toMatchObject({ userId: bob.id, pseudonym: "Bob" });
+
+      // Alice gave t2 to a stranger: Bob cannot add the giver's version, the logged-out browser still can.
+      const t2 = await newToken();
+      await claimToken(t2.code, input(), { keyHash: hA, userId: alice.id }, "fr", NOW);
+      await claimToken(t2.code, input({ pseudonym: "Zoé" }), { keyHash: hC, userId: null }, "fr", NOW);
+      const [, given] = await passagesOf(t2.id);
+      expect((await getViewer(t2.id, asBob)).givenPassageIds).toEqual([]);
+      expect(await addGiverStory(given.id, "Ma version", asBob, "fr")).toEqual({ ok: false, reason: "notGiver" });
+      expect((await getViewer(t2.id, loggedOut)).givenPassageIds).toEqual([given.id]);
+      expect(await addGiverStory(given.id, "Ma version", loggedOut, "fr")).toEqual({ ok: true, code: t2.code });
+    });
   });
 
   describe("addGiverStory", () => {

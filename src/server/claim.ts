@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { todayInParis } from "@/lib/paris-date";
 import { claimInputSchema, storyTextSchema, type ClaimInput } from "@/lib/story-input";
 import { normalizeTokenCode } from "@/lib/token-code";
+import { isHolderOf } from "./holder-match";
 import type { ViewerIdentity } from "./viewer-identity";
 
 type Locale = "fr" | "en";
@@ -51,10 +52,7 @@ export async function claimToken(
         select: { date: true, createdAt: true, receiverId: true, receiver: { select: { browserToken: true, userId: true } } },
       });
 
-      if (
-        last &&
-        (last.receiver.browserToken === keyHash || (userId != null && last.receiver.userId === userId))
-      ) {
+      if (last && isHolderOf(last.receiver, { keyHash, user: userId == null ? null : { id: userId } })) {
         return { ok: false, reason: "currentHolder" };
       }
       if (data.date > todayInParis(now)) return { ok: false, reason: "dateInFuture" };
@@ -115,7 +113,7 @@ export async function addGiverStory(
   identity: ViewerIdentity,
   locale: Locale,
 ): Promise<GiverStoryResult> {
-  const { keyHash, user } = identity;
+  const { keyHash } = identity;
   if (keyHash) assertKeyHash(keyHash);
   const clean = storyTextSchema.parse(text);
   const passage = await db.passage.findUnique({
@@ -129,10 +127,7 @@ export async function addGiverStory(
   if (!passage) return { ok: false, reason: "notFound" };
   if (passage.disputed) return { ok: false, reason: "disputed" };
   const giver = passage.giver;
-  const isGiver =
-    giver != null &&
-    ((keyHash != null && giver.browserToken === keyHash) || (user != null && giver.userId === user.id));
-  if (!giver || !isGiver) {
+  if (!giver || !isHolderOf(giver, identity)) {
     return { ok: false, reason: "notGiver" };
   }
   try {

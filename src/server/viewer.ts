@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { isHolderOf } from "./holder-match";
 import type { ViewerIdentity } from "./viewer-identity";
 
 export type Viewer = {
@@ -27,8 +28,7 @@ export async function getViewer(tokenId: string, identity: ViewerIdentity): Prom
   const { keyHash, user } = identity;
   if (!keyHash && !user) return { ...NONE, givenPassageIds: [], receivedPassageIds: [], editableStoryIds: [] };
 
-  const mine = (h: HolderRef) =>
-    h != null && ((keyHash != null && h.browserToken === keyHash) || (user != null && h.userId === user.id));
+  const mine = (h: HolderRef) => h != null && isHolderOf(h, identity);
   const holderSelect = { browserToken: true, userId: true } as const;
 
   const [passages, known, stories] = await Promise.all([
