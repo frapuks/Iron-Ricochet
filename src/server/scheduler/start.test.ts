@@ -4,7 +4,8 @@ vi.mock("./run", () => ({ runJobOnce: vi.fn(async () => "ran") }));
 
 import { runJobOnce } from "./run";
 import { MAX_TIMER_MS, startScheduler } from "./start";
-import type { ScheduledJob } from "./jobs";
+import { JOBS, type ScheduledJob } from "./jobs";
+import { assertValidSlot } from "./time";
 
 const job: ScheduledJob = { name: "j", slot: { hour: 8, minute: 0 }, run: async () => {} };
 
@@ -82,5 +83,11 @@ describe("startScheduler", () => {
     expect(() => startScheduler([{ ...job, slot: { hour: 8, minute: 0, dayOfMonth: 31 } }], c.clock)).toThrow(RangeError);
     expect(runJobOnce).not.toHaveBeenCalled();
     expect(c.setTimeoutSpy).not.toHaveBeenCalled();
+  });
+
+  it("registers valid job slots, with the daily token of the month draw at 00:05", () => {
+    for (const j of JOBS) expect(() => assertValidSlot(j.slot)).not.toThrow();
+    const draw = JOBS.find((j) => j.name === "token-of-the-month");
+    expect(draw?.slot).toEqual({ hour: 0, minute: 5 });
   });
 });
