@@ -25,3 +25,22 @@ export function signupMissing(state: {
   if (!state.termsOk) missing.push("terms");
   return missing;
 }
+
+export type ChangeEmailMissing = "newEmail" | "currentPassword";
+export type ChangePasswordMissing = "currentPassword" | "newPassword";
+
+/** What is still missing before the change-email form can be submitted, in display order. */
+export function changeEmailMissing(state: { emailOk: boolean; passwordOk: boolean }): ChangeEmailMissing[] {
+  const missing: ChangeEmailMissing[] = [];
+  if (!state.emailOk) missing.push("newEmail");
+  if (!state.passwordOk) missing.push("currentPassword");
+  return missing;
+}
+
+/** What is still missing before the change-password form can be submitted, in display order. */
+export function changePasswordMissing(state: { currentOk: boolean; newOk: boolean }): ChangePasswordMissing[] {
+  const missing: ChangePasswordMissing[] = [];
+  if (!state.currentOk) missing.push("currentPassword");
+  if (!state.newOk) missing.push("newPassword");
+  return missing;
+}

@@ -1,0 +1,177 @@
+import "dotenv/config";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { db } from "@/lib/db";
+import { generateTokenCode } from "@/lib/token-code";
+import { sendMail } from "./mailer";
+import { hashPassword, verifyPassword } from "./password";
+import { buildAccountExport, changePassword, confirmEmailChange, requestEmailChange, updatePseudonym } from "./profile";
+import { createSession } from "./sessions";
+
+vi.mock("./mailer", () => ({ sendMail: vi.fn(async () => {}) }));
+
+const run = Boolean(process.env.DATABASE_URL);
+const sendMailMock = vi.mocked(sendMail);
+
+describe.skipIf(!run)("profile", () => {
+  const salt = Math.random().toString(36).slice(2, 10);
+  const email = (n: string) => `prof-${salt}-${n}@test.local`;
+  const userIds: string[] = [];
+  const holderIds: string[] = [];
+  let batchId = "";
+  const codes: string[] = [];
+
+  async function mkUser(n: string, password = "old password 1") {
+    const u = await db.user.create({
+      data: { email: email(n), passwordHash: await hashPassword(password), pseudonym: "U" + n, emailVerified: false },
+    });
+    userIds.push(u.id);
+    return u;
+  }
+  async function mkHolder(userId: string | null, pseudonym = "H") {
+    const h = await db.holder.create({ data: { userId, pseudonym, browserToken: userId ? null : `bt-${salt}` } });
+    holderIds.push(h.id);
+    return h;
+  }
+  async function mkToken() {
+    if (!batchId) batchId = (await db.batch.create({ data: { name: `prof-${salt}`, quantity: 0 } })).id;
+    const code = generateTokenCode();
+    codes.push(code);
+    return db.token.create({ data: { code, batchId } });
+  }
+  const passageData = (tokenId: string, receiverId: string, giverId: string | null, type: "ORIGIN" | "GOOD_DEED") => ({
+    tokenId,
+    receiverId,
+    giverId,
+    type,
+    date: new Date("2026-11-14T00:00:00Z"),
+    lat: 48.5,
+    lng: 7.7,
+    locationPrecision: "CITY" as const,
+    locationLabel: "Strasbourg",
+  });
+  const lastLink = () => sendMailMock.mock.calls.at(-1)![0].text.match(/\/confirm-email\?token=([A-Za-z0-9_-]+)/)![1];
+
+  beforeEach(() => {
+    sendMailMock.mockClear();
+    sendMailMock.mockResolvedValue(undefined);
+  });
+
+  afterAll(async () => {
+    await db.story.deleteMany({ where: { author: { id: { in: holderIds } } } });
+    await db.passage.deleteMany({ where: { token: { batchId: batchId || "none" } } });
+    await db.token.deleteMany({ where: { batchId: batchId || "none" } });
+    if (batchId) await db.batch.delete({ where: { id: batchId } });
+    await db.holder.deleteMany({ where: { id: { in: holderIds } } });
+    await db.user.deleteMany({ where: { id: { in: userIds } } });
+    await db.authEvent.deleteMany({ where: { key: { contains: `prof-${salt}-` } } });
+  });
+
+  it("updatePseudonym changes the user and all their holders only", async () => {
+    const u = await mkUser("ps");
+    const o = await mkUser("pso");
+    const h1 = await mkHolder(u.id);
+    const h2 = await mkHolder(u.id);
+    const ho = await mkHolder(o.id, "Other");
+    await updatePseudonym(u.id, "Camille");
+    expect((await db.user.findUniqueOrThrow({ where: { id: u.id } })).pseudonym).toBe("Camille");
+    expect((await db.holder.findUniqueOrThrow({ where: { id: h1.id } })).pseudonym).toBe("Camille");
+    expect((await db.holder.findUniqueOrThrow({ where: { id: h2.id } })).pseudonym).toBe("Camille");
+    expect((await db.holder.findUniqueOrThrow({ where: { id: ho.id } })).pseudonym).toBe("Other");
+  });
+
+  describe("email change", () => {
+    it("rejects a wrong password and records a login failure", async () => {
+      const u = await mkUser("ew");
+      expect(await requestEmailChange(u.id, email("ew-new"), "nope nope nope")).toEqual({ ok: false, reason: "wrongPassword" });
+      expect(await db.authEvent.count({ where: { key: `login:e:${u.email}` } })).toBe(1);
+    });
+
+    it("rejects the current address", async () => {
+      const u = await mkUser("es");
+      expect(await requestEmailChange(u.id, ` ${u.email.toUpperCase()} `, "old password 1")).toEqual({ ok: false, reason: "sameEmail" });
+    });
+
+    it("mails the normalised new address, then confirms once", async () => {
+      const u = await mkUser("ec");
+      const target = ` ${email("ec-NEW").replace("prof", "Prof")} `;
+      expect(await requestEmailChange(u.id, target, "old password 1")).toEqual({ ok: true });
+      await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(1));
+      expect(sendMailMock.mock.calls[0][0].to).toBe(email("ec-new"));
+      expect(sendMailMock.mock.calls[0][0].text).toContain("/confirm-email?token=");
+      const raw = lastLink();
+      expect(await confirmEmailChange(raw)).toEqual({ ok: true });
+      const after = await db.user.findUniqueOrThrow({ where: { id: u.id } });
+      expect(after.email).toBe(email("ec-new"));
+      expect(after.emailVerified).toBe(true);
+      expect(await confirmEmailChange(raw)).toEqual({ ok: false, reason: "invalid" });
+    });
+
+    it("reports emailTaken when another account took the address meanwhile", async () => {
+      const u = await mkUser("et");
+      await requestEmailChange(u.id, email("et-new"), "old password 1");
+      await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(1));
+      const raw = lastLink();
+      await db.user.create({ data: { email: email("et-new"), passwordHash: "x", pseudonym: "X" } }).then((x) => userIds.push(x.id));
+      expect(await confirmEmailChange(raw)).toEqual({ ok: false, reason: "emailTaken" });
+      expect((await db.user.findUniqueOrThrow({ where: { id: u.id } })).email).toBe(u.email);
+    });
+
+    it("returns ok and sends nothing for an address that already has an account", async () => {
+      const u = await mkUser("ex");
+      const other = await mkUser("exo");
+      expect(await requestEmailChange(u.id, other.email, "old password 1")).toEqual({ ok: true });
+      await new Promise((r) => setTimeout(r, 150));
+      expect(sendMailMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("changePassword", () => {
+    it("rejects a wrong current password", async () => {
+      const u = await mkUser("pw");
+      const s = await createSession(u.id);
+      expect(s).toBeTruthy();
+      const sess = await db.session.findFirstOrThrow({ where: { userId: u.id } });
+      expect(await changePassword(u.id, sess.id, "wrong wrong", "brand new pass 1")).toEqual({ ok: false, reason: "wrongPassword" });
+    });
+
+    it("keeps only the current session and stores the new password", async () => {
+      const u = await mkUser("pk");
+      await createSession(u.id);
+      await createSession(u.id);
+      const sessions = await db.session.findMany({ where: { userId: u.id } });
+      expect(sessions).toHaveLength(2);
+      expect(await changePassword(u.id, sessions[0].id, "old password 1", "brand new pass 1")).toEqual({ ok: true });
+      const left = await db.session.findMany({ where: { userId: u.id } });
+      expect(left.map((s) => s.id)).toEqual([sessions[0].id]);
+      const after = await db.user.findUniqueOrThrow({ where: { id: u.id } });
+      expect(await verifyPassword("brand new pass 1", after.passwordHash)).toBe(true);
+    });
+  });
+
+  it("buildAccountExport lists profile, passages and stories without secrets", async () => {
+    const u = await mkUser("ex1");
+    const mine = await mkHolder(u.id, "Me");
+    const stranger = await mkHolder(null, "Stranger");
+    const t1 = await mkToken();
+    const t2 = await mkToken();
+    // t1: I received it (origin by a stranger); t2: I gave it to a stranger.
+    const p1 = await db.passage.create({ data: passageData(t1.id, mine.id, stranger.id, "GOOD_DEED") });
+    const p2 = await db.passage.create({ data: passageData(t2.id, stranger.id, mine.id, "GOOD_DEED") });
+    const story = await db.story.create({
+      data: { passageId: p1.id, authorId: mine.id, authorRole: "RECEIVER", text: "Merci", language: "fr" },
+    });
+    await db.storyVersion.create({ data: { storyId: story.id, text: "Avant", photoUrls: [] } });
+    void p2;
+
+    const data = await buildAccountExport(u.id, new Date("2026-12-14T10:00:00Z"));
+    expect(data.exportedAt).toBe("2026-12-14T10:00:00.000Z");
+    expect(data.profile.email).toBe(u.email);
+    expect(data.passages.find((p) => p.token === t1.code)?.role).toBe("receiver");
+    expect(data.passages.find((p) => p.token === t2.code)?.role).toBe("giver");
+    expect(data.stories).toHaveLength(1);
+    expect(data.stories[0].token).toBe(t1.code);
+    expect(data.stories[0].versions).toHaveLength(1);
+    const json = JSON.stringify(data);
+    for (const bad of ["scrypt$", "tokenHash", "browserToken", "passwordHash"]) expect(json).not.toContain(bad);
+  });
+});

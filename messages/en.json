@@ -45,7 +45,57 @@
   },
   "account": {
     "title": "My account",
-    "logout": "Log out"
+    "logout": "Log out",
+    "profile": "Profile",
+    "pseudonym": "Nickname",
+    "save": "Save",
+    "pseudonymSaved": "Nickname saved.",
+    "pseudonymHint": "To save: choose a nickname of 40 characters at most.",
+    "email": "Email",
+    "password": "Password",
+    "language": "Language",
+    "change": "Change",
+    "emailUnverified": "Address not confirmed.",
+    "resend": "Resend the link",
+    "resent": "Link sent.",
+    "passwordChanged": "Password changed.",
+    "stories": "My stories",
+    "noStories": "You haven't written a story yet.",
+    "storyHidden": "This story has been hidden by moderation.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this story?",
+    "deleteYes": "Yes, delete",
+    "cancel": "Cancel",
+    "deleteFailed": "The story could not be deleted.",
+    "data": "My data",
+    "download": "Download my data",
+    "back": "Back",
+    "hint": "To continue: {items}.",
+    "emailTitle": "Change email",
+    "newEmail": "New email",
+    "currentPassword": "Current password",
+    "emailSubmit": "Get a confirmation link",
+    "emailSent": "We sent a link to {email}. Your address will change when you open it.",
+    "passwordTitle": "Change password",
+    "newPassword": "New password",
+    "passwordSubmit": "Change password",
+    "missing": {
+      "newEmail": "enter your new email",
+      "currentPassword": "enter your current password",
+      "newPassword": "choose a new password of at least 8 characters"
+    },
+    "errors": {
+      "wrongPassword": "Wrong password.",
+      "sameEmail": "That's already your address.",
+      "invalid": "Check the fields and try again."
+    },
+    "confirmEmail": {
+      "ok": "Your email address has been changed.",
+      "invalid": "This link is no longer valid.",
+      "emailTaken": "This address is already used by another account.",
+      "account": "My account"
+    }
   },
   "common": {
     "comingSoon": "Coming soon."

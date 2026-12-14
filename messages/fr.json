@@ -45,7 +45,57 @@
   },
   "account": {
     "title": "Mon compte",
-    "logout": "Me déconnecter"
+    "logout": "Me déconnecter",
+    "profile": "Profil",
+    "pseudonym": "Pseudo",
+    "save": "Enregistrer",
+    "pseudonymSaved": "Pseudo enregistré.",
+    "pseudonymHint": "Pour enregistrer : choisis un pseudo de 40 caractères maximum.",
+    "email": "Email",
+    "password": "Mot de passe",
+    "language": "Langue",
+    "change": "Changer",
+    "emailUnverified": "Adresse non confirmée.",
+    "resend": "Renvoyer le lien",
+    "resent": "Lien envoyé.",
+    "passwordChanged": "Mot de passe changé.",
+    "stories": "Mes récits",
+    "noStories": "Tu n'as pas encore écrit de récit.",
+    "storyHidden": "Ce récit a été masqué par la modération.",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer ce récit ?",
+    "deleteYes": "Oui, supprimer",
+    "cancel": "Annuler",
+    "deleteFailed": "Le récit n'a pas pu être supprimé.",
+    "data": "Mes données",
+    "download": "Télécharger mes données",
+    "back": "Retour",
+    "hint": "Pour continuer : {items}.",
+    "emailTitle": "Changer d'email",
+    "newEmail": "Nouvel email",
+    "currentPassword": "Mot de passe actuel",
+    "emailSubmit": "Recevoir un lien de confirmation",
+    "emailSent": "On t'a envoyé un lien à {email}. Ton adresse changera quand tu l'ouvriras.",
+    "passwordTitle": "Changer le mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "passwordSubmit": "Changer le mot de passe",
+    "missing": {
+      "newEmail": "indique ton nouvel email",
+      "currentPassword": "indique ton mot de passe actuel",
+      "newPassword": "choisis un nouveau mot de passe d'au moins 8 caractères"
+    },
+    "errors": {
+      "wrongPassword": "Mot de passe incorrect.",
+      "sameEmail": "C'est déjà ton adresse.",
+      "invalid": "Vérifie les champs et réessaie."
+    },
+    "confirmEmail": {
+      "ok": "Ton adresse email a été changée.",
+      "invalid": "Ce lien n'est plus valable.",
+      "emailTaken": "Cette adresse est déjà utilisée par un autre compte.",
+      "account": "Mon compte"
+    }
   },
   "common": {
     "comingSoon": "Bientôt ici."

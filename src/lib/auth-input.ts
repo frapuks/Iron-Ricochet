@@ -46,3 +46,16 @@ export type LoginData = z.output<typeof loginInputSchema>;
 export type SignupInput = z.input<typeof signupInputSchema>;
 export type SignupData = z.output<typeof signupInputSchema>;
 export type ThanksSignupInput = z.input<typeof thanksSignupInputSchema>;
+
+export const changeEmailSchema = z.object({
+  newEmail: emailSchema,
+  currentPassword: z.string().min(1).max(PASSWORD_MAX),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(PASSWORD_MAX),
+  newPassword: passwordSchema,
+});
+
+export type ChangeEmailInput = z.input<typeof changeEmailSchema>;
+export type ChangePasswordInput = z.input<typeof changePasswordSchema>;

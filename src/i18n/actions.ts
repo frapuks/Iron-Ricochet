@@ -1,6 +1,8 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { getCurrentUser } from "@/server/current-user";
+import { setUserLocale } from "@/server/profile";
 import { isLocale, LOCALE_COOKIE, type Locale } from "./config";
 
 export async function setLocale(locale: Locale): Promise<void> {
@@ -12,4 +14,6 @@ export async function setLocale(locale: Locale): Promise<void> {
     sameSite: "lax",
     path: "/",
   });
+  const user = await getCurrentUser();
+  if (user) await setUserLocale(user.id, locale);
 }
