@@ -232,7 +232,8 @@
       "title": "Rechercher un jeton",
       "placeholder": "4F7K-2QXM-H8TB",
       "submit": "Rechercher",
-      "notFound": "Aucun jeton avec cet identifiant."
+      "notFound": "Aucun jeton avec cet identifiant.",
+      "hint": "Écris l'identifiant du jeton."
     },
     "tokenView": {
       "place": "{date} · {place}",
@@ -277,7 +278,8 @@
         "REJECTED": "Rejeté",
         "ACCEPTED": "Accepté"
       },
-      "seeRecord": "Voir le signalement"
+      "seeRecord": "Voir le signalement",
+      "hint": "Écris au moins 2 caractères."
     },
     "log": {
       "title": "Journal",

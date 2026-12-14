@@ -18,6 +18,44 @@ function safeDecode(value: string): string {
   }
 }
 
+function Holder({
+  holder,
+  label,
+  v,
+}: {
+  holder: AdminHolder;
+  label: "receivedBy" | "givenBy";
+  v: (key: string, values?: Record<string, string | number>) => string;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-[15px] [overflow-wrap:anywhere]">
+        <strong>{v(label, { name: holder.pseudonym ?? v("anonymous") })}</strong>
+        {holder.account ? (
+          <span className="text-ink-muted">
+            {" "}
+            {v("account")}{" "}
+            <Link href={`/admin/users/${holder.account.id}`} className="underline">
+              {holder.account.email}
+            </Link>
+          </span>
+        ) : null}
+      </p>
+      {holder.masked ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-ink px-3 py-0.5 text-xs font-semibold text-white">{v("masked")}</span>
+          <DirectButton
+            action="RESTORE"
+            targetType="PSEUDONYM"
+            targetId={holder.id}
+            label={v("restorePseudonym")}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export default async function AdminTokenPage({ params }: PageProps<"/admin/tokens/[code]">) {
   const { code: raw } = await params;
   await requireAdminPage(`/admin/tokens/${raw}`);
@@ -28,36 +66,6 @@ export default async function AdminTokenPage({ params }: PageProps<"/admin/token
   const t = await getTranslations("admin");
   const format = await getFormatter();
   const v = (key: string, values?: Record<string, string | number>) => t(`tokenView.${key}`, values);
-
-  function Holder({ holder, label }: { holder: AdminHolder; label: "receivedBy" | "givenBy" }) {
-    return (
-      <div className="flex flex-col gap-1">
-        <p className="text-[15px] [overflow-wrap:anywhere]">
-          <strong>{v(label, { name: holder.pseudonym ?? v("anonymous") })}</strong>
-          {holder.account ? (
-            <span className="text-ink-muted">
-              {" "}
-              {v("account")}{" "}
-              <Link href={`/admin/users/${holder.account.id}`} className="underline">
-                {holder.account.email}
-              </Link>
-            </span>
-          ) : null}
-        </p>
-        {holder.masked ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-ink px-3 py-0.5 text-xs font-semibold text-white">{v("masked")}</span>
-            <DirectButton
-              action="RESTORE"
-              targetType="PSEUDONYM"
-              targetId={holder.id}
-              label={v("restorePseudonym")}
-            />
-          </div>
-        ) : null}
-      </div>
-    );
-  }
 
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4">
@@ -73,8 +81,8 @@ export default async function AdminTokenPage({ params }: PageProps<"/admin/token
               <DirectButton action="RESTORE" targetType="PASSAGE" targetId={p.id} label={v("restore")} />
             </div>
           ) : null}
-          <Holder holder={p.receiver} label="receivedBy" />
-          {p.giver ? <Holder holder={p.giver} label="givenBy" /> : null}
+          <Holder holder={p.receiver} label="receivedBy" v={v} />
+          {p.giver ? <Holder holder={p.giver} label="givenBy" v={v} /> : null}
           {p.stories.map((s) => (
             <div key={s.id} className="flex flex-col gap-2 rounded-[20px] bg-soft p-4">
               <div className="flex flex-wrap items-center gap-2">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SubmitHint } from "@/components/submit-hint";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +13,8 @@ export function SearchForm({
   label,
   placeholder,
   submit,
+  hint,
+  minLength = 1,
   defaultValue = "",
 }: {
   action: string;
@@ -19,9 +22,13 @@ export function SearchForm({
   label: string;
   placeholder: string;
   submit: string;
+  /** Says what is missing while the button is greyed. */
+  hint: string;
+  minLength?: number;
   defaultValue?: string;
 }) {
   const [value, setValue] = useState(defaultValue);
+  const complete = value.trim().length >= minLength;
   return (
     <form action={action} method="get" className="flex flex-col gap-2">
       <Label htmlFor={`search-${name}`} className="font-serif text-[26px] font-normal">
@@ -38,10 +45,11 @@ export function SearchForm({
           autoCapitalize="none"
           spellCheck={false}
         />
-        <Button type="submit" disabled={value.trim().length === 0}>
+        <Button type="submit" disabled={!complete}>
           {submit}
         </Button>
       </div>
+      <SubmitHint>{complete ? null : hint}</SubmitHint>
     </form>
   );
 }

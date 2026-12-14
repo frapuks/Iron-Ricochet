@@ -104,7 +104,7 @@ test.describe("admin lookup, users and log", () => {
   test("searches accounts and opens one", async ({ page }) => {
     await logIn(page, E2E_ADMIN, "/admin/users");
     await expect(page).toHaveURL("/admin/users");
-    await page.getByLabel("Rechercher un compte").fill("E2E");
+    await page.getByLabel("Rechercher un compte").fill("user@e2e.ricochet.test");
     await page.getByRole("button", { name: "Rechercher" }).click();
     const row = page.getByRole("link", { name: /user@e2e\.ricochet\.test/ });
     await expect(row).toBeVisible();

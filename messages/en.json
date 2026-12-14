@@ -232,7 +232,8 @@
       "title": "Look up a token",
       "placeholder": "4F7K-2QXM-H8TB",
       "submit": "Search",
-      "notFound": "No token with this identifier."
+      "notFound": "No token with this identifier.",
+      "hint": "Type the token identifier."
     },
     "tokenView": {
       "place": "{date} · {place}",
@@ -277,7 +278,8 @@
         "REJECTED": "Rejected",
         "ACCEPTED": "Accepted"
       },
-      "seeRecord": "See the report"
+      "seeRecord": "See the report",
+      "hint": "Type at least 2 characters."
     },
     "log": {
       "title": "Log",

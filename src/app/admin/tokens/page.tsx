@@ -33,6 +33,7 @@ export default async function AdminTokensPage({ searchParams }: PageProps<"/admi
           label={t("lookup.title")}
           placeholder={t("lookup.placeholder")}
           submit={t("lookup.submit")}
+          hint={t("lookup.hint")}
           defaultValue={searched}
         />
         {notFound ? (

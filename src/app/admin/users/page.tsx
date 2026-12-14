@@ -23,6 +23,8 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
         label={t("searchTitle")}
         placeholder={t("placeholder")}
         submit={t("submit")}
+        hint={t("hint")}
+        minLength={2}
         defaultValue={query}
       />
       {users.length > 0 ? (
