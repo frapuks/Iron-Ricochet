@@ -11,12 +11,14 @@ export const CHAIN_CODE = "E2EA-CHAN-4444";
 export const EDIT_CODE = "E2EA-EDTR-5555";
 export const ACCOUNT_CODE = "E2EA-ACCT-5555";
 export const ATTACH_CODE = "E2EA-ATCH-6666";
+export const REPORT_CODE = "E2EA-RPRT-7777";
 export const EDIT_TEXT = "Une passante m'a rendu mon sac oublié sur le banc.";
 export const HIDDEN_TEXT = "SECRET-HIDDEN-TEXT";
 
 // Test-only credentials, not secrets.
 export const E2E_ADMIN = { email: "admin@e2e.ricochet.test", password: "e2e-admin-password" };
 export const E2E_USER = { email: "user@e2e.ricochet.test", password: "e2e-user-password" };
+export const E2E_AUTHOR = { email: "author@e2e.ricochet.test", password: "e2e-author-password" };
 
 const BATCH_NAME = "e2e";
 const HOLDER_PREFIX = "e2e-";
@@ -84,7 +86,7 @@ export async function seedE2e(databaseUrl: string): Promise<void> {
     await clean(client);
     await client.query("DELETE FROM token_lookup_failures");
 
-    for (const [account, role] of [[E2E_ADMIN, "ADMIN"], [E2E_USER, "USER"]] as const) {
+    for (const [account, role] of [[E2E_ADMIN, "ADMIN"], [E2E_USER, "USER"], [E2E_AUTHOR, "USER"]] as const) {
       await client.query(
         "INSERT INTO users (id, email, password_hash, pseudonym, role, locale, email_verified) VALUES ($1, $2, $3, 'E2E', $4, 'fr', true)",
         [randomUUID(), account.email, await hashPassword(account.password), role],
@@ -124,6 +126,8 @@ export async function seedE2e(databaseUrl: string): Promise<void> {
       [randomUUID(), editPassageId, editorId, EDIT_TEXT],
     );
 
+    await seedReportToken(client, batchId);
+
     const holders = new Map<string, string>();
     for (const name of new Set(STEPS.flatMap((s) => [s.receiver, ...(s.giver ? [s.giver] : [])]))) {
       const id = randomUUID();
@@ -161,8 +165,48 @@ export async function seedE2e(databaseUrl: string): Promise<void> {
   }
 }
 
+/**
+ * A token with three passages, for the moderation journey: a plain origin (Julien), a receiver attached to
+ * E2E_AUTHOR (Léo, whose story gets reported) and a plain receiver (Nina).
+ */
+async function seedReportToken(client: Client, batchId: string): Promise<void> {
+  const tokenId = randomUUID();
+  await client.query("INSERT INTO tokens (id, code, batch_id) VALUES ($1, $2, $3)", [tokenId, REPORT_CODE, batchId]);
+  const nonce = randomUUID();
+  const julien = randomUUID();
+  const leo = randomUUID();
+  const nina = randomUUID();
+  await client.query("INSERT INTO holders (id, pseudonym, browser_token) VALUES ($1, 'Julien', $2), ($3, 'Nina', $4)", [
+    julien, `${HOLDER_PREFIX}julien-${nonce}`, nina, `${HOLDER_PREFIX}nina-${nonce}`,
+  ]);
+  await client.query(
+    "INSERT INTO holders (id, pseudonym, browser_token, user_id) SELECT $1, 'Léo', $2, id FROM users WHERE email = $3",
+    [leo, `${HOLDER_PREFIX}leo-${nonce}`, E2E_AUTHOR.email],
+  );
+  const steps = [
+    { giver: null, receiver: julien, type: "ORIGIN", date: "2026-11-01", role: "ORIGIN", text: "Je lance cette chaîne pour remercier tous ceux qui m'ont aidé." },
+    { giver: julien, receiver: leo, type: "GOOD_DEED", date: "2026-11-10", role: "RECEIVER", text: "Ma voisine Sophie, au 12 de notre rue, a gardé mon chien." },
+    { giver: leo, receiver: nina, type: "GOOD_DEED", date: "2026-11-20", role: "RECEIVER", text: "Trouvé sur Internet, je le prends !" },
+  ] as const;
+  for (const step of steps) {
+    const passageId = randomUUID();
+    await client.query(
+      `INSERT INTO passages (id, token_id, giver_id, receiver_id, type, date, lat, lng, location_precision, location_label)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'CITY', $9)`,
+      [passageId, tokenId, step.giver, step.receiver, step.type, step.date, CITIES.colmar.lat, CITIES.colmar.lng, CITIES.colmar.label],
+    );
+    await client.query(
+      `INSERT INTO stories (id, passage_id, author_id, author_role, text, language, updated_at)
+       VALUES ($1, $2, $3, $4, $5, 'fr', now())`,
+      [randomUUID(), passageId, step.receiver, step.role, step.text],
+    );
+  }
+}
+
 /** Deletes in foreign-key order: stories, passages, e2e holders, tokens, batch. */
 async function clean(client: Client): Promise<void> {
+  // Decisions point at their admin (RESTRICT), so they go before the users.
+  await client.query("DELETE FROM moderation_decisions WHERE admin_id IN (SELECT id FROM users WHERE email LIKE '%@e2e.ricochet.test')");
   await client.query("DELETE FROM auth_events");
   const tokenIds = `SELECT t.id FROM tokens t JOIN batches b ON b.id = t.batch_id WHERE b.name = $1`;
   await client.query(`DELETE FROM stories WHERE passage_id IN (SELECT id FROM passages WHERE token_id IN (${tokenIds}))`, [BATCH_NAME]);

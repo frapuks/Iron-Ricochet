@@ -91,9 +91,18 @@ L’admin est réservé aux comptes qui ont le rôle ADMIN. Pour t’en donner u
 
   La commande doit répondre `UPDATE 1`.
 
-Ensuite, connecte-toi et ouvre `<APP_URL>/admin` (un compte sans le rôle ADMIN reçoit une page introuvable). Dans « Jetons », crée un lot puis télécharge son PDF.
+Ensuite, connecte-toi et ouvre `<APP_URL>/admin` (un compte sans le rôle ADMIN reçoit une page introuvable). L’admin s’ouvre sur « Signalements » et propose quatre onglets : « Signalements » (la file à traiter), « Jetons » (recherche d’un jeton, création d’un lot et PDF), « Utilisateurs » et « Journal » (toutes les décisions de modération). Pour imprimer, va dans « Jetons », crée un lot puis télécharge son PDF.
 
 Avant d’imprimer un grand lot, imprime une seule feuille du PDF et scanne un QR code avec un vrai téléphone : tu dois arriver sur la bonne page du jeton.
+
+### Planificateur
+
+Le conteneur `app` embarque un planificateur : il n’y a rien à installer ni à configurer en plus.
+
+- Tous les jours à 8 h (heure de Paris), chaque admin reçoit un email quand des signalements attendent une décision. Sans signalement en attente, aucun email n’est envoyé.
+- Pour l’éteindre, mets `SCHEDULER_DISABLED=1` dans le `.env`.
+- Un redémarrage n’envoie jamais l’email deux fois : chaque exécution est notée dans la table `job_runs`.
+- Au lot 7, le « jeton du mois » sera choisi par le même planificateur, le 1er de chaque mois.
 
 ## 6. Mettre à jour
 
