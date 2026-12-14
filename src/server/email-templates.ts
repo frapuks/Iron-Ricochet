@@ -10,7 +10,7 @@ export type ModerationEmailKind =
   | "passageDisputed"
   | "pseudonymReplaced"
   | "adminRecap";
-export type EmailKind = "verifyEmail" | "resetPassword" | "changeEmail" | ModerationEmailKind;
+export type EmailKind = "verifyEmail" | "resetPassword" | "changeEmail" | "emailChanged" | ModerationEmailKind;
 export type EmailLocale = "fr" | "en";
 
 const MESSAGES = { fr, en } as const;

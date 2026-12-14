@@ -15,7 +15,7 @@ describe("mailer", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     createTransport.mockClear();
-    if (tmp) await rm(tmp, { recursive: true, force: true });
+    if (tmp) await rm(tmp, { recursive: true, force: true, maxRetries: 3 });
     tmp = undefined;
   });
 

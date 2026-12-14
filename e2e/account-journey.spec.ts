@@ -97,8 +97,11 @@ test("B receives the token: A sees it passed on, with a new passage until she op
   await expect(card).toContainText("Maintenant à");
   await expect(card).toContainText("1 nouveau passage");
 
+  // The badge is cleared by a server action fired from the page: wait for its response before leaving.
+  const seen = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes(`/j/${ACCOUNT_CODE}`));
   await card.click();
   await expect(page.getByRole("heading", { name: "Ce jeton a continué sa route" })).toBeVisible();
+  await seen;
   await page.goto("/tokens");
   await expect(cardIn(page, "Passés entre mes mains", ACCOUNT_CODE)).not.toContainText("nouveau passage");
 });

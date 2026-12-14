@@ -24,10 +24,10 @@ export async function isThrottled(rules: ThrottleRule[], now: Date = new Date())
 /** Inserts one row per key and purges every row older than the longest window, in one transaction. */
 export async function recordAuthEvent(keys: string[], now: Date = new Date()): Promise<void> {
   const since = new Date(now.getTime() - MAIL_WINDOW_MS);
-  await db.$transaction([
-    db.authEvent.deleteMany({ where: { createdAt: { lte: since } } }),
-    db.authEvent.createMany({ data: keys.map((key) => ({ key, createdAt: now })) }),
-  ]);
+  await db.$transaction(async (tx) => {
+    await tx.authEvent.deleteMany({ where: { createdAt: { lte: since } } });
+    await tx.authEvent.createMany({ data: keys.map((key) => ({ key, createdAt: now })) });
+  });
 }
 
 export async function clearAuthEvents(keys: string[]): Promise<void> {

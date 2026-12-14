@@ -8,12 +8,12 @@ import { AccountInvite } from "@/components/token/account-invite";
 import { HowItWorks } from "@/components/token/how-it-works";
 import { History } from "@/components/token/history";
 import { JourneyCard } from "@/components/token/journey-card";
+import { MarkTokenSeen } from "@/components/token/mark-token-seen";
 import { TokenHeader } from "@/components/token/token-header";
 import { TokenSummary } from "@/components/token/token-summary";
 import { TurnReminder } from "@/components/token/turn-reminder";
 import { Button } from "@/components/ui/button";
 import { tokenPageState } from "@/lib/token-page-state";
-import { markTokenSeen } from "@/server/my-tokens";
 import { resolveTokenVisit } from "@/server/token-access";
 import { getTokenView } from "@/server/token-view";
 import { getViewer } from "@/server/viewer";
@@ -56,12 +56,11 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
 
   const state = tokenPageState({ scanned, hasPassages: view.summary !== null, viewer });
   const showCta = state === "neuf" || state === "scan";
-  if (identity.user && (state === "actuel" || state === "ancien")) {
-    await markTokenSeen(identity.user.id, tokenId);
-  }
+  const marksSeen = identity.user !== null && (state === "actuel" || state === "ancien");
 
   return (
     <div className={`flex flex-col gap-7 pt-2 ${showCta ? "pb-28" : ""}`}>
+      {marksSeen ? <MarkTokenSeen code={code} /> : null}
       {view.summary ? (
         <>
           <TokenHeader

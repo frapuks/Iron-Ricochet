@@ -514,6 +514,11 @@
       "intro": "Pour utiliser cette adresse sur Ricochet, ouvre ce lien. Il est valable 24 heures.",
       "outro": "Si tu n'as rien demandé, ignore cet email."
     },
+    "emailChanged": {
+      "subject": "L'adresse email de ton compte a changé",
+      "intro": "L'adresse email de ton compte Ricochet est maintenant {email}.",
+      "outro": "Si tu n'es pas à l'origine de ce changement, réponds à cet email."
+    },
     "helloNoName": "Bonjour,",
     "reportAccepted": {
       "subject": "Ton signalement a été traité",

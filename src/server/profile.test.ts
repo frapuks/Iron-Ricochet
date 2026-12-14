@@ -13,6 +13,7 @@ import {
   requestEmailChange,
   updatePseudonym,
 } from "./profile";
+import { maskEmail } from "@/lib/mask-email";
 import { createSession } from "./sessions";
 
 vi.mock("./mailer", async (importOriginal) => ({
@@ -156,11 +157,36 @@ describe.skipIf(!run)("profile", () => {
       expect(sendMailMock.mock.calls[0][0].to).toBe(email("ec-new"));
       expect(sendMailMock.mock.calls[0][0].text).toContain("/confirm-email?token=");
       const raw = lastLink();
-      expect(await confirmEmailChange(raw)).toEqual({ ok: true });
+      expect(await confirmEmailChange(raw)).toMatchObject({ ok: true });
       const after = await db.user.findUniqueOrThrow({ where: { id: u.id } });
       expect(after.email).toBe(email("ec-new"));
       expect(after.emailVerified).toBe(true);
       expect(await confirmEmailChange(raw)).toEqual({ ok: false, reason: "invalid" });
+    });
+
+    it("returns one notice for the old address, with the new one masked and no link", async () => {
+      const u = await mkUser("nt");
+      await requestEmailChange(u.id, email("nt-new"), "old password 1");
+      await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(1));
+      const result = await confirmEmailChange(lastLink());
+      if (!result.ok) throw new Error("expected ok");
+      expect(result.mails).toHaveLength(1);
+      const [mail] = result.mails;
+      expect(mail.to).toBe(u.email);
+      expect(mail.subject).toBe("L'adresse email de ton compte a changé");
+      expect(mail.text).toContain(maskEmail(email("nt-new")));
+      expect(mail.text).not.toContain(email("nt-new"));
+      expect(mail.text).not.toContain("http");
+    });
+
+    it("greets without the pseudonym when it is masked", async () => {
+      const u = await mkUser("nm");
+      await db.user.update({ where: { id: u.id }, data: { pseudonymMasked: true } });
+      await requestEmailChange(u.id, email("nm-new"), "old password 1");
+      await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(1));
+      const result = await confirmEmailChange(lastLink());
+      if (!result.ok) throw new Error("expected ok");
+      expect(result.mails[0].text).not.toContain(u.pseudonym);
     });
 
     it("reports emailTaken when another account took the address meanwhile", async () => {
@@ -211,7 +237,7 @@ describe.skipIf(!run)("profile", () => {
       sendMailMock.mockClear();
       await requestEmailChange(u.id, email("lb-new"), "old password 1");
       await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(1));
-      expect(await confirmEmailChange(lastLink())).toEqual({ ok: true });
+      expect(await confirmEmailChange(lastLink())).toMatchObject({ ok: true });
       expect(
         await db.emailToken.count({ where: { userId: u.id, type: { in: ["RESET_PASSWORD", "VERIFY_EMAIL"] }, usedAt: null } }),
       ).toBe(0);

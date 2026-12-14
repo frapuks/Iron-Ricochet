@@ -24,7 +24,9 @@ const user = (role: "USER" | "ADMIN") => ({
 });
 
 describe("requireAdminPage", () => {
-  beforeEach(() => h.getCurrentUser.mockReset());
+  beforeEach(() => {
+    h.getCurrentUser.mockReset();
+  });
 
   it("redirects a logged-out visitor to the login with next", async () => {
     h.getCurrentUser.mockResolvedValue(null);

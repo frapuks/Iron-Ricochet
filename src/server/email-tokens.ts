@@ -18,9 +18,9 @@ export async function issueEmailToken(
   const now = options.now ?? new Date();
   const raw = generateSessionToken();
   const tokenHash = await hashSessionToken(raw);
-  await db.$transaction([
-    db.emailToken.deleteMany({ where: { userId, type, usedAt: null } }),
-    db.emailToken.create({
+  await db.$transaction(async (tx) => {
+    await tx.emailToken.deleteMany({ where: { userId, type, usedAt: null } });
+    await tx.emailToken.create({
       data: {
         userId,
         type,
@@ -29,8 +29,8 @@ export async function issueEmailToken(
         createdAt: now,
         expiresAt: new Date(now.getTime() + EMAIL_TOKEN_TTL_MS[type]),
       },
-    }),
-  ]);
+    });
+  });
   return raw;
 }
 

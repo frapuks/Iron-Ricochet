@@ -1,6 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { normalizeEmail } from "@/lib/auth-input";
+import { maskEmail } from "@/lib/mask-email";
 import {
   AUTH_WINDOW_MS,
   EMAIL_CHANGE_PER_USER_LIMIT,
@@ -12,7 +13,7 @@ import {
 } from "./auth-throttle";
 import { renderEmail } from "./email-templates";
 import { consumeEmailToken, emailLink, issueEmailToken } from "./email-tokens";
-import { describeMailError, sendMail } from "./mailer";
+import { describeMailError, sendMail, type MailMessage } from "./mailer";
 import { hashPassword, verifyPassword } from "./password";
 import { deleteUserSessions } from "./sessions";
 
@@ -118,27 +119,38 @@ export async function requestEmailChange(
 export async function confirmEmailChange(
   rawToken: string,
   now: Date = new Date(),
-): Promise<{ ok: true } | { ok: false; reason: "invalid" | "emailTaken" }> {
+): Promise<{ ok: true; mails: MailMessage[] } | { ok: false; reason: "invalid" | "emailTaken" }> {
   const consumed = await consumeEmailToken(rawToken, "CHANGE_EMAIL", now);
   if (!consumed || !consumed.newEmail) return { ok: false, reason: "invalid" };
+  const newEmail = consumed.newEmail;
   try {
-    // Links sent to the old address stop working with it.
-    await db.$transaction([
-      db.user.update({
+    const old = await db.$transaction(async (tx) => {
+      const before = await tx.user.findUniqueOrThrow({
         where: { id: consumed.userId },
-        data: { email: consumed.newEmail, emailVerified: true },
-      }),
-      db.emailToken.deleteMany({
+        select: { email: true, locale: true, pseudonym: true, pseudonymMasked: true },
+      });
+      await tx.user.update({
+        where: { id: consumed.userId },
+        data: { email: newEmail, emailVerified: true },
+      });
+      // Links sent to the old address stop working with it.
+      await tx.emailToken.deleteMany({
         where: { userId: consumed.userId, type: { in: ["RESET_PASSWORD", "VERIFY_EMAIL"] }, usedAt: null },
-      }),
-    ]);
+      });
+      return before;
+    });
+    const mail = await renderEmail("emailChanged", old.locale, {
+      // A masked pseudonym is never used to greet its owner.
+      pseudonym: old.pseudonymMasked ? null : old.pseudonym,
+      values: { email: maskEmail(newEmail) },
+    });
+    return { ok: true, mails: [{ to: old.email, ...mail }] };
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
       return { ok: false, reason: "emailTaken" };
     }
     throw e;
   }
-  return { ok: true };
 }
 
 export async function changePassword(

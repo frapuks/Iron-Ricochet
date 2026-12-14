@@ -32,8 +32,8 @@ export async function recordLookupFailure(
   now: Date = new Date(),
 ): Promise<void> {
   const since = new Date(now.getTime() - LOOKUP_WINDOW_MS);
-  await db.$transaction([
-    db.tokenLookupFailure.deleteMany({ where: { createdAt: { lte: since } } }),
-    db.tokenLookupFailure.create({ data: { deviceId, createdAt: now } }),
-  ]);
+  await db.$transaction(async (tx) => {
+    await tx.tokenLookupFailure.deleteMany({ where: { createdAt: { lte: since } } });
+    await tx.tokenLookupFailure.create({ data: { deviceId, createdAt: now } });
+  });
 }
