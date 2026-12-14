@@ -91,6 +91,19 @@ describe.skipIf(!run)("profile", () => {
     expect((await db.holder.findUniqueOrThrow({ where: { id: ho.id } })).pseudonym).toBe("Other");
   });
 
+  it("updatePseudonym clears the moderation mask on the user and their holders", async () => {
+    const u = await mkUser("psm");
+    await db.user.update({ where: { id: u.id }, data: { pseudonymMasked: true } });
+    const h1 = await mkHolder(u.id);
+    const h2 = await mkHolder(u.id);
+    await db.holder.updateMany({ where: { userId: u.id }, data: { pseudonymMasked: true } });
+    await updatePseudonym(u.id, "Nouveau");
+    expect(await db.user.findUniqueOrThrow({ where: { id: u.id } })).toMatchObject({ pseudonym: "Nouveau", pseudonymMasked: false });
+    for (const h of [h1, h2]) {
+      expect(await db.holder.findUniqueOrThrow({ where: { id: h.id } })).toMatchObject({ pseudonym: "Nouveau", pseudonymMasked: false });
+    }
+  });
+
   describe("email change", () => {
     it("rejects a wrong password and records a login failure", async () => {
       const u = await mkUser("ew");

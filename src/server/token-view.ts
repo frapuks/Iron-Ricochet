@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { displayNameOf } from "@/lib/display-name";
 import { todayInParis } from "@/lib/paris-date";
 import { summarize } from "@/lib/token-summary";
 import type { Locale } from "@/i18n/config";
@@ -32,8 +33,8 @@ export async function getTokenView(code: string): Promise<TokenView | null> {
           lat: true,
           lng: true,
           disputed: true,
-          receiver: { select: { pseudonym: true } },
-          giver: { select: { pseudonym: true } },
+          receiver: { select: { pseudonym: true, pseudonymMasked: true } },
+          giver: { select: { pseudonym: true, pseudonymMasked: true } },
           // No `text` here: it is loaded below, only for stories that may be shown.
           stories: { select: { authorRole: true, hidden: true } },
         },
@@ -82,8 +83,8 @@ export async function getTokenView(code: string): Promise<TokenView | null> {
     locationLabel: p.locationLabel,
     lat: p.lat,
     lng: p.lng,
-    receiverName: p.receiver.pseudonym,
-    giverName: p.giver?.pseudonym ?? null,
+    receiverName: displayNameOf(p.receiver),
+    giverName: p.giver ? displayNameOf(p.giver) : null,
     disputed: p.disputed,
     receiverStory: storyFor(p, "RECEIVER"),
     giverStory: storyFor(p, "GIVER"),

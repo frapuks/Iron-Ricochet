@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { BlockedNotice } from "@/components/token/blocked-notice";
 import { todayInParis } from "@/lib/paris-date";
 import { resolveTokenVisit } from "@/server/token-access";
@@ -27,6 +28,7 @@ export default async function ClaimPage({ params, searchParams }: PageProps<"/j/
   const viewer = await getViewer(tokenId, identity);
   if (viewer.isCurrentHolder) redirect(`/j/${code}`);
 
+  const t = await getTranslations("token");
   const view = await getTokenView(code);
   if (!view) notFound();
 
@@ -38,7 +40,7 @@ export default async function ClaimPage({ params, searchParams }: PageProps<"/j/
       // Passages come newest first.
       minDate={view.passages[0]?.date ?? null}
       knownPseudonym={viewer.knownPseudonym}
-      accountPseudonym={identity.user?.pseudonym ?? null}
+      accountPseudonym={identity.user ? (identity.user.pseudonymMasked ? t("masked") : identity.user.pseudonym) : null}
     />
   );
 }

@@ -6,6 +6,7 @@ export type SessionUser = {
   sessionId: string;
   email: string;
   pseudonym: string;
+  pseudonymMasked: boolean;
   role: "USER" | "ADMIN";
   locale: "fr" | "en";
   emailVerified: boolean;
@@ -53,6 +54,7 @@ export async function findSessionUser(
     sessionId: session.id,
     email: user.email,
     pseudonym: user.pseudonym,
+    pseudonymMasked: user.pseudonymMasked,
     role: user.role,
     locale: user.locale,
     emailVerified: user.emailVerified,

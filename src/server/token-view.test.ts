@@ -150,6 +150,31 @@ describe.skipIf(!run)("token view", () => {
     expect(JSON.stringify(view)).not.toContain("SECRET-HIDDEN-RECEIVER");
   });
 
+  it("shows a masked pseudonym as { masked: true } and never leaks the original", async () => {
+    const t = await token();
+    const a = await holder("Alice");
+    const masked = await holder("LeRoiDesArnaques");
+    const c = await holder("Carl");
+    await db.holder.update({ where: { id: masked }, data: { pseudonymMasked: true } });
+    await passage(t.id, a, { type: "ORIGIN", date: "2026-01-01" });
+    await passage(t.id, masked, { giverId: a, date: "2026-02-01" });
+    await passage(t.id, c, { giverId: masked, date: "2026-03-01" });
+    const view = await getTokenView(t.code);
+    const [p3, p2] = view!.passages;
+    expect(p2.receiverName).toEqual({ masked: true });
+    expect(p3.giverName).toEqual({ masked: true });
+    expect(p3.receiverName).toBe("Carl");
+    expect(JSON.stringify(view)).not.toContain("LeRoiDesArnaques");
+    // The current holder, masked.
+    const t2 = await token();
+    const m2 = await holder("LeRoiDesArnaques");
+    await db.holder.update({ where: { id: m2 }, data: { pseudonymMasked: true } });
+    await passage(t2.id, m2, { type: "ORIGIN" });
+    const view2 = await getTokenView(t2.code);
+    expect(view2!.summary!.holderName).toEqual({ masked: true });
+    expect(JSON.stringify(view2)).not.toContain("LeRoiDesArnaques");
+  });
+
   it("masks the content of a disputed passage", async () => {
     const t = await token();
     const a = await holder("A");

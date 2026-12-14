@@ -60,14 +60,14 @@ export async function claimToken(
         return { ok: false, reason: "dateBeforePrevious" };
       }
 
-      let holderData: { pseudonym: string; browserToken: string; userId?: string } = {
+      let holderData: { pseudonym: string; browserToken: string; userId?: string; pseudonymMasked?: boolean } = {
         pseudonym: data.pseudonym,
         browserToken: keyHash,
       };
       if (userId) {
         // A logged-in claim always publishes under the account's pseudonym.
-        const user = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { pseudonym: true } });
-        holderData = { pseudonym: user.pseudonym, userId, browserToken: keyHash };
+        const user = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { pseudonym: true, pseudonymMasked: true } });
+        holderData = { pseudonym: user.pseudonym, userId, browserToken: keyHash, pseudonymMasked: user.pseudonymMasked };
       }
       const holder = await tx.holder.create({ data: holderData });
       const passage = await tx.passage.create({

@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { nameKind, type DisplayName } from "@/lib/display-name";
 import { canAddGiverVersion } from "@/lib/can-add-giver-version";
 import { splitHistory } from "@/lib/history-split";
 import type { PassageView, StoryView } from "@/lib/token-view-types";
 import { HistoryCollapse } from "./history-collapse";
+
+/** Display name of a holder; null (anonymous) is handled by the callers that need other grammar. */
+function useNameLabel() {
+  const tt = useTranslations("token");
+  return (name: DisplayName) => (nameKind(name) === "masked" ? tt("masked") : typeof name === "string" ? name : tt("anonymous"));
+}
 
 function StoryText({ story, className }: { story: StoryView; className: string }) {
   const t = useTranslations("token.history");
@@ -43,10 +50,10 @@ function PassageCard({
   mine?: boolean;
   editableStoryIds: string[];
 }) {
-  const tt = useTranslations("token");
   const ta = useTranslations("token.addVersion");
   const t = useTranslations("token.history");
   const format = useFormatter();
+  const nameLabel = useNameLabel();
   const isOrigin = passage.type === "ORIGIN";
   const date = format.dateTime(new Date(`${passage.date}T00:00:00Z`), {
     day: "numeric",
@@ -55,7 +62,7 @@ function PassageCard({
     timeZone: "UTC",
   });
   const story = isOrigin ? passage.originStory : passage.receiverStory;
-  const onlyMasked = story?.hidden === true && !passage.giverStory;
+  const onlyMasked = passage.disputed || (story?.hidden === true && !passage.giverStory);
   const tone = isOrigin
     ? "border border-[#CFE0D6] bg-[#EDF3F0]"
     : onlyMasked
@@ -65,9 +72,12 @@ function PassageCard({
   return (
     <article className={`flex min-w-0 flex-1 flex-col gap-2.5 rounded-3xl p-[18px] ${tone}`}>
       <div className="flex items-center gap-2">
-        <span className="font-serif text-[21px]">{passage.receiverName ?? tt("anonymous")}</span>
+        <span className="font-serif text-[21px]">{nameLabel(passage.receiverName)}</span>
         {mine && (
           <span className="rounded-full bg-[#FCF2EC] px-2.5 py-[3px] text-xs font-semibold text-[#842410]">{t("you")}</span>
+        )}
+        {passage.disputed && (
+          <span className="rounded-full bg-[#FCF2EC] px-2.5 py-[3px] text-xs font-semibold text-[#842410]">{t("disputed")}</span>
         )}
         {isOrigin && (
           <span className="rounded-full bg-secondary px-2.5 py-[3px] text-xs font-semibold text-white">
@@ -78,17 +88,19 @@ function PassageCard({
       <span className={`-mt-2 font-serif text-sm italic ${isOrigin ? "text-[#204F3A]" : "text-ink-muted"}`}>
         {date} · {passage.locationLabel}
       </span>
-      {story && (
+      {passage.disputed ? (
+        <p className="text-sm text-ink-muted">{t("hidden")}</p>
+      ) : story && (
         <div className="flex flex-col items-start gap-1">
           <StoryText story={story} className="text-[15px] leading-6" />
           <EditedNote story={story} />
           <EditLink story={story} code={code} editableStoryIds={editableStoryIds} />
         </div>
       )}
-      {passage.giverStory && (
+      {!passage.disputed && passage.giverStory && (
         <div className="rounded-2xl bg-[#FCF2EC] px-3.5 py-3">
           <span className="text-[13px] font-semibold text-[#842410]">
-            {passage.giverName == null ? t("giverNoteAnonymous") : t("giverNote", { name: passage.giverName })}
+            {passage.giverName === null ? t("giverNoteAnonymous") : t("giverNote", { name: nameLabel(passage.giverName) })}
           </span>
           <div className="mt-1">
             <StoryText story={passage.giverStory} className="font-serif text-[15px] leading-[23px] italic" />
@@ -100,7 +112,7 @@ function PassageCard({
       {addVersionHref && (
         <div className="flex flex-col gap-2.5 rounded-2xl border-[1.5px] border-dashed border-[#DEC0B9] p-3.5">
           <p className="text-sm leading-[21px] text-ink-muted">
-            {passage.receiverName == null ? ta("hintAnonymous") : ta("hint", { name: passage.receiverName })}
+            {passage.receiverName === null ? ta("hintAnonymous") : ta("hint", { name: nameLabel(passage.receiverName) })}
           </p>
           <Button asChild variant="soft" size="sm" className="h-11 self-start border-[1.5px] border-primary bg-white">
             <Link href={addVersionHref}>{ta("cta")}</Link>

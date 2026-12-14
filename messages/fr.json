@@ -49,6 +49,7 @@
     "profile": "Profil",
     "pseudonym": "Pseudo",
     "save": "Enregistrer",
+    "pseudonymMasked": "Ton pseudo a été masqué par la modération. Choisis-en un nouveau.",
     "pseudonymSaved": "Pseudo enregistré.",
     "pseudonymHint": "Pour enregistrer : choisis un pseudo de 40 caractères maximum.",
     "email": "Email",
@@ -158,6 +159,7 @@
     "history": {
       "title": "Son voyage",
       "giverNote": "Le mot de {name}, qui a donné le jeton",
+      "disputed": "Passage contesté",
       "startPoint": "Point de départ",
       "quote": "« {text} »",
       "hidden": "Ce récit a été masqué par la modération.",
@@ -207,6 +209,7 @@
       "hintAnonymous": "Tu as donné ce jeton à un détenteur anonyme. Raconte ce moment de ton côté."
     },
     "accountInvite": "Crée un compte pour être prévenu des prochains passages",
+    "masked": "Pseudo masqué",
     "anonymous": "Un détenteur anonyme",
     "heldByAnonymous": "Détenu par <strong>un détenteur anonyme</strong>"
   },

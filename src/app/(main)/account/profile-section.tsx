@@ -16,11 +16,14 @@ const smallButton = "h-10 bg-soft px-3.5 text-[13px] text-ink";
 
 export function ProfileSection({
   pseudonym,
+  masked = false,
   maskedEmail,
   emailVerified,
   passwordChanged,
 }: {
   pseudonym: string;
+  /** The pseudonym was hidden by moderation: the field starts empty. */
+  masked?: boolean;
   maskedEmail: string;
   emailVerified: boolean;
   passwordChanged: boolean;
@@ -34,10 +37,14 @@ export function ProfileSection({
   const [resending, startResend] = useTransition();
   const valid = claimInputSchema.shape.pseudonym.safeParse(value).success;
   const changed = value.trim() !== saved;
+  const showBanner = masked && saved === "";
 
   return (
     <section className="flex flex-col gap-3.5 rounded-[28px] border border-card-line bg-white p-[22px] shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]">
       <h2 className="font-serif text-[22px] font-normal">{t("profile")}</h2>
+      {showBanner && (
+        <p role="status" className="rounded-2xl bg-soft px-3.5 py-3 text-sm">{t("pseudonymMasked")}</p>
+      )}
       <form
         className="flex flex-col gap-2"
         onSubmit={(e) => {

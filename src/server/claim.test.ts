@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { generateTokenCode } from "@/lib/token-code";
 import type { ClaimInput } from "@/lib/story-input";
+import { getTokenView } from "./token-view";
 import { getViewer } from "./viewer";
 import { addGiverStory, claimToken } from "./claim";
 
@@ -70,6 +71,18 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
     await db.token.deleteMany({ where: { id: { in: tokenIds } } });
     await db.user.deleteMany({ where: { id: { in: userIds } } });
     await db.batch.delete({ where: { id: batchId } });
+  });
+
+  it("creates a masked holder when the account's pseudonym is masked", async () => {
+    const u = await mkUser("mask", "LeRoiDesArnaques");
+    await db.user.update({ where: { id: u.id }, data: { pseudonymMasked: true } });
+    const t = await newToken();
+    expect(await claimToken(t.code, input(), { keyHash: hA, userId: u.id }, "fr", NOW)).toMatchObject({ ok: true });
+    const [p] = await passagesOf(t.id);
+    expect(p.receiver.pseudonymMasked).toBe(true);
+    const view = await getTokenView(t.code);
+    expect(view!.passages[0].receiverName).toEqual({ masked: true });
+    expect(JSON.stringify(view)).not.toContain("LeRoiDesArnaques");
   });
 
   it("first claim creates the origin", async () => {
@@ -225,7 +238,7 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
       const r = await addGiverStory(
         second.id,
         "Ma version",
-        { keyHash: null, user: { id: u.id, pseudonym: "Elie" } },
+        { keyHash: null, user: { id: u.id, pseudonym: "Elie", pseudonymMasked: false } },
         "fr",
       );
       expect(r).toEqual({ ok: true, code: t.code });
@@ -234,7 +247,7 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
     it("does not let a second account on the same browser act as the first account's holder", async () => {
       const alice = await mkUser("s1", "Alice");
       const bob = await mkUser("s2", "Bob");
-      const asBob = { keyHash: hA, user: { id: bob.id, pseudonym: "Bob" } };
+      const asBob = { keyHash: hA, user: { id: bob.id, pseudonym: "Bob", pseudonymMasked: false } };
       const loggedOut = { keyHash: hA, user: null };
 
       // Alice claims t1 logged in on the shared browser.

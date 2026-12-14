@@ -16,7 +16,7 @@ describe.skipIf(!run)("getViewer", () => {
   let passageAB = "";
   const holderIds: string[] = [];
   const userIds: string[] = [];
-  let userU = { id: "", pseudonym: "Ulysse" };
+  let userU = { id: "", pseudonym: "Ulysse", pseudonymMasked: false };
   let holderCId = "";
   let passageBC = "";
 
@@ -41,7 +41,7 @@ describe.skipIf(!run)("getViewer", () => {
       data: { email: `viewer-${salt}@test.local`, passwordHash: "x", pseudonym: "Ulysse" },
     });
     userIds.push(u.id);
-    userU = { id: u.id, pseudonym: "Ulysse" };
+    userU = { id: u.id, pseudonym: "Ulysse", pseudonymMasked: false };
     holderCId = c.id;
     const base = {
       tokenId,
@@ -162,5 +162,18 @@ describe.skipIf(!run)("getViewer", () => {
     });
     expect((await getViewer(tokenId, { keyHash: null, user: userU })).editableStoryIds).toEqual([st.id]);
     expect((await getViewer(tokenId, anon(hashC))).editableStoryIds).toEqual([]);
+  });
+
+  it("never offers a masked pseudonym", async () => {
+    const hashD = `d-${salt}`;
+    const d = await db.holder.create({ data: { pseudonym: "Masked Max", browserToken: hashD, pseudonymMasked: true } });
+    holderIds.push(d.id);
+    await db.passage.create({
+      data: {
+        tokenId, receiverId: d.id, type: "ORIGIN", date: new Date("2020-01-01"),
+        lat: 0, lng: 0, locationPrecision: "CITY", locationLabel: "Paris",
+      },
+    });
+    expect((await getViewer(tokenId, anon(hashD))).knownPseudonym).toBeNull();
   });
 });

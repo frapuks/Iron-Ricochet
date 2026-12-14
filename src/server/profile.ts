@@ -18,11 +18,11 @@ import { deleteUserSessions } from "./sessions";
 
 type Locale = "fr" | "en";
 
-/** Updates the account and every holder attached to it, so past passages show the new pseudonym. */
+/** Updates the account and every holder attached to it, so past passages show the new pseudonym. Clears any moderation mask. */
 export async function updatePseudonym(userId: string, pseudonym: string): Promise<void> {
   await db.$transaction([
-    db.user.update({ where: { id: userId }, data: { pseudonym } }),
-    db.holder.updateMany({ where: { userId }, data: { pseudonym } }),
+    db.user.update({ where: { id: userId }, data: { pseudonym, pseudonymMasked: false } }),
+    db.holder.updateMany({ where: { userId }, data: { pseudonym, pseudonymMasked: false } }),
   ]);
 }
 

@@ -49,6 +49,7 @@
     "profile": "Profile",
     "pseudonym": "Nickname",
     "save": "Save",
+    "pseudonymMasked": "Your pseudonym was hidden by moderation. Please choose a new one.",
     "pseudonymSaved": "Nickname saved.",
     "pseudonymHint": "To save: choose a nickname of 40 characters at most.",
     "email": "Email",
@@ -158,6 +159,7 @@
     "history": {
       "title": "Its journey",
       "giverNote": "A word from {name}, who gave the token",
+      "disputed": "Disputed passage",
       "startPoint": "Starting point",
       "quote": "“{text}”",
       "hidden": "This story was hidden by moderation.",
@@ -207,6 +209,7 @@
       "hintAnonymous": "You gave this token to an anonymous holder. Tell this moment from your side."
     },
     "accountInvite": "Create an account to be told about the next passages",
+    "masked": "Pseudonym hidden",
     "anonymous": "An anonymous holder",
     "heldByAnonymous": "Held by <strong>an anonymous holder</strong>"
   },

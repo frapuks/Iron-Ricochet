@@ -28,7 +28,8 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
     <div className="flex flex-col gap-7 pt-5">
       <h1 className="font-serif text-[32px] leading-10 font-normal">{t("title")}</h1>
       <ProfileSection
-        pseudonym={user.pseudonym}
+        pseudonym={user.pseudonymMasked ? "" : user.pseudonym}
+        masked={user.pseudonymMasked}
         maskedEmail={maskEmail(user.email)}
         emailVerified={user.emailVerified}
         passwordChanged={saved === "password"}

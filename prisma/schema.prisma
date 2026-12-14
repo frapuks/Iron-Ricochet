@@ -105,6 +105,7 @@ enum ModerationAction {
   MARK_DISPUTED
   REPLACE_PSEUDONYM
   DELETE_ACCOUNT
+  RESTORE
 
   @@map("moderation_action")
 }
@@ -137,17 +138,19 @@ model Token {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  passwordHash  String    @map("password_hash")
-  pseudonym     String
-  role          Role      @default(USER)
-  locale        Locale    @default(fr)
-  emailVerified Boolean   @default(false) @map("email_verified")
-  createdAt     DateTime  @default(now()) @map("created_at")
-  deletedAt     DateTime? @map("deleted_at")
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String    @map("password_hash")
+  pseudonym       String
+  role            Role      @default(USER)
+  locale          Locale    @default(fr)
+  emailVerified   Boolean   @default(false) @map("email_verified")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  deletedAt       DateTime? @map("deleted_at")
+  pseudonymMasked Boolean   @default(false) @map("pseudonym_masked")
 
   holders             Holder[]
+  reportsFiled        Report[]
   tokenSubscriptions  TokenSubscription[]
   pushSubscriptions   PushSubscription[]
   notifications       Notification[]
@@ -211,16 +214,17 @@ model EmailToken {
 }
 
 model Holder {
-  id           String  @id @default(cuid())
-  userId       String? @map("user_id")
-  pseudonym    String?
-  browserToken String? @map("browser_token")
+  id              String  @id @default(cuid())
+  userId          String? @map("user_id")
+  pseudonym       String?
+  browserToken    String? @map("browser_token")
+  pseudonymMasked Boolean @default(false) @map("pseudonym_masked")
 
   user             User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
   givenPassages    Passage[] @relation("PassageGiver")
   receivedPassages Passage[] @relation("PassageReceiver")
   stories          Story[]
-  reports          Report[]
+  reportsAbout     Report[]  @relation("ReportSubject")
 
   @@index([browserToken])
   @@index([userId])
@@ -242,10 +246,11 @@ model Passage {
   disputed               Boolean           @default(false)
   createdAt              DateTime          @default(now()) @map("created_at")
 
-  token    Token   @relation(fields: [tokenId], references: [id])
-  giver    Holder? @relation("PassageGiver", fields: [giverId], references: [id])
-  receiver Holder  @relation("PassageReceiver", fields: [receiverId], references: [id])
+  token    Token    @relation(fields: [tokenId], references: [id])
+  giver    Holder?  @relation("PassageGiver", fields: [giverId], references: [id])
+  receiver Holder   @relation("PassageReceiver", fields: [receiverId], references: [id])
   stories  Story[]
+  reports  Report[]
 
   @@index([tokenId, date])
   @@map("passages")
@@ -263,10 +268,11 @@ model Story {
   createdAt  DateTime        @default(now()) @map("created_at")
   updatedAt  DateTime        @updatedAt @map("updated_at")
 
-  passage  Passage       @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  passage  Passage        @relation(fields: [passageId], references: [id], onDelete: Cascade)
   author   Holder         @relation(fields: [authorId], references: [id])
   versions StoryVersion[]
   photos   Photo[]
+  reports  Report[]
 
   @@unique([passageId, authorRole])
   @@map("stories")
@@ -340,37 +346,54 @@ model Notification {
 }
 
 model Report {
-  id                 String           @id @default(cuid())
-  targetType         ReportTargetType @map("target_type")
-  targetId           String           @map("target_id")
-  authorId           String?          @map("author_id")
-  email              String
-  browserFingerprint String?          @map("browser_fingerprint")
-  relation           ReporterRelation
-  reason             ReportReason
-  explanation        String
-  status             ReportStatus     @default(OPEN)
-  createdAt          DateTime         @default(now()) @map("created_at")
+  id              String           @id @default(cuid())
+  targetType      ReportTargetType @map("target_type")
+  targetId        String           @map("target_id")
+  storyId         String?          @map("story_id")
+  passageId       String           @map("passage_id")
+  subjectHolderId String           @map("subject_holder_id")
+  reporterUserId  String?          @map("reporter_user_id")
+  reporterKey     String           @map("reporter_key")
+  deviceId        String           @map("device_id")
+  locale          Locale
+  email           String
+  relation        ReporterRelation
+  reason          ReportReason
+  explanation     String
+  status          ReportStatus     @default(OPEN)
+  decisionId      String?          @map("decision_id")
+  resolvedAt      DateTime?        @map("resolved_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
 
-  author    Holder?              @relation(fields: [authorId], references: [id])
-  decisions ModerationDecision[]
+  story         Story?              @relation(fields: [storyId], references: [id], onDelete: SetNull)
+  passage       Passage             @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  subjectHolder Holder              @relation("ReportSubject", fields: [subjectHolderId], references: [id], onDelete: Restrict)
+  reporterUser  User?               @relation(fields: [reporterUserId], references: [id], onDelete: SetNull)
+  decision      ModerationDecision? @relation(fields: [decisionId], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt])
   @@index([targetType, targetId])
+  @@index([reporterKey, createdAt])
+  @@index([deviceId, createdAt])
+  @@index([subjectHolderId])
   @@map("reports")
 }
 
 model ModerationDecision {
-  id        String           @id @default(cuid())
-  reportId  String           @map("report_id")
-  adminId   String           @map("admin_id")
-  action    ModerationAction
-  comment   String?
-  createdAt DateTime         @default(now()) @map("created_at")
+  id          String            @id @default(cuid())
+  adminId     String            @map("admin_id")
+  action      ModerationAction
+  comment     String?
+  targetType  ReportTargetType? @map("target_type")
+  targetId    String?           @map("target_id")
+  tokenCode   String?           @map("token_code")
+  subjectName String?           @map("subject_name")
+  createdAt   DateTime          @default(now()) @map("created_at")
 
-  report Report @relation(fields: [reportId], references: [id])
-  admin  User   @relation(fields: [adminId], references: [id])
+  admin   User     @relation(fields: [adminId], references: [id], onDelete: Restrict)
+  reports Report[]
 
+  @@index([createdAt])
   @@map("moderation_decisions")
 }
 

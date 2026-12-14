@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { DisplayName } from "./display-name";
 
 export type PassageType = "ORIGIN" | "GOOD_DEED" | "SIMPLE_GIFT" | "DROP";
 
@@ -21,10 +22,10 @@ export type PassageView = {
   locationLabel: string;
   lat: number;
   lng: number;
-  /** null: the holder deleted their account (anonymous holder). */
-  receiverName: string | null;
+  /** null: the holder deleted their account (anonymous holder). `{ masked: true }`: pseudonym hidden by moderation. */
+  receiverName: DisplayName;
   /** null when there is no giver, or when the giver is anonymous. */
-  giverName: string | null;
+  giverName: DisplayName;
   /** Content is masked (all stories `{ hidden: true }`) while a passage is disputed. */
   disputed: boolean;
   receiverStory: StoryView | null;
@@ -38,7 +39,7 @@ export type TokenSummary = {
   /** YYYY-MM */
   since: string;
   /** null: the current holder is anonymous. */
-  holderName: string | null;
+  holderName: DisplayName;
   startCity: string;
   currentCity: string;
 };

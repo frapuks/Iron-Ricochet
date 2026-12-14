@@ -47,7 +47,7 @@ export async function getViewer(tokenId: string, identity: ViewerIdentity): Prom
     user || !keyHash
       ? null
       : db.passage.findMany({
-          where: { receiver: { browserToken: keyHash, pseudonym: { not: null } } },
+          where: { receiver: { browserToken: keyHash, pseudonym: { not: null }, pseudonymMasked: false } },
           orderBy: { createdAt: "desc" },
           select: { receiver: { select: { pseudonym: true } } },
         }),
@@ -59,7 +59,9 @@ export async function getViewer(tokenId: string, identity: ViewerIdentity): Prom
   const isCurrentHolder = mine(passages[0]?.receiver ?? null);
   const receivedPassageIds = passages.filter((p) => mine(p.receiver)).map((p) => p.id);
   const knownPseudonym = user
-    ? user.pseudonym
+    ? user.pseudonymMasked
+      ? null
+      : user.pseudonym
     : (known?.[0]?.receiver.pseudonym ?? null);
   return {
     isCurrentHolder,
