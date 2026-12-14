@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -58,9 +59,46 @@ function NavIcon({ name, active }: { name: NavKey; active: boolean }) {
   }
 }
 
-export function BottomNav() {
+export function BottomNav({ hasUnread }: { hasUnread: boolean }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
+  const [unread, setUnread] = useState(hasUnread);
+  const firstRender = useRef(true);
+  const latest = useRef(0);
+
+  // A fresh server render is the truth.
+  const [seenFromServer, setSeenFromServer] = useState(hasUnread);
+  if (seenFromServer !== hasUnread) {
+    setSeenFromServer(hasUnread);
+    setUnread(hasUnread);
+  }
+
+  // Layouts do not re-render on client navigation: check again after each path change and when the tab comes back.
+  useEffect(() => {
+    let active = true;
+    const skip = firstRender.current;
+    firstRender.current = false;
+    const check = async () => {
+      const ticket = ++latest.current;
+      try {
+        const res = await fetch("/api/notifications/unread", { cache: "no-store" });
+        if (!res.ok) return;
+        const body = (await res.json()) as { unread?: unknown };
+        if (active && ticket === latest.current && typeof body.unread === "boolean") setUnread(body.unread);
+      } catch {
+        // Keep the last known state.
+      }
+    };
+    if (!skip) void check();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [pathname]);
 
   return (
     <nav
@@ -85,9 +123,18 @@ export function BottomNav() {
                 <NavIcon name={item.key} active={active} />
               </span>
             ) : (
-              <NavIcon name={item.key} active={active} />
+              <span className="relative">
+                <NavIcon name={item.key} active={active} />
+                {item.key === "notifications" && unread && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-0.5 size-[9px] rounded-full border-2 border-white bg-[#A13923] box-content"
+                  />
+                )}
+              </span>
             )}
             {t(item.key)}
+            {item.key === "notifications" && unread && <span className="sr-only">{t("unreadHint")}</span>}
           </Link>
         );
       })}

@@ -5,7 +5,8 @@
     "tokens": "My tokens",
     "scan": "Scan",
     "notifications": "Notifications",
-    "account": "Account"
+    "account": "Account",
+    "unreadHint": ", new notifications"
   },
   "header": {
     "language": "Language",
@@ -41,7 +42,19 @@
     "title": "Scan a token"
   },
   "notifications": {
-    "title": "Notifications"
+    "title": "Notifications",
+    "newPassage": "Your token {code} just arrived in {city}.",
+    "newPassageNoCity": "Your token {code} made a new passage.",
+    "giverVersion": "{name} added their version of your passage.",
+    "storyHidden": "Your story was hidden by moderation.",
+    "reportResolved": "Your report has been handled.",
+    "readAll": "Mark all as read",
+    "unread": "Unread",
+    "justNow": "just now",
+    "empty": "Nothing new for now.",
+    "loggedOut": "Log in to follow the news of your tokens.",
+    "login": "Log in",
+    "signup": "Create an account"
   },
   "account": {
     "title": "My account",

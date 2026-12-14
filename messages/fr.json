@@ -5,7 +5,8 @@
     "tokens": "Mes jetons",
     "scan": "Scanner",
     "notifications": "Notifications",
-    "account": "Compte"
+    "account": "Compte",
+    "unreadHint": ", nouvelles notifications"
   },
   "header": {
     "language": "Langue",
@@ -41,7 +42,19 @@
     "title": "Scanner un jeton"
   },
   "notifications": {
-    "title": "Notifications"
+    "title": "Notifications",
+    "newPassage": "Ton jeton {code} vient d’arriver à {city}.",
+    "newPassageNoCity": "Ton jeton {code} a fait un nouveau passage.",
+    "giverVersion": "{name} a ajouté sa version sur ton passage.",
+    "storyHidden": "Ton récit a été masqué par la modération.",
+    "reportResolved": "Ton signalement a été traité.",
+    "readAll": "Tout marquer lu",
+    "unread": "Non lue",
+    "justNow": "à l’instant",
+    "empty": "Rien de nouveau pour l’instant.",
+    "loggedOut": "Connecte-toi pour suivre les nouvelles de tes jetons.",
+    "login": "Me connecter",
+    "signup": "Créer un compte"
   },
   "account": {
     "title": "Mon compte",
