@@ -213,7 +213,7 @@ model EmailToken {
 model Holder {
   id           String  @id @default(cuid())
   userId       String? @map("user_id")
-  pseudonym    String
+  pseudonym    String?
   browserToken String? @map("browser_token")
 
   user             User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -303,7 +303,7 @@ model TokenSubscription {
   push    Boolean @default(false)
   email   Boolean @default(false)
 
-  user  User  @relation(fields: [userId], references: [id])
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   token Token @relation(fields: [tokenId], references: [id])
 
   @@unique([userId, tokenId])
@@ -319,7 +319,7 @@ model PushSubscription {
   device    String?
   createdAt DateTime @default(now()) @map("created_at")
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("push_subscriptions")
 }
@@ -333,7 +333,7 @@ model Notification {
   read       Boolean          @default(false)
   createdAt  DateTime         @default(now()) @map("created_at")
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, read])
   @@map("notifications")

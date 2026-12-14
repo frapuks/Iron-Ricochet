@@ -20,9 +20,11 @@ export function TokenSummary({ summary, showHolder = true }: { summary: Summary;
           aria-hidden="true"
           className="flex size-[26px] items-center justify-center rounded-full bg-[#BBEED0] text-xs font-bold text-[#204F3A]"
         >
-          {Array.from(summary.holderName)[0]?.toUpperCase()}
+          {summary.holderName ? Array.from(summary.holderName)[0]?.toUpperCase() : null}
         </span>
-        {t.rich("heldBy", {
+        {summary.holderName == null
+          ? t.rich("heldByAnonymous", { strong: (chunks) => <strong className="font-semibold">{chunks}</strong> })
+          : t.rich("heldBy", {
           name: summary.holderName,
           strong: (chunks) => <strong className="font-semibold">{chunks}</strong>,
         })}

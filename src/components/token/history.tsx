@@ -43,6 +43,7 @@ function PassageCard({
   mine?: boolean;
   editableStoryIds: string[];
 }) {
+  const tt = useTranslations("token");
   const ta = useTranslations("token.addVersion");
   const t = useTranslations("token.history");
   const format = useFormatter();
@@ -64,7 +65,7 @@ function PassageCard({
   return (
     <article className={`flex min-w-0 flex-1 flex-col gap-2.5 rounded-3xl p-[18px] ${tone}`}>
       <div className="flex items-center gap-2">
-        <span className="font-serif text-[21px]">{passage.receiverName}</span>
+        <span className="font-serif text-[21px]">{passage.receiverName ?? tt("anonymous")}</span>
         {mine && (
           <span className="rounded-full bg-[#FCF2EC] px-2.5 py-[3px] text-xs font-semibold text-[#842410]">{t("you")}</span>
         )}
@@ -87,7 +88,7 @@ function PassageCard({
       {passage.giverStory && (
         <div className="rounded-2xl bg-[#FCF2EC] px-3.5 py-3">
           <span className="text-[13px] font-semibold text-[#842410]">
-            {t("giverNote", { name: passage.giverName ?? "" })}
+            {passage.giverName == null ? t("giverNoteAnonymous") : t("giverNote", { name: passage.giverName })}
           </span>
           <div className="mt-1">
             <StoryText story={passage.giverStory} className="font-serif text-[15px] leading-[23px] italic" />
@@ -98,7 +99,9 @@ function PassageCard({
       )}
       {addVersionHref && (
         <div className="flex flex-col gap-2.5 rounded-2xl border-[1.5px] border-dashed border-[#DEC0B9] p-3.5">
-          <p className="text-sm leading-[21px] text-ink-muted">{ta("hint", { name: passage.receiverName })}</p>
+          <p className="text-sm leading-[21px] text-ink-muted">
+            {passage.receiverName == null ? ta("hintAnonymous") : ta("hint", { name: passage.receiverName })}
+          </p>
           <Button asChild variant="soft" size="sm" className="h-11 self-start border-[1.5px] border-primary bg-white">
             <Link href={addVersionHref}>{ta("cta")}</Link>
           </Button>

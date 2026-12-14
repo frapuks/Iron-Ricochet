@@ -158,7 +158,7 @@ export type AttachableHolder = { holderId: string; pseudonym: string; code: stri
 
 export async function listAttachableHolders(keyHash: string): Promise<AttachableHolder[]> {
   const holders = await db.holder.findMany({
-    where: { browserToken: keyHash, userId: null },
+    where: { browserToken: keyHash, userId: null, pseudonym: { not: null } },
     include: {
       receivedPassages: {
         orderBy: [{ date: "desc" }, { createdAt: "desc" }],
@@ -168,7 +168,7 @@ export async function listAttachableHolders(keyHash: string): Promise<Attachable
     },
   });
   return holders
-    .filter((h) => h.pseudonym != null && h.receivedPassages.length > 0)
+    .flatMap((h) => (h.pseudonym != null && h.receivedPassages.length > 0 ? [{ ...h, pseudonym: h.pseudonym }] : []))
     .sort((a, b) => {
       const pa = a.receivedPassages[0];
       const pb = b.receivedPassages[0];

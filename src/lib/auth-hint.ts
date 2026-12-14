@@ -44,3 +44,13 @@ export function changePasswordMissing(state: { currentOk: boolean; newOk: boolea
   if (!state.newOk) missing.push("newPassword");
   return missing;
 }
+
+export type DeleteAccountMissing = "deleteMode" | "deletePassword";
+
+/** What is still missing before the account can be deleted, in display order. */
+export function deleteAccountMissing(state: { modeOk: boolean; passwordOk: boolean }): DeleteAccountMissing[] {
+  const missing: DeleteAccountMissing[] = [];
+  if (!state.modeOk) missing.push("deleteMode");
+  if (!state.passwordOk) missing.push("deletePassword");
+  return missing;
+}

@@ -59,3 +59,10 @@ export const changePasswordSchema = z.object({
 
 export type ChangeEmailInput = z.input<typeof changeEmailSchema>;
 export type ChangePasswordInput = z.input<typeof changePasswordSchema>;
+
+export const deleteAccountSchema = z.object({
+  mode: z.enum(["erase", "keepAnonymous"]),
+  currentPassword: z.string().min(1).max(PASSWORD_MAX),
+});
+
+export type DeleteAccountInput = z.input<typeof deleteAccountSchema>;

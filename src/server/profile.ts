@@ -30,7 +30,7 @@ export async function setUserLocale(userId: string, locale: Locale): Promise<voi
 }
 
 /** Checks the current password; a wrong one counts as a failed login for that account. */
-async function checkCurrentPassword(
+export async function checkCurrentPassword(
   user: { email: string; passwordHash: string },
   password: string,
   now: Date,

@@ -21,7 +21,9 @@ export type PassageView = {
   locationLabel: string;
   lat: number;
   lng: number;
-  receiverName: string;
+  /** null: the holder deleted their account (anonymous holder). */
+  receiverName: string | null;
+  /** null when there is no giver, or when the giver is anonymous. */
   giverName: string | null;
   /** Content is masked (all stories `{ hidden: true }`) while a passage is disputed. */
   disputed: boolean;
@@ -35,7 +37,8 @@ export type TokenSummary = {
   cities: number;
   /** YYYY-MM */
   since: string;
-  holderName: string;
+  /** null: the current holder is anonymous. */
+  holderName: string | null;
   startCity: string;
   currentCity: string;
 };

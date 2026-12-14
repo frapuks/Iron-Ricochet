@@ -83,19 +83,35 @@
     "missing": {
       "newEmail": "enter your new email",
       "currentPassword": "enter your current password",
-      "newPassword": "choose a new password of at least 8 characters"
+      "newPassword": "choose a new password of at least 8 characters",
+      "deleteMode": "choose what happens to your stories",
+      "deletePassword": "enter your password"
     },
     "errors": {
       "wrongPassword": "Wrong password.",
       "sameEmail": "That's already your address.",
-      "invalid": "Check the fields and try again."
+      "invalid": "Check the fields and try again.",
+      "admin": "An admin account cannot be deleted here."
     },
     "confirmEmail": {
       "ok": "Your email address has been changed.",
       "invalid": "This link is no longer valid.",
       "emailTaken": "This address is already used by another account.",
       "account": "My account"
-    }
+    },
+    "deleteAccount": "Delete my account",
+    "deleteQuestion": "What happens to your stories?",
+    "deleteMode": {
+      "erase": "Erase everything",
+      "keepAnonymous": "Keep them without my name"
+    },
+    "deleteConsequence": {
+      "erase": "Your stories will be erased. Your passages will stay, under the name \"An anonymous holder\".",
+      "keepAnonymous": "Your stories will stay, under the name \"An anonymous holder\"."
+    },
+    "deletePassword": "Your password",
+    "deleteSubmit": "Permanently delete my account",
+    "deleteHint": "To delete your account: {items}."
   },
   "common": {
     "comingSoon": "Coming soon."
@@ -147,7 +163,8 @@
       "showPrevious": "{count, plural, one {Show the previous stop} other {Show the # previous stops}}",
       "you": "You",
       "editedOn": "edited on {date}",
-      "editStory": "Edit my story"
+      "editStory": "Edit my story",
+      "giverNoteAnonymous": "A word from an anonymous holder, who gave the token"
     },
     "notFound": {
       "title": "Token not found",
@@ -185,9 +202,12 @@
     },
     "addVersion": {
       "hint": "You gave this token to {name}. Tell this moment from your side.",
-      "cta": "Add my version"
+      "cta": "Add my version",
+      "hintAnonymous": "You gave this token to an anonymous holder. Tell this moment from your side."
     },
-    "accountInvite": "Create an account to be told about the next passages"
+    "accountInvite": "Create an account to be told about the next passages",
+    "anonymous": "An anonymous holder",
+    "heldByAnonymous": "Held by <strong>an anonymous holder</strong>"
   },
   "lookup": {
     "label": "I have a token",

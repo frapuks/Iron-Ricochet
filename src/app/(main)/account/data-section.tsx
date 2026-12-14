@@ -3,6 +3,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { logoutAction } from "./actions";
+import { DeleteAccount } from "./delete-account";
 
 export async function DataSection() {
   const t = await getTranslations("account");
@@ -17,7 +18,7 @@ export async function DataSection() {
           {t("logout")}
         </Button>
       </form>
-      {/* « Supprimer mon compte »: Task 10 adds the deletion block here. */}
+      <DeleteAccount />
     </section>
   );
 }

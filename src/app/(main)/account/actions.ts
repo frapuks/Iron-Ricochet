@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { deleteAccountSchema, type DeleteAccountInput } from "@/lib/auth-input";
 import { claimInputSchema } from "@/lib/story-input";
+import { deleteAccountWithPassword } from "@/server/account-deletion";
 import { sendVerificationEmail } from "@/server/accounts";
 import { endSession, getCurrentUser } from "@/server/current-user";
 import { updatePseudonym } from "@/server/profile";
@@ -31,4 +33,15 @@ export async function resendVerificationAction(): Promise<{ sent: true }> {
     console.error("Could not resend the verification email", e);
   }
   return { sent: true };
+}
+
+export async function deleteAccountAction(input: DeleteAccountInput): Promise<{ error: "invalid" | "wrongPassword" | "admin" }> {
+  const parsed = deleteAccountSchema.safeParse(input);
+  if (!parsed.success) return { error: "invalid" };
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=%2Faccount");
+  const result = await deleteAccountWithPassword(user.id, parsed.data.currentPassword, parsed.data.mode);
+  if (!result.ok) return { error: result.reason };
+  await endSession();
+  redirect("/");
 }

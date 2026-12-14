@@ -166,3 +166,34 @@ describe.skipIf(!run)("token view", () => {
     expect(json).not.toContain("SECRET-DISPUTED-GIVER");
   });
 });
+
+describe.skipIf(!run)("token view with anonymous holders", () => {
+  it("shows a null name for an anonymised holder, in the passage and in the summary", async () => {
+    const batch = await db.batch.create({ data: { name: "view-anon-test", quantity: 0 } });
+    const code = generateTokenCode();
+    const t = await db.token.create({ data: { code, batchId: batch.id } });
+    const h = await db.holder.create({ data: { pseudonym: null } });
+    await db.passage.create({
+      data: {
+        tokenId: t.id,
+        receiverId: h.id,
+        type: "ORIGIN",
+        date: new Date("2026-01-01T00:00:00Z"),
+        lat: 45,
+        lng: 4,
+        locationPrecision: "CITY",
+        locationLabel: "Lyon",
+      },
+    });
+    try {
+      const view = await getTokenView(code);
+      expect(view!.passages[0].receiverName).toBeNull();
+      expect(view!.summary!.holderName).toBeNull();
+    } finally {
+      await db.passage.deleteMany({ where: { tokenId: t.id } });
+      await db.token.delete({ where: { id: t.id } });
+      await db.holder.delete({ where: { id: h.id } });
+      await db.batch.delete({ where: { id: batch.id } });
+    }
+  });
+});

@@ -83,19 +83,35 @@
     "missing": {
       "newEmail": "indique ton nouvel email",
       "currentPassword": "indique ton mot de passe actuel",
-      "newPassword": "choisis un nouveau mot de passe d'au moins 8 caractères"
+      "newPassword": "choisis un nouveau mot de passe d'au moins 8 caractères",
+      "deleteMode": "choisis ce que deviennent tes récits",
+      "deletePassword": "indique ton mot de passe"
     },
     "errors": {
       "wrongPassword": "Mot de passe incorrect.",
       "sameEmail": "C'est déjà ton adresse.",
-      "invalid": "Vérifie les champs et réessaie."
+      "invalid": "Vérifie les champs et réessaie.",
+      "admin": "Un compte admin ne peut pas être supprimé ici."
     },
     "confirmEmail": {
       "ok": "Ton adresse email a été changée.",
       "invalid": "Ce lien n'est plus valable.",
       "emailTaken": "Cette adresse est déjà utilisée par un autre compte.",
       "account": "Mon compte"
-    }
+    },
+    "deleteAccount": "Supprimer mon compte",
+    "deleteQuestion": "Que deviennent tes récits ?",
+    "deleteMode": {
+      "erase": "Tout effacer",
+      "keepAnonymous": "Les garder sans mon nom"
+    },
+    "deleteConsequence": {
+      "erase": "Tes récits seront effacés. Tes passages resteront, au nom d'« Un détenteur anonyme ».",
+      "keepAnonymous": "Tes récits resteront, au nom d'« Un détenteur anonyme »."
+    },
+    "deletePassword": "Ton mot de passe",
+    "deleteSubmit": "Supprimer définitivement mon compte",
+    "deleteHint": "Pour supprimer ton compte : {items}."
   },
   "common": {
     "comingSoon": "Bientôt ici."
@@ -147,7 +163,8 @@
       "showPrevious": "{count, plural, one {Voir le passage précédent} other {Voir les # passages précédents}}",
       "you": "Toi",
       "editedOn": "modifié le {date}",
-      "editStory": "Modifier mon récit"
+      "editStory": "Modifier mon récit",
+      "giverNoteAnonymous": "Le mot d'un détenteur anonyme, qui a donné le jeton"
     },
     "notFound": {
       "title": "Jeton introuvable",
@@ -185,9 +202,12 @@
     },
     "addVersion": {
       "hint": "Tu as donné ce jeton à {name}. Raconte ce moment de ton côté.",
-      "cta": "Ajouter ma version"
+      "cta": "Ajouter ma version",
+      "hintAnonymous": "Tu as donné ce jeton à un détenteur anonyme. Raconte ce moment de ton côté."
     },
-    "accountInvite": "Crée un compte pour être prévenu des prochains passages"
+    "accountInvite": "Crée un compte pour être prévenu des prochains passages",
+    "anonymous": "Un détenteur anonyme",
+    "heldByAnonymous": "Détenu par <strong>un détenteur anonyme</strong>"
   },
   "lookup": {
     "label": "J'ai un jeton",
