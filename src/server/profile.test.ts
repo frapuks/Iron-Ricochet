@@ -31,6 +31,7 @@ describe.skipIf(!run)("profile", () => {
   const holderIds: string[] = [];
   let batchId = "";
   const codes: string[] = [];
+  const reportIds: string[] = [];
 
   async function mkUser(n: string, password = "old password 1") {
     const u = await db.user.create({
@@ -69,6 +70,7 @@ describe.skipIf(!run)("profile", () => {
   });
 
   afterAll(async () => {
+    await db.report.deleteMany({ where: { id: { in: reportIds } } });
     await db.story.deleteMany({ where: { author: { id: { in: holderIds } } } });
     await db.tokenSubscription.deleteMany({ where: { userId: { in: userIds } } });
     await db.passage.deleteMany({ where: { token: { batchId: batchId || "none" } } });
@@ -285,21 +287,41 @@ describe.skipIf(!run)("profile", () => {
     });
   });
 
-  it("buildAccountExport never exports a masked pseudonym", async () => {
+  it("buildAccountExport gives the owner their stored pseudonyms, flags the mask, and lists notifications, devices and reports", async () => {
     const u = await mkUser("exm");
-    await db.user.update({ where: { id: u.id }, data: { pseudonym: "OwnBadName", pseudonymMasked: true } });
-    const mine = await mkHolder(u.id, "OwnBadName");
+    await db.user.update({ where: { id: u.id }, data: { pseudonym: `Bad${salt}`, pseudonymMasked: true } });
+    const mine = await mkHolder(u.id, `Bad${salt}`);
     await db.holder.update({ where: { id: mine.id }, data: { pseudonymMasked: true } });
-    const stranger = await mkHolder(null, "StrangerBad");
+    const stranger = await mkHolder(null, `StrangerBad${salt}`);
     await db.holder.update({ where: { id: stranger.id }, data: { pseudonymMasked: true } });
     const t = await mkToken();
-    await db.passage.create({ data: passageData(t.id, mine.id, stranger.id, "GOOD_DEED") });
+    const passage = await db.passage.create({ data: passageData(t.id, mine.id, stranger.id, "GOOD_DEED") });
+    await db.notification.create({ data: { userId: u.id, type: "NEW_PASSAGE", targetType: "PASSAGE", targetId: passage.id } });
+    const device = await db.pushSubscription.create({
+      data: { userId: u.id, endpoint: `https://fcm.googleapis.com/fcm/send/${salt}`, p256dh: `p256-${salt}`, auth: `auth-${salt}` },
+    });
+    const report = await db.report.create({
+      data: {
+        targetType: "STORY", targetId: passage.id, passageId: passage.id, subjectHolderId: stranger.id,
+        reporterKey: `u:${u.id}`, reporterUserId: u.id, deviceId: `dev-${salt}`, locale: "fr", email: u.email,
+        relation: "SCAN", reason: "OTHER", explanation: `Filed text ${salt}`,
+      },
+    });
+    reportIds.push(report.id);
     const data = await buildAccountExport(u.id);
-    expect(data.profile).toMatchObject({ pseudonym: null, pseudonymMasked: true });
-    expect(data.passages[0]).toMatchObject({ pseudonym: null, pseudonymMasked: true });
+    expect(data.profile).toMatchObject({ pseudonym: `Bad${salt}`, pseudonymMasked: true });
+    expect(data.passages[0]).toMatchObject({ pseudonym: `Bad${salt}`, pseudonymMasked: true });
+    expect(data.notifications).toHaveLength(1);
+    expect(data.notifications[0]).toMatchObject({ type: "NEW_PASSAGE", read: false });
+    expect(data.pushDevices).toEqual([{ service: "fcm.googleapis.com", createdAt: device.createdAt.toISOString() }]);
+    expect(data.reports).toHaveLength(1);
+    expect(data.reports[0]).toMatchObject({ explanation: `Filed text ${salt}`, reason: "OTHER", status: "OPEN", email: u.email });
     const json = JSON.stringify(data);
-    expect(json).not.toContain("OwnBadName");
-    expect(json).not.toContain("StrangerBad");
+    // Someone else's masked pseudonym stays out; the device keys and the full endpoint never leave the server.
+    expect(json).not.toContain(`StrangerBad${salt}`);
+    expect(json).not.toContain("/fcm/send/");
+    expect(json).not.toContain(`p256-${salt}`);
+    expect(json).not.toContain(`auth-${salt}`);
   });
 
   it("buildAccountExport lists profile, passages and stories without secrets", async () => {

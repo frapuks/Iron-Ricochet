@@ -171,11 +171,12 @@ export async function changePassword(
 
 export type AccountExport = {
   exportedAt: string;
-  profile: { email: string; pseudonym: string | null; pseudonymMasked: boolean; locale: Locale; emailVerified: boolean; createdAt: string };
+  /** The stored pseudonym, even when moderation masked it: it is the owner's own data. */
+  profile: { email: string; pseudonym: string; pseudonymMasked: boolean; locale: Locale; emailVerified: boolean; createdAt: string };
   passages: {
     token: string;
     role: "receiver" | "giver";
-    /** The pseudonym the passage was published under on the user's side. Null when anonymous or masked by moderation. */
+    /** The pseudonym the passage was published under on the user's side, as stored (even when masked). Null when anonymous. */
     pseudonym: string | null;
     pseudonymMasked: boolean;
     type: string;
@@ -188,6 +189,12 @@ export type AccountExport = {
     tokenOfTheMonthConsent?: boolean;
   }[];
   alerts: { code: string; push: boolean; email: boolean }[];
+  /** Oldest first. */
+  notifications: { type: string; read: boolean; createdAt: string }[];
+  /** Only the push service host: never the keys or the full endpoint. */
+  pushDevices: { service: string; createdAt: string }[];
+  /** The reports this account filed. */
+  reports: { reason: string; explanation: string; status: string; email: string; createdAt: string }[];
   stories: {
     token: string;
     role: string;
@@ -203,7 +210,7 @@ export type AccountExport = {
 /** Everything the account owns, as plain data: no hashes, no browser keys. */
 export async function buildAccountExport(userId: string, now: Date = new Date()): Promise<AccountExport> {
   const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
-  const [passages, stories, alerts] = await Promise.all([
+  const [passages, stories, alerts, notifications, devices, reports] = await Promise.all([
     db.passage.findMany({
       where: { OR: [{ receiver: { userId } }, { giver: { userId } }] },
       orderBy: [{ date: "asc" }, { createdAt: "asc" }],
@@ -226,12 +233,27 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
       select: { push: true, email: true, token: { select: { code: true } } },
       orderBy: { token: { code: "asc" } },
     }),
+    db.notification.findMany({
+      where: { userId },
+      select: { type: true, read: true, createdAt: true },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    }),
+    db.pushSubscription.findMany({
+      where: { userId },
+      select: { endpoint: true, createdAt: true },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    }),
+    db.report.findMany({
+      where: { reporterUserId: userId },
+      select: { reason: true, explanation: true, status: true, email: true, createdAt: true },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    }),
   ]);
   return {
     exportedAt: now.toISOString(),
     profile: {
       email: user.email,
-      pseudonym: user.pseudonymMasked ? null : user.pseudonym,
+      pseudonym: user.pseudonym,
       pseudonymMasked: user.pseudonymMasked,
       locale: user.locale,
       emailVerified: user.emailVerified,
@@ -243,7 +265,7 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
       return {
         token: p.token.code,
         role: received ? "receiver" : "giver",
-        pseudonym: own?.pseudonymMasked ? null : (own?.pseudonym ?? null),
+        pseudonym: own?.pseudonym ?? null,
         pseudonymMasked: own?.pseudonymMasked ?? false,
         type: p.type,
         date: p.date.toISOString().slice(0, 10),
@@ -255,6 +277,15 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
       };
     }),
     alerts: alerts.map((a) => ({ code: a.token.code, push: a.push, email: a.email })),
+    notifications: notifications.map((n) => ({ type: n.type, read: n.read, createdAt: n.createdAt.toISOString() })),
+    pushDevices: devices.map((d) => ({ service: new URL(d.endpoint).hostname, createdAt: d.createdAt.toISOString() })),
+    reports: reports.map((r) => ({
+      reason: r.reason,
+      explanation: r.explanation,
+      status: r.status,
+      email: r.email,
+      createdAt: r.createdAt.toISOString(),
+    })),
     stories: stories.map((s) => ({
       token: s.passage.token.code,
       role: s.authorRole,

@@ -126,6 +126,7 @@
       "sameEmail": "C'est déjà ton adresse.",
       "invalid": "Vérifie les champs et réessaie.",
       "admin": "Un compte admin ne peut pas être supprimé ici.",
+      "busy": "La suppression n’a pas pu aboutir. Réessaie dans un instant.",
       "samePseudonym": "Choisis un pseudo différent."
     },
     "confirmEmail": {

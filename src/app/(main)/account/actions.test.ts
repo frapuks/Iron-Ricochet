@@ -19,6 +19,8 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+import { Prisma } from "@/generated/prisma/client";
+
 const { deleteAccountAction, logoutAction, updatePseudonymAction } = await import("./actions");
 const input = { mode: "erase" as const, currentPassword: "secret pass" };
 
@@ -55,6 +57,17 @@ describe("deleteAccountAction", () => {
   it("returns admin", async () => {
     h.deleteAccountWithPassword.mockResolvedValue({ ok: false, reason: "admin" });
     expect(await deleteAccountAction(input)).toEqual({ error: "admin" });
+  });
+
+  it("returns busy and keeps the session when the account is busy, so the user can retry", async () => {
+    h.deleteAccountWithPassword.mockRejectedValue(new Prisma.PrismaClientKnownRequestError("x", { code: "P2028", clientVersion: "test" }));
+    expect(await deleteAccountAction(input)).toEqual({ error: "busy" });
+    expect(h.endSession).not.toHaveBeenCalled();
+  });
+
+  it("still throws errors that are not busy errors", async () => {
+    h.deleteAccountWithPassword.mockRejectedValue(new Error("boom"));
+    await expect(deleteAccountAction(input)).rejects.toThrow("boom");
   });
 
   it("ends the session and redirects home on success", async () => {

@@ -126,6 +126,7 @@
       "sameEmail": "That's already your address.",
       "invalid": "Check the fields and try again.",
       "admin": "An admin account cannot be deleted here.",
+      "busy": "The deletion could not go through. Try again in a moment.",
       "samePseudonym": "Choose a different pseudonym."
     },
     "confirmEmail": {

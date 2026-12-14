@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { deleteAccountSchema, type DeleteAccountInput } from "@/lib/auth-input";
 import { claimInputSchema } from "@/lib/story-input";
+import { isBusyError } from "@/server/busy-error";
 import { deleteAccountWithPassword } from "@/server/account-deletion";
 import { sendVerificationEmail } from "@/server/accounts";
 import { endSession, getCurrentUser } from "@/server/current-user";
@@ -53,12 +54,19 @@ export async function resendVerificationAction(): Promise<{ sent: true }> {
   return { sent: true };
 }
 
-export async function deleteAccountAction(input: DeleteAccountInput): Promise<{ error: "invalid" | "wrongPassword" | "throttled" | "admin" }> {
+export async function deleteAccountAction(input: DeleteAccountInput): Promise<{ error: "invalid" | "wrongPassword" | "throttled" | "admin" | "busy" }> {
   const parsed = deleteAccountSchema.safeParse(input);
   if (!parsed.success) return { error: "invalid" };
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=%2Faccount");
-  const result = await deleteAccountWithPassword(user.id, parsed.data.currentPassword, parsed.data.mode);
+  let result;
+  try {
+    result = await deleteAccountWithPassword(user.id, parsed.data.currentPassword, parsed.data.mode);
+  } catch (e) {
+    // The account is busy (a lock or a timeout): nothing was deleted, so the user can simply try again.
+    if (isBusyError(e)) return { error: "busy" };
+    throw e;
+  }
   if (!result.ok) return { error: result.reason };
   await endSession();
   redirect("/");
