@@ -19,6 +19,7 @@ vi.mock("@/app/(main)/tokens/actions", () => ({
   removePushDeviceAction: (...a: unknown[]) => removePushDeviceAction(...a),
   savePushDeviceAction: (...a: unknown[]) => savePushDeviceAction(...a),
 }));
+let env: PushEnv;
 const READY: PushEnv = {
   userAgent: "Chrome",
   platform: "Linux",
@@ -30,7 +31,7 @@ const READY: PushEnv = {
 };
 vi.mock("@/lib/push-support", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/push-support")>()),
-  readPushEnv: () => READY,
+  readPushEnv: () => env,
 }));
 
 import { NotificationsSection } from "./notifications-section";
@@ -48,6 +49,8 @@ describe("NotificationsSection", () => {
     unsubscribeThisDevice.mockReset();
     currentPushSubscription.mockReset();
     removePushDeviceAction.mockReset();
+    subscribeThisDevice.mockReset();
+    env = READY;
   });
   afterEach(cleanup);
 
@@ -73,5 +76,19 @@ describe("NotificationsSection", () => {
     currentPushSubscription.mockResolvedValue(null);
     view("KEY");
     expect(await screen.findByRole("button", { name: "Activer" })).toBeInTheDocument();
+  });
+
+  it("says once that notifications are blocked after a denied prompt", async () => {
+    currentPushSubscription.mockResolvedValue(null);
+    subscribeThisDevice.mockImplementation(async () => {
+      env = { ...READY, permission: "denied" };
+      return "denied";
+    });
+    const user = userEvent.setup();
+    view("KEY");
+    await user.click(await screen.findByRole("button", { name: "Activer" }));
+    expect(
+      screen.getAllByText("Les notifications sont bloquées pour ce site dans les réglages de ton navigateur."),
+    ).toHaveLength(1);
   });
 });

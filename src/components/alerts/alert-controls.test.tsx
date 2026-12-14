@@ -144,4 +144,38 @@ describe("AlertControls", () => {
     expect(await screen.findByRole("switch", { name: "Notification sur ce téléphone" })).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Email" })).toBeInTheDocument();
   });
+
+  it("restores the state and says so when the action throws", async () => {
+    setTokenAlertAction.mockRejectedValue(new Error("network"));
+    const user = userEvent.setup();
+    view({ initial: { push: false, email: false } });
+    await user.click(screen.getByRole("button", { name: "Email" }));
+    expect(screen.getByRole("button", { name: "Email" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Email" })).toBeEnabled();
+    expect(screen.getByText("Le réglage n’a pas pu être enregistré. Réessaie.")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["denied", { ...READY, permission: "denied" as const }, "Les notifications sont bloquées pour ce site dans les réglages de ton navigateur."],
+    ["unsupported", { ...READY, hasPushManager: false }, "Ce navigateur ne peut pas recevoir de notifications."],
+  ])("disables Notification with one reason line when push is %s", async (_, blocked, reason) => {
+    env = blocked;
+    view();
+    expect(await screen.findByRole("button", { name: "Notification" })).toBeDisabled();
+    expect(screen.getAllByText(reason)).toHaveLength(1);
+  });
+
+  it("leaves the push reason to the page when reasons is off", async () => {
+    env = { ...READY, permission: "denied" };
+    view({ reasons: false });
+    expect(await screen.findByRole("button", { name: "Notification" })).toBeDisabled();
+    expect(screen.queryByText("Les notifications sont bloquées pour ce site dans les réglages de ton navigateur.")).toBeNull();
+  });
+
+  it("leaves the home-screen help to the page when reasons is off", async () => {
+    env = { ...READY, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)", platform: "iPhone" };
+    view({ reasons: false });
+    expect(await screen.findByRole("button", { name: "Email" })).toBeInTheDocument();
+    expect(screen.queryByText("Ajoute le site à ton écran d'accueil pour recevoir les notifications")).toBeNull();
+  });
 });

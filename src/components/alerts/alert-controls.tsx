@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { subscribeThisDevice } from "@/lib/push-client";
 import { usePushSupport } from "@/lib/use-push-support";
 import { cn } from "@/lib/utils";
+import { pushReasonKey } from "./push-support-line";
 import type { TokenAlerts } from "@/server/alerts";
 
 type Channel = "push" | "email";
@@ -19,6 +20,7 @@ type Props = {
   pushPublicKey: string | null;
   emailVerified: boolean;
   variant: "pills" | "switches";
+  /** Off when the page says the push and email reasons once for several cards. */
   reasons?: boolean;
 };
 
@@ -96,21 +98,16 @@ export function AlertControls({ code, initial, pushPublicKey, emailVerified, var
   const emailBlocked = !emailVerified && !alerts.email;
   const emailDisabled = pending || emailBlocked;
 
-  const pushReason: string | null =
-    alerts.push || support === null || support === "ready"
-      ? null
-      : support === "iosNeedsInstall"
-        ? t("iosHelp")
-        : support === "denied"
-          ? t("denied")
-          : t("unsupported");
+  const reasonKey = alerts.push ? null : pushReasonKey(support);
+  // With reasons off, the page says it once above its cards (PushSupportLine).
+  const pushReason = reasons && showPush && reasonKey !== null ? t(reasonKey) : null;
   const showPushControl = showPush && support !== null && (support !== "iosNeedsInstall" || alerts.push);
 
   const lines = [
     notice === "denied" ? t("denied") : null,
     notice === "error" ? t("error") : null,
     // After a denial the support line would repeat the same sentence.
-    notice === "denied" && support === "denied" ? null : showPush ? pushReason : null,
+    notice === "denied" && support === "denied" ? null : pushReason,
   ].filter((l): l is string => l !== null);
   const emailLine = reasons && emailBlocked;
 

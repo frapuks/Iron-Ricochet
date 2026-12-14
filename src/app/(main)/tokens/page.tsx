@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { PushSupportLine } from "@/components/alerts/push-support-line";
 import { MyTokenCardView } from "@/components/token/my-token-card";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -81,6 +82,7 @@ export default async function Page() {
               </Link>
             </p>
           )}
+          <PushSupportLine pushPublicKey={pushPublicKey} />
           {past.map((c) => (
             <MyTokenCardView
               key={c.code}

@@ -38,6 +38,8 @@ export function NotificationsSection({ pushPublicKey }: { pushPublicKey: string 
       const saved = await savePushDeviceAction(device);
       if ("error" in saved) return setError("error");
       setOn(true);
+    } catch {
+      setError("error");
     } finally {
       setPending(false);
     }
@@ -66,6 +68,9 @@ export function NotificationsSection({ pushPublicKey }: { pushPublicKey: string 
           ? ta("denied")
           : null;
   const usable = support === "ready" || (support !== null && on === true);
+  const errorLine = error === "denied" ? ta("denied") : error === "error" ? ta("error") : null;
+  // After a denied prompt the browser reports "denied" too: the reason line already says it.
+  const showError = errorLine !== null && (usable || errorLine !== reason);
 
   return (
     <section className="flex flex-col gap-3 rounded-[28px] border border-card-line bg-white p-[22px] shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]">
@@ -88,9 +93,9 @@ export function NotificationsSection({ pushPublicKey }: { pushPublicKey: string 
           ) : (
             reason && <p className="text-[13px] leading-5 text-ink-muted">{reason}</p>
           )}
-          {error && (
+          {showError && (
             <p role="status" className="text-[13px] leading-5 text-ink-muted">
-              {error === "denied" ? ta("denied") : ta("error")}
+              {errorLine}
             </p>
           )}
         </>
