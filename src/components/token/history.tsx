@@ -12,14 +12,36 @@ function StoryText({ story, className }: { story: StoryView; className: string }
   return <p lang={story.language} className={`${className} whitespace-pre-line`}>{t("quote", { text: story.text })}</p>;
 }
 
+function EditedNote({ story }: { story: StoryView }) {
+  const t = useTranslations("token.history");
+  const format = useFormatter();
+  if (story.hidden || !story.editedAt) return null;
+  const date = format.dateTime(new Date(`${story.editedAt}T00:00:00Z`), { day: "numeric", month: "short", timeZone: "UTC" });
+  return <span className="block text-xs text-ink-muted">{t("editedOn", { date })}</span>;
+}
+
+function EditLink({ story, code, editableStoryIds }: { story: StoryView; code: string; editableStoryIds: string[] }) {
+  const t = useTranslations("token.history");
+  if (story.hidden || !editableStoryIds.includes(story.id)) return null;
+  return (
+    <Button asChild variant="soft" size="sm" className="mt-1 h-11 self-start">
+      <Link href={`/account/stories/${story.id}?next=/j/${code}`}>{t("editStory")}</Link>
+    </Button>
+  );
+}
+
 function PassageCard({
   passage,
+  code,
   addVersionHref,
   mine,
+  editableStoryIds,
 }: {
   passage: PassageView;
+  code: string;
   addVersionHref?: string;
   mine?: boolean;
+  editableStoryIds: string[];
 }) {
   const ta = useTranslations("token.addVersion");
   const t = useTranslations("token.history");
@@ -55,7 +77,13 @@ function PassageCard({
       <span className={`-mt-2 font-serif text-sm italic ${isOrigin ? "text-[#204F3A]" : "text-ink-muted"}`}>
         {date} · {passage.locationLabel}
       </span>
-      {story && <StoryText story={story} className="text-[15px] leading-6" />}
+      {story && (
+        <div className="flex flex-col items-start gap-1">
+          <StoryText story={story} className="text-[15px] leading-6" />
+          <EditedNote story={story} />
+          <EditLink story={story} code={code} editableStoryIds={editableStoryIds} />
+        </div>
+      )}
       {passage.giverStory && (
         <div className="rounded-2xl bg-[#FCF2EC] px-3.5 py-3">
           <span className="text-[13px] font-semibold text-[#842410]">
@@ -63,7 +91,9 @@ function PassageCard({
           </span>
           <div className="mt-1">
             <StoryText story={passage.giverStory} className="font-serif text-[15px] leading-[23px] italic" />
+            <EditedNote story={passage.giverStory} />
           </div>
+          <EditLink story={passage.giverStory} code={code} editableStoryIds={editableStoryIds} />
         </div>
       )}
       {addVersionHref && (
@@ -80,14 +110,18 @@ function PassageCard({
 
 function TimelineItem({
   passage,
+  code,
   last,
   addVersionHref,
   mine,
+  editableStoryIds,
 }: {
   passage: PassageView;
+  code: string;
   last?: boolean;
   addVersionHref?: string;
   mine?: boolean;
+  editableStoryIds: string[];
 }) {
   const isOrigin = passage.type === "ORIGIN";
   return (
@@ -101,7 +135,13 @@ function TimelineItem({
         {!last && <span className="mt-1.5 w-0.5 flex-1 bg-line" />}
       </div>
       <div className={`flex min-w-0 flex-1 ${last ? "" : "pb-4"}`}>
-        <PassageCard passage={passage} addVersionHref={addVersionHref} mine={mine} />
+        <PassageCard
+          passage={passage}
+          code={code}
+          addVersionHref={addVersionHref}
+          mine={mine}
+          editableStoryIds={editableStoryIds}
+        />
       </div>
     </div>
   );
@@ -112,6 +152,7 @@ export function History({
   code,
   givenPassageIds = [],
   receivedPassageIds = [],
+  editableStoryIds = [],
 }: {
   passages: PassageView[];
   code: string;
@@ -119,6 +160,8 @@ export function History({
   givenPassageIds?: string[];
   /** Passages received by this browser or account: they get the « Toi » pill. */
   receivedPassageIds?: string[];
+  /** Stories written by the logged-in account: they get a « Modifier mon récit » link. */
+  editableStoryIds?: string[];
 }) {
   const t = useTranslations("token.history");
   const versionHref = (p: PassageView) =>
@@ -126,22 +169,23 @@ export function History({
       ? `/j/${code}/version/${p.id}`
       : undefined;
   const mine = (p: PassageView) => receivedPassageIds.includes(p.id);
+  const shared = (p: PassageView) => ({ code, addVersionHref: versionHref(p), mine: mine(p), editableStoryIds });
   const { recent, older, origin } = splitHistory(passages);
   return (
     <section className="flex flex-col gap-1.5">
       <h2 className="font-serif text-[28px] font-normal">{t("title")}</h2>
       <div className="h-2.5" />
       {recent.map((p) => (
-        <TimelineItem key={p.id} passage={p} addVersionHref={versionHref(p)} mine={mine(p)} />
+        <TimelineItem key={p.id} passage={p} {...shared(p)} />
       ))}
       {older.length > 0 && (
         <HistoryCollapse label={t("showPrevious", { count: older.length })}>
           {older.map((p) => (
-            <TimelineItem key={p.id} passage={p} addVersionHref={versionHref(p)} mine={mine(p)} />
+            <TimelineItem key={p.id} passage={p} {...shared(p)} />
           ))}
         </HistoryCollapse>
       )}
-      {origin && <TimelineItem passage={origin} last addVersionHref={versionHref(origin)} mine={mine(origin)} />}
+      {origin && <TimelineItem passage={origin} last {...shared(origin)} />}
     </section>
   );
 }

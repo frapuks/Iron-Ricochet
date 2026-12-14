@@ -86,7 +86,9 @@
       "quote": "“{text}”",
       "hidden": "This story was hidden by moderation.",
       "showPrevious": "{count, plural, one {Show the previous stop} other {Show the # previous stops}}",
-      "you": "You"
+      "you": "You",
+      "editedOn": "edited on {date}",
+      "editStory": "Edit my story"
     },
     "notFound": {
       "title": "Token not found",
@@ -328,5 +330,17 @@
   },
   "terms": {
     "title": "Terms of use"
+  },
+  "storyEdit": {
+    "back": "Back",
+    "title": "Edit my story",
+    "submit": "Save",
+    "hint": "To save: write at least 3 characters.",
+    "label": "Your story",
+    "errors": {
+      "invalid": "Write between 3 and 1000 characters.",
+      "notFound": "This story could not be found.",
+      "notAuthor": "You can only edit your own stories."
+    }
   }
 }

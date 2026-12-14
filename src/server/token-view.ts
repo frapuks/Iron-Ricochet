@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { todayInParis } from "@/lib/paris-date";
 import { summarize } from "@/lib/token-summary";
 import type { Locale } from "@/i18n/config";
 import type { PassageView, StoryView, TokenView } from "@/lib/token-view-types";
@@ -47,7 +48,7 @@ export async function getTokenView(code: string): Promise<TokenView | null> {
       ? []
       : await db.story.findMany({
           where: { passageId: { in: visiblePassageIds }, hidden: false },
-          select: { passageId: true, authorRole: true, text: true, language: true },
+          select: { id: true, passageId: true, authorRole: true, text: true, language: true, editedAt: true },
         });
   const textByKey = new Map(visibleStories.map((s) => [`${s.passageId}:${s.authorRole}`, s]));
 
@@ -60,7 +61,13 @@ export async function getTokenView(code: string): Promise<TokenView | null> {
     if (passage.disputed || story.hidden) return { hidden: true };
     const visible = textByKey.get(`${passage.id}:${role}`);
     if (!visible) return { hidden: true };
-    return { hidden: false, text: visible.text, language: visible.language as Locale };
+    return {
+      hidden: false,
+      id: visible.id,
+      text: visible.text,
+      language: visible.language as Locale,
+      editedAt: visible.editedAt ? todayInParis(visible.editedAt) : null,
+    };
   };
 
   const sorted = [...token.passages].sort((a, b) => {

@@ -124,6 +124,7 @@ describe.skipIf(!run)("getViewer", () => {
       givenPassageIds: [],
       receivedPassageIds: [],
       knownPseudonym: null,
+      editableStoryIds: [],
     };
     expect(await getViewer(tokenId, anon(`nope-${salt}`))).toEqual(empty);
     expect(await getViewer(tokenId, anon(null))).toEqual(empty);
@@ -148,5 +149,18 @@ describe.skipIf(!run)("getViewer", () => {
     expect(v.isCurrentHolder).toBe(true);
     expect(v.receivedPassageIds).toHaveLength(2);
     expect(v.givenPassageIds).toEqual([passageAB]);
+  });
+
+  it("lists the account's stories only, and nothing once logged out", async () => {
+    await db.holder.update({ where: { id: holderCId }, data: { userId: userU.id, browserToken: hashC } });
+    const st = await db.story.create({
+      data: { passageId: passageBC, authorId: holderCId, authorRole: "RECEIVER", text: "mine", language: "fr" },
+    });
+    const bob = holderIds[1];
+    await db.story.create({
+      data: { passageId: passageAB, authorId: bob, authorRole: "RECEIVER", text: "not mine", language: "fr" },
+    });
+    expect((await getViewer(tokenId, { keyHash: null, user: userU })).editableStoryIds).toEqual([st.id]);
+    expect((await getViewer(tokenId, anon(hashC))).editableStoryIds).toEqual([]);
   });
 });

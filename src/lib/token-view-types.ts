@@ -2,7 +2,16 @@ import type { Locale } from "@/i18n/config";
 
 export type PassageType = "ORIGIN" | "GOOD_DEED" | "SIMPLE_GIFT" | "DROP";
 
-export type StoryView = { hidden: true } | { hidden: false; text: string; language: Locale };
+export type StoryView =
+  | { hidden: true }
+  | {
+      hidden: false;
+      id: string;
+      text: string;
+      language: Locale;
+      /** YYYY-MM-DD in Europe/Paris, null when never edited. */
+      editedAt: string | null;
+    };
 
 export type PassageView = {
   id: string;

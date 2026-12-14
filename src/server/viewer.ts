@@ -7,6 +7,8 @@ export type Viewer = {
   givenPassageIds: string[];
   receivedPassageIds: string[];
   knownPseudonym: string | null;
+  /** Stories of this token written by the logged-in account. */
+  editableStoryIds: string[];
 };
 
 const NONE: Viewer = {
@@ -15,6 +17,7 @@ const NONE: Viewer = {
   givenPassageIds: [],
   receivedPassageIds: [],
   knownPseudonym: null,
+  editableStoryIds: [],
 };
 
 type HolderRef = { browserToken: string | null; userId: string | null } | null;
@@ -22,13 +25,13 @@ type HolderRef = { browserToken: string | null; userId: string | null } | null;
 /** What this browser key and/or account is to this token. */
 export async function getViewer(tokenId: string, identity: ViewerIdentity): Promise<Viewer> {
   const { keyHash, user } = identity;
-  if (!keyHash && !user) return { ...NONE, givenPassageIds: [], receivedPassageIds: [] };
+  if (!keyHash && !user) return { ...NONE, givenPassageIds: [], receivedPassageIds: [], editableStoryIds: [] };
 
   const mine = (h: HolderRef) =>
     h != null && ((keyHash != null && h.browserToken === keyHash) || (user != null && h.userId === user.id));
   const holderSelect = { browserToken: true, userId: true } as const;
 
-  const [passages, known] = await Promise.all([
+  const [passages, known, stories] = await Promise.all([
     db.passage.findMany({
       where: { tokenId },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
@@ -48,6 +51,9 @@ export async function getViewer(tokenId: string, identity: ViewerIdentity): Prom
           orderBy: { createdAt: "desc" },
           select: { receiver: { select: { pseudonym: true } } },
         }),
+    user
+      ? db.story.findMany({ where: { passage: { tokenId }, author: { userId: user.id } }, select: { id: true } })
+      : [],
   ]);
 
   const isCurrentHolder = mine(passages[0]?.receiver ?? null);
@@ -61,5 +67,6 @@ export async function getViewer(tokenId: string, identity: ViewerIdentity): Prom
     givenPassageIds: passages.filter((p) => mine(p.giver)).map((p) => p.id),
     receivedPassageIds,
     knownPseudonym,
+    editableStoryIds: stories.map((x) => x.id),
   };
 }

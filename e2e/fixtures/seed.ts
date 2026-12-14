@@ -8,6 +8,8 @@ import { hashPassword } from "../../src/server/password";
 export const NEW_CODE = "E2EA-NEUF-2222";
 export const VOYAGE_CODE = "E2EA-VYGE-3333";
 export const CHAIN_CODE = "E2EA-CHAN-4444";
+export const EDIT_CODE = "E2EA-EDTR-5555";
+export const EDIT_TEXT = "Une passante m'a rendu mon sac oublié sur le banc.";
 export const HIDDEN_TEXT = "SECRET-HIDDEN-TEXT";
 
 // Test-only credentials, not secrets.
@@ -88,12 +90,32 @@ export async function seedE2e(databaseUrl: string): Promise<void> {
     }
 
     const batchId = randomUUID();
-    await client.query("INSERT INTO batches (id, name, quantity) VALUES ($1, $2, 3)", [batchId, BATCH_NAME]);
+    await client.query("INSERT INTO batches (id, name, quantity) VALUES ($1, $2, 4)", [batchId, BATCH_NAME]);
     const newTokenId = randomUUID();
     const voyageTokenId = randomUUID();
     await client.query("INSERT INTO tokens (id, code, batch_id) VALUES ($1, $2, $4), ($3, $5, $4), ($6, $7, $4)", [
       newTokenId, NEW_CODE, voyageTokenId, batchId, VOYAGE_CODE, randomUUID(), CHAIN_CODE,
     ]);
+
+    // A token whose only story belongs to E2E_USER: the edit test starts from it.
+    const editTokenId = randomUUID();
+    await client.query("INSERT INTO tokens (id, code, batch_id) VALUES ($1, $2, $3)", [editTokenId, EDIT_CODE, batchId]);
+    const editorId = randomUUID();
+    await client.query(
+      "INSERT INTO holders (id, pseudonym, browser_token, user_id) SELECT $1, 'E2E', $2, id FROM users WHERE email = $3",
+      [editorId, `${HOLDER_PREFIX}Editor`, E2E_USER.email],
+    );
+    const editPassageId = randomUUID();
+    await client.query(
+      `INSERT INTO passages (id, token_id, receiver_id, type, date, lat, lng, location_precision, location_label)
+       VALUES ($1, $2, $3, 'ORIGIN', '2026-11-20', $4, $5, 'CITY', $6)`,
+      [editPassageId, editTokenId, editorId, CITIES.colmar.lat, CITIES.colmar.lng, CITIES.colmar.label],
+    );
+    await client.query(
+      `INSERT INTO stories (id, passage_id, author_id, author_role, text, language, updated_at)
+       VALUES ($1, $2, $3, 'ORIGIN', $4, 'fr', now())`,
+      [randomUUID(), editPassageId, editorId, EDIT_TEXT],
+    );
 
     const holders = new Map<string, string>();
     for (const name of new Set(STEPS.flatMap((s) => [s.receiver, ...(s.giver ? [s.giver] : [])]))) {
@@ -134,12 +156,13 @@ export async function seedE2e(databaseUrl: string): Promise<void> {
 
 /** Deletes in foreign-key order: stories, passages, e2e holders, tokens, batch. */
 async function clean(client: Client): Promise<void> {
-  await client.query("DELETE FROM users WHERE email LIKE '%@e2e.ricochet.test'");
   await client.query("DELETE FROM auth_events");
   const tokenIds = `SELECT t.id FROM tokens t JOIN batches b ON b.id = t.batch_id WHERE b.name = $1`;
   await client.query(`DELETE FROM stories WHERE passage_id IN (SELECT id FROM passages WHERE token_id IN (${tokenIds}))`, [BATCH_NAME]);
   await client.query(`DELETE FROM passages WHERE token_id IN (${tokenIds})`, [BATCH_NAME]);
   await client.query("DELETE FROM holders WHERE browser_token LIKE $1", [`${HOLDER_PREFIX}%`]);
+  // After the holders: a holder keeps its user (RESTRICT).
+  await client.query("DELETE FROM users WHERE email LIKE '%@e2e.ricochet.test'");
   await client.query(`DELETE FROM tokens WHERE id IN (${tokenIds})`, [BATCH_NAME]);
   await client.query("DELETE FROM batches WHERE name = $1", [BATCH_NAME]);
 }

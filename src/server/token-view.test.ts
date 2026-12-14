@@ -94,11 +94,11 @@ describe.skipIf(!run)("token view", () => {
     const view = await getTokenView(t.code);
     expect(view!.passages.map((p) => p.id)).toEqual([p3.id, p2.id, origin.id]);
     const v2 = view!.passages[1];
-    expect(v2.receiverStory).toEqual({ hidden: false, text: "bob received", language: "fr" });
-    expect(v2.giverStory).toEqual({ hidden: false, text: "alice gave", language: "fr" });
+    expect(v2.receiverStory).toMatchObject({ hidden: false, text: "bob received", language: "fr", editedAt: null });
+    expect(v2.giverStory).toMatchObject({ hidden: false, text: "alice gave", language: "fr", editedAt: null });
     expect(v2.originStory).toBeNull();
     expect(v2.giverName).toBe("Alice");
-    expect(view!.passages[2].originStory).toEqual({ hidden: false, text: "origin text", language: "fr" });
+    expect(view!.passages[2].originStory).toMatchObject({ hidden: false, text: "origin text", language: "fr", editedAt: null });
     expect(view!.passages[0].receiverStory).toBeNull();
     expect(view!.summary).toEqual({
       goodDeeds: 2,
@@ -119,6 +119,22 @@ describe.skipIf(!run)("token view", () => {
     expect(view!.passages.map((p) => p.id)).toEqual([second.id, first.id]);
     // A local-time format in a UTC- zone would give 2025-12-31.
     expect(view!.passages[0].date).toBe("2026-01-01");
+  });
+
+  it("exposes the story id and its edit date in Paris time", async () => {
+    const t = await token();
+    const a = await holder("A");
+    const p = await passage(t.id, a, { type: "ORIGIN" });
+    const st = await story(p.id, a, "ORIGIN", "edited text");
+    await db.story.update({ where: { id: st.id }, data: { editedAt: new Date("2026-12-14T10:00:00Z") } });
+    const view = await getTokenView(t.code);
+    expect(view!.passages[0].originStory).toEqual({
+      hidden: false,
+      id: st.id,
+      text: "edited text",
+      language: "fr",
+      editedAt: "2026-12-14",
+    });
   });
 
   it("never returns the text of a hidden story", async () => {

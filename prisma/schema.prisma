@@ -244,10 +244,11 @@ model Story {
   text       String
   language   Locale
   hidden     Boolean         @default(false)
+  editedAt   DateTime?       @map("edited_at")
   createdAt  DateTime        @default(now()) @map("created_at")
   updatedAt  DateTime        @updatedAt @map("updated_at")
 
-  passage  Passage        @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  passage  Passage       @relation(fields: [passageId], references: [id], onDelete: Cascade)
   author   Holder         @relation(fields: [authorId], references: [id])
   versions StoryVersion[]
   photos   Photo[]
