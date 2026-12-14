@@ -17,7 +17,8 @@ export function MonthHomeBlock({ view }: { view: TokenOfTheMonthView }) {
   const nameLabel = useNameLabel();
   const recent = view.passages.filter((p) => p.shared).slice(0, 2);
   return (
-    <section className="flex flex-col gap-3.5">
+    // Indexable home page: keep the consented stories out of search snippets once the month is over.
+    <section data-nosnippet="" className="flex flex-col gap-3.5">
       <div>
         <MonthBadge month={view.month} withYear={false} />
       </div>

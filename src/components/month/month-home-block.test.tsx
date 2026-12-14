@@ -57,6 +57,11 @@ describe("MonthHomeBlock", () => {
     expect(screen.queryByText("Signaler")).not.toBeInTheDocument();
   });
 
+  it("keeps the consented stories out of search snippets and caches", () => {
+    const { container } = renderBlock(view());
+    expect(container.firstElementChild).toHaveAttribute("data-nosnippet");
+  });
+
   it("shows the month badge", () => {
     renderBlock(view());
     expect(screen.getByText(/Jeton du mois · décembre/i)).toBeInTheDocument();

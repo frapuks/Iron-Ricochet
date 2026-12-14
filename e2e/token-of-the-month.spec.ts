@@ -1,11 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 import { HIDDEN_TEXT, MONTH_CODE } from "./fixtures/seed";
 
-// Nothing private may reach a logged-out visitor: the code, the stories without consent and their authors.
+// Nothing private may reach a logged-out visitor: the code, the stories without consent and their authors,
+// and Sara, who consented but whose story is hidden (her card is neutral).
 const PRIVATE = [
   MONTH_CODE,
   "Hugo",
   "Léo",
+  "Thomas",
+  "Sara",
+  "Une inconnue m'a aidé à porter mes courses",
+  "Ma voisine a gardé mon chat",
   "Ça m’a pris dix minutes",
   "Ça m'a pris dix minutes",
   "Elle avait l'air tellement dépitée",

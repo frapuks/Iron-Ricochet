@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import fr from "../../../messages/fr.json";
 import type { MonthPassage } from "@/lib/month-view-types";
@@ -60,6 +61,14 @@ describe("MonthHistory", () => {
   it("collapses the older passages", () => {
     renderHistory(passages);
     expect(screen.getByText("Voir les 2 passages précédents")).toBeInTheDocument();
+  });
+
+  it("spaces the older cards once revealed, with no timeline rail", async () => {
+    const { container } = renderHistory(passages);
+    expect(container.querySelector(".bg-line")).toBeNull();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Voir les 2 passages précédents" }));
+    const revealed = screen.getAllByText("Une bonne action à Colmar").at(-1)!.closest("article")!.parentElement!;
+    expect(revealed).toHaveClass("flex", "flex-col", "gap-3");
   });
 
   it("shows « Pseudo masqué » for a masked shared name", () => {

@@ -75,7 +75,11 @@ export function MonthHistory({ passages, loggedIn }: { passages: MonthPassage[];
     <section className="flex flex-col gap-3">
       <h2 className="mb-1 font-serif text-[26px] font-normal">{t("title")}</h2>
       {recent.map(card)}
-      {older.length > 0 && <HistoryCollapse label={t("showPrevious", { count: older.length })}>{older.map(card)}</HistoryCollapse>}
+      {older.length > 0 && (
+        <HistoryCollapse label={t("showPrevious", { count: older.length })} layout="cards">
+          {older.map(card)}
+        </HistoryCollapse>
+      )}
       {origin && card(origin)}
     </section>
   );
