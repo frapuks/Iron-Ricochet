@@ -63,16 +63,15 @@ export async function claimToken(
       const nowMs = Date.now();
       const hourAgo = new Date(nowMs - 3_600_000);
       const dayAgo = new Date(nowMs - 86_400_000);
-      const [tokenHour, tokenDay, identityDay] = await Promise.all([
-        tx.passage.count({ where: { tokenId, createdAt: { gt: hourAgo } } }),
-        tx.passage.count({ where: { tokenId, createdAt: { gt: dayAgo } } }),
-        tx.passage.count({
-          where: {
-            createdAt: { gt: dayAgo },
-            receiver: { OR: [{ browserToken: keyHash }, ...(userId ? [{ userId }] : [])] },
-          },
-        }),
-      ]);
+      // Sequential: a transaction holds one connection, which runs one query at a time.
+      const tokenHour = await tx.passage.count({ where: { tokenId, createdAt: { gt: hourAgo } } });
+      const tokenDay = await tx.passage.count({ where: { tokenId, createdAt: { gt: dayAgo } } });
+      const identityDay = await tx.passage.count({
+        where: {
+          createdAt: { gt: dayAgo },
+          receiver: { OR: [{ browserToken: keyHash }, ...(userId ? [{ userId }] : [])] },
+        },
+      });
       if (
         tokenHour >= CLAIM_TOKEN_HOUR_LIMIT ||
         tokenDay >= CLAIM_TOKEN_DAY_LIMIT ||

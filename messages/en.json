@@ -93,7 +93,8 @@
       "throttled": "Too many attempts. Try again in a few minutes.",
       "sameEmail": "That's already your address.",
       "invalid": "Check the fields and try again.",
-      "admin": "An admin account cannot be deleted here."
+      "admin": "An admin account cannot be deleted here.",
+      "samePseudonym": "Choose a different pseudonym."
     },
     "confirmEmail": {
       "ok": "Your email address has been changed.",
@@ -644,9 +645,10 @@
     "thanks": "Thank you, we will review this report.",
     "thanksHidden": "This content is hidden until we have checked it.",
     "errors": {
-      "limit": "You have reached the limit of 5 reports per day. Try again tomorrow.",
+      "limit": "The report limit has been reached for now. Try again tomorrow.",
       "already": "You have already reported this content.",
       "notFound": "This content is no longer visible.",
+      "busy": "The report could not be sent. Try again in a moment.",
       "other": "The report could not be sent. Check the form."
     }
   }

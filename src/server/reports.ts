@@ -53,7 +53,28 @@ export async function fileReport(
   ctx: { identity: ViewerIdentity; userEmail: string | null; deviceId: string | null; locale: "fr" | "en" },
   now: Date = new Date(),
 ): Promise<FileReportResult> {
+  const { identity } = ctx;
+  // The reporter's relation is advisory and needs no lock: it is read before the transaction, so the
+  // transaction only ever uses its own connection. Reading through `db` inside it would take a second
+  // pool connection while holding the first, and a burst of reports could exhaust the pool.
+  const before = await db.story.findUnique({
+    where: { id: data.storyId },
+    select: {
+      passage: {
+        select: {
+          tokenId: true,
+          giver: { select: { browserToken: true, userId: true } },
+          receiver: { select: { browserToken: true, userId: true } },
+        },
+      },
+    },
+  });
+  if (!before) return { ok: false, reason: "notFound" };
+  const relation = reporterRelation(before.passage, await getViewer(before.passage.tokenId, identity), identity);
+
   return db.$transaction(async (tx) => {
+    // Fail fast on lock waits instead of consuming the whole transaction timeout.
+    await tx.$executeRawUnsafe("SET LOCAL lock_timeout = '5s'");
     // Serialize every report on this story: the hiding count must not race.
     await tx.$queryRaw`SELECT id FROM stories WHERE id = ${data.storyId} FOR UPDATE`;
     const story = await tx.story.findUnique({
@@ -64,17 +85,8 @@ export async function fileReport(
         passageId: true,
         authorId: true,
         authorRole: true,
-        author: { select: { id: true, userId: true, pseudonym: true, user: { select: { email: true, locale: true, pseudonym: true } } } },
-        passage: {
-          select: {
-            id: true,
-            tokenId: true,
-            disputed: true,
-            token: { select: { code: true } },
-            giver: { select: { browserToken: true, userId: true } },
-            receiver: { select: { browserToken: true, userId: true } },
-          },
-        },
+        author: { select: { user: { select: { email: true, locale: true, pseudonym: true, pseudonymMasked: true } } } },
+        passage: { select: { disputed: true, token: { select: { code: true } } } },
       },
     });
     if (!story || story.hidden || story.passage.disputed) return { ok: false, reason: "notFound" } as const;
@@ -82,7 +94,6 @@ export async function fileReport(
     const target = reportTargetFor(data.reason, story);
     if (!target) return { ok: false, reason: "notAllowed" } as const;
 
-    const { identity } = ctx;
     let email: string;
     let reporterKey: string;
     if (identity.user && ctx.userEmail) {
@@ -108,7 +119,6 @@ export async function fileReport(
     }
     if (duplicate) return { ok: false, reason: "already" } as const;
 
-    const viewer = await getViewer(story.passage.tokenId, identity);
     await tx.report.create({
       data: {
         targetType: target.targetType,
@@ -121,7 +131,7 @@ export async function fileReport(
         deviceId,
         locale: ctx.locale,
         email,
-        relation: reporterRelation(story.passage, viewer, identity),
+        relation,
         reason: data.reason,
         explanation: data.explanation,
         status: "OPEN",
@@ -145,12 +155,13 @@ export async function fileReport(
       ? [
           await moderationMail(
             "storyHidden",
-            { email: account.email, locale: account.locale, pseudonym: account.pseudonym },
+            // A masked pseudonym is never used to greet its owner.
+            { email: account.email, locale: account.locale, pseudonym: account.pseudonymMasked ? null : account.pseudonym },
             { code: story.passage.token.code },
             "/account",
           ),
         ]
       : [];
     return { ok: true, hidden: true, mails } as const;
-  });
+  }, { timeout: 10_000 });
 }

@@ -49,4 +49,18 @@ describe("reportAction", () => {
     expect(await reportAction(input)).toEqual({ error: "already" });
     expect(sendInBackground).not.toHaveBeenCalled();
   });
+
+  it("turns a lock wait into a busy error", async () => {
+    fileReport.mockRejectedValue(Object.assign(new Error("canceling statement due to lock timeout"), { code: "55P03" }));
+    expect(await reportAction(input)).toEqual({ error: "busy" });
+    expect(sendInBackground).not.toHaveBeenCalled();
+  });
+
+  it("turns any other failure into the generic error instead of throwing", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    fileReport.mockRejectedValue(new Error("connection lost"));
+    expect(await reportAction(input)).toEqual({ error: "failed" });
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
 });

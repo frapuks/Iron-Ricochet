@@ -57,18 +57,24 @@ function Sheet({
     if (!complete || pending) return;
     setError(null);
     startTransition(async () => {
-      const res = await reportAction({
-        storyId,
-        reason: reason!,
-        explanation,
-        ...(loggedIn ? {} : { email }),
-      });
-      if ("error" in res) setError(res.error);
-      else onDone({ hidden: res.hidden });
+      try {
+        const res = await reportAction({
+          storyId,
+          reason: reason!,
+          explanation,
+          ...(loggedIn ? {} : { email }),
+        });
+        if ("error" in res) setError(res.error);
+        else onDone({ hidden: res.hidden });
+      } catch {
+        // Network failure or server error: the sheet stays usable.
+        setError("failed");
+      }
     });
   };
 
-  const errorText = error ? t(`errors.${error === "limit" || error === "already" || error === "notFound" ? error : "other"}`) : null;
+  const shown = error === "limit" || error === "already" || error === "notFound" || error === "busy" ? error : "other";
+  const errorText = error ? t(`errors.${shown}`) : null;
 
   return (
     <div className="flex flex-col gap-[18px] rounded-t-[32px] bg-background px-5 pt-3 pb-7">
@@ -183,11 +189,15 @@ export function ReportButton({
   const t = useTranslations("report");
   const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
+  // Read by a submit that ends after the sheet was closed.
+  const isOpen = useRef(false);
   const [opened, setOpened] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
   const color = tone === "origin" ? "#204F3A" : "#57423D";
 
   const open = () => {
+    isOpen.current = true;
+    setDone(null);
     setOpened(true);
     // The dialog is mounted on the next render; showModal needs the element.
     queueMicrotask(() => ref.current?.showModal());
@@ -211,6 +221,7 @@ export function ReportButton({
           ref={ref}
           aria-labelledby="report-title"
           onClose={() => {
+            isOpen.current = false;
             setOpened(false);
             if (done) {
               setDone(null);
@@ -227,7 +238,11 @@ export function ReportButton({
             authorRole={authorRole}
             loggedIn={loggedIn}
             done={done}
-            onDone={setDone}
+            onDone={(d) => {
+              // Sent after the sheet was closed: show the page as it is now (the story may be hidden).
+              if (isOpen.current) setDone(d);
+              else router.refresh();
+            }}
             onClose={() => ref.current?.close()}
           />
         </dialog>

@@ -93,7 +93,8 @@
       "throttled": "Trop d'essais. Réessaie dans quelques minutes.",
       "sameEmail": "C'est déjà ton adresse.",
       "invalid": "Vérifie les champs et réessaie.",
-      "admin": "Un compte admin ne peut pas être supprimé ici."
+      "admin": "Un compte admin ne peut pas être supprimé ici.",
+      "samePseudonym": "Choisis un pseudo différent."
     },
     "confirmEmail": {
       "ok": "Ton adresse email a été changée.",
@@ -644,9 +645,10 @@
     "thanks": "Merci, nous allons examiner ce signalement.",
     "thanksHidden": "Ce contenu est masqué en attendant notre vérification.",
     "errors": {
-      "limit": "Tu as atteint la limite de 5 signalements par jour. Réessaie demain.",
+      "limit": "La limite de signalements est atteinte pour le moment. Réessaie demain.",
       "already": "Tu as déjà signalé ce contenu.",
       "notFound": "Ce contenu n'est plus visible.",
+      "busy": "Le signalement n'a pas pu être envoyé. Réessaie dans un instant.",
       "other": "Le signalement n'a pas pu être envoyé. Vérifie le formulaire."
     }
   }

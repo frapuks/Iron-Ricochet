@@ -33,7 +33,10 @@ async function open(props: Partial<React.ComponentProps<typeof ReportButton>> = 
 }
 
 describe("ReportButton sheet", () => {
-  beforeEach(() => reportAction.mockReset());
+  // Braces: a function returned by beforeEach runs as a cleanup hook, and mockReset returns the mock.
+  beforeEach(() => {
+    reportAction.mockReset();
+  });
   afterEach(cleanup);
 
   it("disables « Envoyer » and says what is missing when logged out", async () => {
@@ -84,12 +87,45 @@ describe("ReportButton sheet", () => {
     expect(screen.queryByText(/Réclamation abusive/)).not.toBeInTheDocument();
   });
 
-  it("shows the limit message", async () => {
-    reportAction.mockResolvedValue({ error: "limit" });
-    const user = await open({ loggedIn: true });
+  async function fillAndSend(user: ReturnType<typeof userEvent.setup>) {
     await user.click(screen.getByRole("radio", { name: "Autre" }));
     await user.type(screen.getByLabelText("Explique pourquoi tu signales"), "Une explication assez longue.");
     await user.click(screen.getByRole("button", { name: "Envoyer" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Tu as atteint la limite de 5 signalements par jour. Réessaie demain.");
+  }
+
+  it("shows the limit message, without a number that may not apply", async () => {
+    reportAction.mockResolvedValue({ error: "limit" });
+    const user = await open({ loggedIn: true });
+    await fillAndSend(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent("La limite de signalements est atteinte pour le moment. Réessaie demain.");
+  });
+
+  it("shows the busy message", async () => {
+    reportAction.mockResolvedValue({ error: "busy" });
+    const user = await open({ loggedIn: true });
+    await fillAndSend(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Le signalement n'a pas pu être envoyé. Réessaie dans un instant.");
+  });
+
+  it("shows the generic error when the action call fails", async () => {
+    reportAction.mockRejectedValue(new Error("network"));
+    const user = await open({ loggedIn: true });
+    await fillAndSend(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Le signalement n'a pas pu être envoyé. Vérifie le formulaire.");
+  });
+
+  it("refreshes when the result arrives after closing, and reopens on a fresh form", async () => {
+    refresh.mockClear();
+    let resolve: (v: unknown) => void = () => {};
+    reportAction.mockReturnValue(new Promise((r) => (resolve = r)));
+    const user = await open({ loggedIn: true });
+    await fillAndSend(user);
+    await user.click(screen.getByRole("button", { name: "Fermer" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    resolve({ ok: true, hidden: true });
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    await user.click(screen.getByRole("button", { name: "Signaler" }));
+    expect(screen.getByRole("radio", { name: "Autre" })).toBeInTheDocument();
+    expect(screen.queryByText("Merci, nous allons examiner ce signalement.")).not.toBeInTheDocument();
   });
 });

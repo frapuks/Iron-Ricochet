@@ -133,6 +133,29 @@ describe.skipIf(!run)("fileReport", () => {
     expect(r.mails[0].subject).toBe("Ton récit a été masqué");
   });
 
+  it("greets a masked author without the pseudonym", async () => {
+    const masked = await db.user.create({
+      data: { email: `mk-${salt}@test.local`, passwordHash: "x", pseudonym: `BadName${salt}`, pseudonymMasked: true, locale: "fr" },
+    });
+    userIds.push(masked.id);
+    const f = await mkPassage({ type: "ORIGIN", receiver: { pseudonym: `BadName${salt}`, userId: masked.id }, story: { role: "ORIGIN" } });
+    const r = await fileReport(input(f.story!.id, "mk", "CONCERNS_ME"), outsider());
+    expect(r).toMatchObject({ ok: true, hidden: true });
+    if (!r.ok) return;
+    expect(r.mails[0].to).toBe(masked.email);
+    expect(r.mails[0].text).toMatch(/^Bonjour,/);
+    expect(r.mails[0].text + r.mails[0].html).not.toContain(`BadName${salt}`);
+  });
+
+  it("keeps working when more people report at once than the pool has connections", async () => {
+    const f = await mkPassage({ type: "ORIGIN", receiver: { pseudonym: "Busy" }, story: { role: "ORIGIN" } });
+    // pg-pool holds 10 connections: each transaction must only use its own one.
+    const results = await Promise.all(
+      Array.from({ length: 14 }, (_, i) => fileReport(input(f.story!.id, `pool${i}`, "OTHER"), outsider())),
+    );
+    expect(results.every((r) => r.ok)).toBe(true);
+  }, 20_000);
+
   it("hides without a mail when the author has no account", async () => {
     const r = await fileReport(input(ninaStoryId, "nina", "CONCERNS_ME"), outsider());
     expect(r).toEqual({ ok: true, hidden: true, mails: [] });
