@@ -2,8 +2,10 @@ import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { maskEmail } from "@/lib/mask-email";
 import { getCurrentUser } from "@/server/current-user";
+import { getPushPublicKey } from "@/server/push";
 import { listMyStories } from "@/server/stories";
 import { DataSection } from "./data-section";
+import { NotificationsSection } from "./notifications-section";
 import { ProfileSection } from "./profile-section";
 import { StoriesSection } from "./stories-section";
 
@@ -35,6 +37,7 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
         passwordChanged={saved === "password"}
       />
       <StoriesSection stories={stories} />
+      <NotificationsSection pushPublicKey={getPushPublicKey()} />
       <DataSection />
     </div>
   );

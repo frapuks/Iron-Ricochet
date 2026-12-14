@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { AlertsSection } from "@/components/alerts/alerts-section";
 import { BlockedNotice } from "@/components/token/blocked-notice";
 import { Button } from "@/components/ui/button";
 import { resolveTokenVisit } from "@/server/token-access";
@@ -51,6 +52,7 @@ export default async function ThanksPage({ params, searchParams }: PageProps<"/j
         <p className="rounded-2xl bg-[#FCF2EC] px-4 py-3.5 font-serif text-[17px] leading-[26px] italic">{t("sayQuote")}</p>
       </section>
 
+      {identity.user !== null && <AlertsSection code={code} tokenId={tokenId} />}
       {identity.user === null && <AccountBlock code={code} focusEmail={account === "1"} />}
     </div>
   );

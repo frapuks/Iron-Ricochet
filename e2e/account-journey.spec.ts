@@ -51,9 +51,9 @@ async function claimLoggedOut(page: Page, code: string, pseudonym: string, text:
   await save(page);
 }
 
-/** The "Mes jetons" card of a code, under the h2 of this heading (cards are h2 siblings). */
+/** The "Mes jetons" card of a code, inside the group (region) named by this heading. */
 function cardIn(page: Page, heading: string, code: string) {
-  return page.locator(`xpath=//a[contains(., '${code}')][preceding-sibling::h2[1][normalize-space()='${heading}']]`);
+  return page.getByRole("region", { name: heading }).locator(`[data-code="${code}"]`);
 }
 
 let a: { context: BrowserContext; page: Page };
@@ -99,7 +99,7 @@ test("B receives the token: A sees it passed on, with a new passage until she op
 
   // The badge is cleared by a server action fired from the page: wait for its response before leaving.
   const seen = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes(`/j/${ACCOUNT_CODE}`));
-  await card.click();
+  await card.getByRole("link").click();
   await expect(page.getByRole("heading", { name: "Ce jeton a continué sa route" })).toBeVisible();
   await seen;
   await page.goto("/tokens");

@@ -127,7 +127,14 @@
     },
     "deletePassword": "Ton mot de passe",
     "deleteSubmit": "Supprimer définitivement mon compte",
-    "deleteHint": "Pour supprimer ton compte : {items}."
+    "deleteHint": "Pour supprimer ton compte : {items}.",
+    "notifications": {
+      "title": "Notifications",
+      "device": "Sur ce téléphone",
+      "enable": "Activer",
+      "disable": "Désactiver",
+      "perToken": "Réglages jeton par jeton"
+    }
   },
   "common": {
     "comingSoon": "Bientôt ici."
@@ -683,5 +690,24 @@
       "busy": "Le signalement n'a pas pu être envoyé. Réessaie dans un instant.",
       "other": "Le signalement n'a pas pu être envoyé. Vérifie le formulaire."
     }
+  },
+  "alerts": {
+    "title": "Suivre son voyage",
+    "pushSwitch": "Notification sur ce téléphone",
+    "push": "Notification",
+    "email": "Email",
+    "iosHelp": "Ajoute le site à ton écran d'accueil pour recevoir les notifications",
+    "denied": "Les notifications sont bloquées pour ce site dans les réglages de ton navigateur.",
+    "unsupported": "Ce navigateur ne peut pas recevoir de notifications.",
+    "unverified": "Confirme ton adresse email pour recevoir les alertes par email.",
+    "unverifiedLink": "Mon compte",
+    "error": "Le réglage n’a pas pu être enregistré. Réessaie."
+  },
+  "unsubscribe": {
+    "title": "Ne plus recevoir d’email pour le jeton {code} ?",
+    "stop": "Arrêter les emails",
+    "done": "C’est noté : plus d’email pour ce jeton.",
+    "invalid": "Ce lien n’est plus valable.",
+    "tokens": "Mes jetons"
   }
 }

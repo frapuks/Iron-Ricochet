@@ -127,7 +127,14 @@
     },
     "deletePassword": "Your password",
     "deleteSubmit": "Permanently delete my account",
-    "deleteHint": "To delete your account: {items}."
+    "deleteHint": "To delete your account: {items}.",
+    "notifications": {
+      "title": "Notifications",
+      "device": "On this phone",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "perToken": "Settings token by token"
+    }
   },
   "common": {
     "comingSoon": "Coming soon."
@@ -683,5 +690,24 @@
       "busy": "The report could not be sent. Try again in a moment.",
       "other": "The report could not be sent. Check the form."
     }
+  },
+  "alerts": {
+    "title": "Follow its journey",
+    "pushSwitch": "Notification on this phone",
+    "push": "Notification",
+    "email": "Email",
+    "iosHelp": "Add the site to your home screen to receive notifications",
+    "denied": "Notifications are blocked for this site in your browser settings.",
+    "unsupported": "This browser cannot receive notifications.",
+    "unverified": "Confirm your email address to receive alerts by email.",
+    "unverifiedLink": "My account",
+    "error": "The setting could not be saved. Try again."
+  },
+  "unsubscribe": {
+    "title": "Stop receiving emails for token {code}?",
+    "stop": "Stop the emails",
+    "done": "Got it: no more emails for this token.",
+    "invalid": "This link is no longer valid.",
+    "tokens": "My tokens"
   }
 }

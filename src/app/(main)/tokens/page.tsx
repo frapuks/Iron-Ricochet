@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { listAttachableHolders } from "@/server/accounts";
 import { getCurrentUser } from "@/server/current-user";
 import { getBrowserKeyHash } from "@/server/holder-session";
+import { listTokenAlerts } from "@/server/alerts";
+import { getPushPublicKey } from "@/server/push";
 import { listMyTokens } from "@/server/my-tokens";
 
 const headingClass = "text-[13px] font-bold uppercase tracking-[0.08em] text-ink-muted";
@@ -34,10 +36,13 @@ export default async function Page() {
   }
 
   const keyHash = await getBrowserKeyHash();
-  const [{ current, past }, attachable] = await Promise.all([
+  const [{ current, past }, attachable, alertsByCode] = await Promise.all([
     listMyTokens(user.id),
     keyHash ? listAttachableHolders(keyHash) : Promise.resolve([]),
+    listTokenAlerts(user.id),
   ]);
+  const pushPublicKey = getPushPublicKey();
+  const ta = await getTranslations("alerts");
 
   return (
     <div className="flex flex-col gap-3.5 pt-5">
@@ -54,20 +59,41 @@ export default async function Page() {
         <p className="text-base leading-[25px] text-ink-muted">{t("empty")}</p>
       )}
       {current.length > 0 && (
-        <>
-          <h2 className={headingClass}>{t("currentHeading")}</h2>
+        <section aria-labelledby="current-heading" className="flex flex-col gap-3.5">
+          <h2 id="current-heading" className={headingClass}>
+            {t("currentHeading")}
+          </h2>
           {current.map((c) => (
             <MyTokenCardView key={c.code} card={c} variant="current" />
           ))}
-        </>
+        </section>
       )}
       {past.length > 0 && (
-        <>
-          <h2 className={cn(headingClass, current.length > 0 && "mt-4")}>{t("pastHeading")}</h2>
+        <section aria-labelledby="past-heading" className={cn("flex flex-col gap-3.5", current.length > 0 && "mt-4")}>
+          <h2 id="past-heading" className={headingClass}>
+            {t("pastHeading")}
+          </h2>
+          {!user.emailVerified && (
+            <p className="text-[13px] leading-5 text-ink-muted">
+              {ta("unverified")}{" "}
+              <Link href="/account" className="font-semibold text-primary underline">
+                {ta("unverifiedLink")}
+              </Link>
+            </p>
+          )}
           {past.map((c) => (
-            <MyTokenCardView key={c.code} card={c} variant="past" />
+            <MyTokenCardView
+              key={c.code}
+              card={c}
+              variant="past"
+              alerts={{
+                initial: alertsByCode.get(c.code) ?? { push: false, email: false },
+                pushPublicKey,
+                emailVerified: user.emailVerified,
+              }}
+            />
           ))}
-        </>
+        </section>
       )}
     </div>
   );

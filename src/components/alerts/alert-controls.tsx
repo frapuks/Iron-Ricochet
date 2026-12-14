@@ -1,0 +1,181 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { savePushDeviceAction, setTokenAlertAction } from "@/app/(main)/tokens/actions";
+import { Switch } from "@/components/ui/switch";
+import { subscribeThisDevice } from "@/lib/push-client";
+import { usePushSupport } from "@/lib/use-push-support";
+import { cn } from "@/lib/utils";
+import type { TokenAlerts } from "@/server/alerts";
+
+type Channel = "push" | "email";
+type Notice = "denied" | "error" | null;
+
+type Props = {
+  code: string;
+  initial: TokenAlerts;
+  pushPublicKey: string | null;
+  emailVerified: boolean;
+  variant: "pills" | "switches";
+  reasons?: boolean;
+};
+
+const bellIcon = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" />
+    <path d="M10 21h4" />
+  </svg>
+);
+const mailIcon = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="M3 7l9 6 9-6" />
+  </svg>
+);
+
+export function AlertControls({ code, initial, pushPublicKey, emailVerified, variant, reasons = true }: Props) {
+  const t = useTranslations("alerts");
+  const [alerts, setAlerts] = useState<TokenAlerts>(initial);
+  const [pending, setPending] = useState(false);
+  const [notice, setNotice] = useState<Notice>(null);
+  const support = usePushSupport();
+
+  async function turnOn(channel: Channel): Promise<boolean> {
+    if (channel === "push") {
+      // First call of the click handler: the permission prompt needs the user gesture.
+      const device = await subscribeThisDevice(pushPublicKey ?? "");
+      if (device === "denied") {
+        setNotice("denied");
+        return false;
+      }
+      if (device === "failed") {
+        setNotice("error");
+        return false;
+      }
+      const saved = await savePushDeviceAction(device);
+      if ("error" in saved) {
+        setNotice("error");
+        return false;
+      }
+    }
+    return true;
+  }
+
+  async function toggle(channel: Channel) {
+    const next = !alerts[channel];
+    const before = alerts;
+    setNotice(null);
+    setPending(true);
+    setAlerts({ ...alerts, [channel]: next });
+    try {
+      if (next && !(await turnOn(channel))) {
+        setAlerts(before);
+        return;
+      }
+      const result = await setTokenAlertAction(code, channel, next);
+      if ("error" in result) {
+        setAlerts(before);
+        setNotice("error");
+        return;
+      }
+      setAlerts(result.alerts);
+    } catch {
+      setAlerts(before);
+      setNotice("error");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const showPush = pushPublicKey !== null;
+  const pushUsable = support === "ready";
+  // Turning a switch off always works; only turning on needs a usable browser.
+  const pushDisabled = pending || (!alerts.push && !pushUsable);
+  const emailBlocked = !emailVerified && !alerts.email;
+  const emailDisabled = pending || emailBlocked;
+
+  const pushReason: string | null =
+    alerts.push || support === null || support === "ready"
+      ? null
+      : support === "iosNeedsInstall"
+        ? t("iosHelp")
+        : support === "denied"
+          ? t("denied")
+          : t("unsupported");
+  const showPushControl = showPush && support !== null && (support !== "iosNeedsInstall" || alerts.push);
+
+  const lines = [
+    notice === "denied" ? t("denied") : null,
+    notice === "error" ? t("error") : null,
+    // After a denial the support line would repeat the same sentence.
+    notice === "denied" && support === "denied" ? null : showPush ? pushReason : null,
+  ].filter((l): l is string => l !== null);
+  const emailLine = reasons && emailBlocked;
+
+  const feedback = (
+    <>
+      {lines.map((line) => (
+        <p key={line} role="status" className="text-[13px] leading-5 text-ink-muted">
+          {line}
+        </p>
+      ))}
+      {emailLine && (
+        <p className="text-[13px] leading-5 text-ink-muted">
+          {t("unverified")}{" "}
+          <Link href="/account" className="font-semibold text-primary underline">
+            {t("unverifiedLink")}
+          </Link>
+        </p>
+      )}
+    </>
+  );
+
+  if (variant === "pills") {
+    const pill = (channel: Channel, label: string, icon: React.ReactNode, disabled: boolean) => (
+      <button
+        type="button"
+        aria-pressed={alerts[channel]}
+        disabled={disabled}
+        onClick={() => void toggle(channel)}
+        className={cn(
+          "flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60",
+          alerts[channel] ? "bg-[#A13923] text-white" : "bg-[#F6ECE7] text-[#57423D]",
+        )}
+      >
+        {icon}
+        {label}
+      </button>
+    );
+    return (
+      <div className="flex flex-col gap-2">
+        <div className="flex gap-2">
+          {showPushControl && pill("push", t("push"), bellIcon, pushDisabled)}
+          {pill("email", t("email"), mailIcon, emailDisabled)}
+        </div>
+        {feedback}
+      </div>
+    );
+  }
+
+  const row = (channel: Channel, label: string, icon: React.ReactNode, disabled: boolean) => (
+    <div className="flex items-center gap-3 rounded-[18px] bg-[#FCF2EC] py-2.5 pr-3 pl-4">
+      <span className="text-ink-muted">{icon}</span>
+      <span className="flex-1 text-[15px] font-medium">{label}</span>
+      <Switch
+        aria-label={label}
+        checked={alerts[channel]}
+        disabled={disabled}
+        onCheckedChange={() => void toggle(channel)}
+      />
+    </div>
+  );
+  return (
+    <div className="flex flex-col gap-3.5">
+      {showPushControl && row("push", t("pushSwitch"), bellIcon, pushDisabled)}
+      {row("email", t("email"), mailIcon, emailDisabled)}
+      {feedback}
+    </div>
+  );
+}

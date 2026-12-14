@@ -1,0 +1,106 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { removePushDeviceAction, savePushDeviceAction } from "@/app/(main)/tokens/actions";
+import { Button } from "@/components/ui/button";
+import { currentPushSubscription, subscribeThisDevice, unsubscribeThisDevice } from "@/lib/push-client";
+import { usePushSupport } from "@/lib/use-push-support";
+
+export function NotificationsSection({ pushPublicKey }: { pushPublicKey: string | null }) {
+  const t = useTranslations("account.notifications");
+  const ta = useTranslations("alerts");
+  const support = usePushSupport();
+  const [on, setOn] = useState<boolean | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<"denied" | "error" | null>(null);
+
+  useEffect(() => {
+    if (pushPublicKey === null) return;
+    let alive = true;
+    void currentPushSubscription().then((sub) => {
+      if (alive) setOn(sub !== null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [pushPublicKey]);
+
+  async function enable() {
+    setError(null);
+    setPending(true);
+    try {
+      // First call of the click handler: the permission prompt needs the user gesture.
+      const device = await subscribeThisDevice(pushPublicKey ?? "");
+      if (device === "denied") return setError("denied");
+      if (device === "failed") return setError("error");
+      const saved = await savePushDeviceAction(device);
+      if ("error" in saved) return setError("error");
+      setOn(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function disable() {
+    setError(null);
+    setPending(true);
+    try {
+      const endpoint = await unsubscribeThisDevice();
+      if (endpoint) await removePushDeviceAction(endpoint);
+      setOn(false);
+    } catch {
+      setError("error");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const reason =
+    support === "iosNeedsInstall"
+      ? ta("iosHelp")
+      : support === "unsupported"
+        ? ta("unsupported")
+        : support === "denied" && !on
+          ? ta("denied")
+          : null;
+  const usable = support === "ready" || (support !== null && on === true);
+
+  return (
+    <section className="flex flex-col gap-3 rounded-[28px] border border-card-line bg-white p-[22px] shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]">
+      <h2 className="font-serif text-[22px] font-normal">{t("title")}</h2>
+      {pushPublicKey !== null && support !== null && on !== null && (
+        <>
+          {usable ? (
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[15px] font-medium">{t("device")}</span>
+              {on ? (
+                <Button variant="soft" size="sm" className="h-11 text-ink" disabled={pending} onClick={() => void disable()}>
+                  {t("disable")}
+                </Button>
+              ) : (
+                <Button size="sm" className="h-11" disabled={pending} onClick={() => void enable()}>
+                  {t("enable")}
+                </Button>
+              )}
+            </div>
+          ) : (
+            reason && <p className="text-[13px] leading-5 text-ink-muted">{reason}</p>
+          )}
+          {error && (
+            <p role="status" className="text-[13px] leading-5 text-ink-muted">
+              {error === "denied" ? ta("denied") : ta("error")}
+            </p>
+          )}
+        </>
+      )}
+      <Link href="/tokens" className="flex min-h-11 items-center justify-between text-[15px] font-medium text-ink">
+        {t("perToken")}
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#57423D" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+      </Link>
+    </section>
+  );
+}

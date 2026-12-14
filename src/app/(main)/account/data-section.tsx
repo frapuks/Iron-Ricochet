@@ -1,9 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { logoutAction } from "./actions";
 import { DeleteAccount } from "./delete-account";
+import { LogoutButton } from "./logout-button";
 
 export async function DataSection() {
   const t = await getTranslations("account");
@@ -13,11 +12,7 @@ export async function DataSection() {
       <a href="/api/account/export" download className={cn(buttonVariants({ variant: "soft", size: "md" }), "text-ink")}>
         {t("download")}
       </a>
-      <form action={logoutAction} className="contents">
-        <Button type="submit" variant="soft" size="md" className="text-ink">
-          {t("logout")}
-        </Button>
-      </form>
+      <LogoutButton />
       <DeleteAccount />
     </section>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { AlertsSection } from "@/components/alerts/alerts-section";
 import { BlockedNotice } from "@/components/token/blocked-notice";
 import { ClaimBar, ClaimCta } from "@/components/token/claim-cta";
 import { AccountInvite } from "@/components/token/account-invite";
@@ -83,6 +84,7 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
             </div>
           )}
           {state === "actuel" && <TurnReminder />}
+          {marksSeen && <AlertsSection code={view.code} tokenId={tokenId} />}
           {state === "actuel" && !loggedIn && <AccountInvite code={view.code} />}
           {state === "ancien" && !loggedIn && <AccountInvite code={view.code} />}
           <JourneyCard passages={view.passages} summary={view.summary} />

@@ -1,17 +1,24 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { AlertControls } from "@/components/alerts/alert-controls";
 import { MiniJourney } from "@/components/token/mini-journey";
+import type { TokenAlerts } from "@/server/alerts";
 import type { MyTokenCard } from "@/server/my-tokens";
 
-export function MyTokenCardView({ card, variant }: { card: MyTokenCard; variant: "current" | "past" }) {
+export type CardAlerts = { initial: TokenAlerts; pushPublicKey: string | null; emailVerified: boolean };
+
+export function MyTokenCardView({ card, variant, alerts }: { card: MyTokenCard; variant: "current" | "past"; alerts?: CardAlerts }) {
   const t = useTranslations("tokens");
   const current = variant === "current";
-  return (
+  const link = (
     <Link
       href={`/j/${card.code}`}
       prefetch={false}
-      className={`flex items-center gap-3.5 rounded-3xl bg-white p-3.5 text-ink shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)] ${
-        current ? "border-[1.5px] border-[#E7B9AC]" : "border border-[#EFE2DC]"
+      data-code={current || !alerts ? card.code : undefined}
+      className={`flex items-center gap-3.5 text-ink ${
+        current || !alerts
+          ? `rounded-3xl bg-white p-3.5 shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)] ${current ? "border-[1.5px] border-[#E7B9AC]" : "border border-[#EFE2DC]"}`
+          : ""
       }`}
     >
       <MiniJourney points={card.points} />
@@ -34,5 +41,22 @@ export function MyTokenCardView({ card, variant }: { card: MyTokenCard; variant:
         <path d="M9 6l6 6-6 6" />
       </svg>
     </Link>
+  );
+  if (current || !alerts) return link;
+  return (
+    <div
+      data-code={card.code}
+      className="flex flex-col gap-3 rounded-3xl border border-[#EFE2DC] bg-white p-3.5 shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]"
+    >
+      {link}
+      <AlertControls
+        code={card.code}
+        initial={alerts.initial}
+        pushPublicKey={alerts.pushPublicKey}
+        emailVerified={alerts.emailVerified}
+        variant="pills"
+        reasons={false}
+      />
+    </div>
   );
 }
