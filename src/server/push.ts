@@ -85,13 +85,21 @@ export async function sendPushes(
   async function worker(): Promise<void> {
     while (next < items.length) {
       const { device, payload } = items[next++];
+      const host = endpointHost(device.endpoint);
+      let result: "sent" | "gone";
       try {
-        if ((await t!.send(device, payload)) === "gone") {
-          await db.pushSubscription.deleteMany({ where: { id: device.id } });
-        }
+        result = await t!.send(device, payload);
       } catch {
         // Never log the error itself (it can hold the endpoint) nor the full endpoint.
-        console.error(`[push] send failed ${endpointHost(device.endpoint)}`);
+        console.error(`[push] send failed ${host}`);
+        continue;
+      }
+      if (result === "gone") {
+        try {
+          await db.pushSubscription.deleteMany({ where: { id: device.id } });
+        } catch {
+          console.error(`[push] cleanup failed ${host}`);
+        }
       }
     }
   }

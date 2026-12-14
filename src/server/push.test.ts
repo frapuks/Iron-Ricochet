@@ -126,6 +126,16 @@ describe("push", () => {
     expect(logged).not.toContain("path-123");
   });
 
+  it("sendPushes logs a failed cleanup separately", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    deleteMany.mockRejectedValueOnce(new Error("db down"));
+    const transport = { send: vi.fn(async () => "gone" as const) };
+    await sendPushes([{ device: device("x", "https://push.example.test/p"), payload }], transport);
+    const logged = error.mock.calls.flat().join(" ");
+    expect(logged).toContain("[push] cleanup failed push.example.test");
+    expect(logged).not.toContain("send failed");
+  });
+
   it("sendPushes does nothing without a transport", async () => {
     await expect(sendPushes([{ device: device("a"), payload }], null)).resolves.toBeUndefined();
   });

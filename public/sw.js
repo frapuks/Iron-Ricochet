@@ -7,6 +7,7 @@ self.addEventListener("push", (event) => {
   } catch {
     return;
   }
+  if (!data || typeof data.title !== "string") return;
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
@@ -20,7 +21,14 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const wanted = event.notification.data && event.notification.data.url;
-  const url = typeof wanted === "string" && wanted.startsWith("/") && !wanted.startsWith("//") ? wanted : "/notifications";
+  let url = "/notifications";
+  try {
+    if (typeof wanted !== "string") throw new Error("no url");
+    const u = new URL(wanted, self.location.origin);
+    if (u.origin === self.location.origin) url = u.pathname + u.search + u.hash;
+  } catch {
+    // keep the default
+  }
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
       const client = windows.find((w) => new URL(w.url).origin === self.location.origin);

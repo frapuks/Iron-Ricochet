@@ -14,16 +14,21 @@ function toDeviceSubscription(subscription: PushSubscription): DeviceSubscriptio
 
 /** The subscription of this browser, if any. Never registers the worker. */
 export async function currentPushSubscription(): Promise<DeviceSubscription | null> {
-  const registration = await navigator.serviceWorker.getRegistration("/");
-  const subscription = await registration?.pushManager.getSubscription();
-  return subscription ? toDeviceSubscription(subscription) : null;
+  try {
+    const registration = await navigator.serviceWorker.getRegistration("/");
+    const subscription = await registration?.pushManager.getSubscription();
+    return subscription ? toDeviceSubscription(subscription) : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function subscribeThisDevice(publicKey: string): Promise<DeviceSubscription | "denied" | "failed"> {
   try {
+    // Ask first, inside the click's user activation: iOS Safari and Firefox drop a prompt shown after long awaits.
+    if ((await Notification.requestPermission()) !== "granted") return "denied";
     await navigator.serviceWorker.register("/sw.js", { scope: "/" });
     const registration = await navigator.serviceWorker.ready;
-    if ((await Notification.requestPermission()) !== "granted") return "denied";
     const subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: urlBase64ToUint8Array(publicKey) as BufferSource,

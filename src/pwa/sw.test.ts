@@ -57,7 +57,7 @@ describe("service worker", () => {
   });
 
   it("falls back to /notifications for an unsafe url", async () => {
-    for (const bad of ["https://evil.test", "//evil.test", undefined]) {
+    for (const bad of ["https://evil.test", "//evil.test", "/\\evil.test", "/\t/evil.test", undefined, 42]) {
       const w = loadWorker();
       await click(w, bad);
       expect(w.openWindow).toHaveBeenCalledWith("/notifications");
@@ -72,6 +72,21 @@ describe("service worker", () => {
     expect(navigate).toHaveBeenCalledWith("/j/X");
     expect(focus).toHaveBeenCalled();
     expect(w.openWindow).not.toHaveBeenCalled();
+  });
+
+  it("shows nothing for null data or a missing title", async () => {
+    const w = loadWorker();
+    await push(w, null);
+    await push(w, { body: "B" });
+    expect(w.showNotification).not.toHaveBeenCalled();
+  });
+
+  it("opens a window when navigating the open client fails", async () => {
+    const focus = vi.fn(async () => {});
+    const navigate = vi.fn(async () => { throw new Error("uncontrolled"); });
+    const w = loadWorker([{ url: "https://ricochet.test/", focus, navigate }]);
+    await click(w, "/j/X");
+    expect(w.openWindow).toHaveBeenCalledWith("/j/X");
   });
 
   it("has no fetch or install handler", () => {
