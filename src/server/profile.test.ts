@@ -104,6 +104,38 @@ describe.skipIf(!run)("profile", () => {
     }
   });
 
+  it("updatePseudonym refuses the masked pseudonym again, whatever its case or spaces", async () => {
+    const u = await mkUser("psr");
+    await db.user.update({ where: { id: u.id }, data: { pseudonym: "Vilain", pseudonymMasked: true } });
+    const h = await mkHolder(u.id, "Vilain");
+    await db.holder.update({ where: { id: h.id }, data: { pseudonymMasked: true } });
+    for (const same of ["Vilain", " vilain ", "VILAIN"]) {
+      expect(await updatePseudonym(u.id, same)).toEqual({ ok: false, reason: "samePseudonym" });
+    }
+    expect(await db.user.findUniqueOrThrow({ where: { id: u.id } })).toMatchObject({ pseudonym: "Vilain", pseudonymMasked: true });
+    expect((await db.holder.findUniqueOrThrow({ where: { id: h.id } })).pseudonymMasked).toBe(true);
+    expect(await updatePseudonym(u.id, "Gentil")).toEqual({ ok: true });
+    expect(await db.user.findUniqueOrThrow({ where: { id: u.id } })).toMatchObject({ pseudonym: "Gentil", pseudonymMasked: false });
+  });
+
+  it("updatePseudonym accepts the same pseudonym when it is not masked", async () => {
+    const u = await mkUser("pss");
+    expect(await updatePseudonym(u.id, ` ${u.pseudonym} `.toLowerCase())).toEqual({ ok: true });
+  });
+
+  it("greets a masked account without its pseudonym in account mails", async () => {
+    const u = await mkUser("gm");
+    await db.user.update({ where: { id: u.id }, data: { pseudonym: `Bad${salt}`, pseudonymMasked: true } });
+    await requestPasswordReset(u.email);
+    await sendVerificationEmail(u.id);
+    await requestEmailChange(u.id, email("gm-new"), "old password 1");
+    await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(3));
+    for (const [m] of sendMailMock.mock.calls) {
+      expect(m.text).toMatch(/^Bonjour,/);
+      expect(m.text + m.html).not.toContain(`Bad${salt}`);
+    }
+  });
+
   describe("email change", () => {
     it("rejects a wrong password and records a login failure", async () => {
       const u = await mkUser("ew");

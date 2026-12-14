@@ -4,11 +4,12 @@ const h = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   endSession: vi.fn(),
   deleteAccountWithPassword: vi.fn(),
+  updatePseudonym: vi.fn(),
 }));
 vi.mock("@/server/current-user", () => ({ getCurrentUser: h.getCurrentUser, endSession: h.endSession }));
 vi.mock("@/server/account-deletion", () => ({ deleteAccountWithPassword: h.deleteAccountWithPassword }));
 vi.mock("@/server/accounts", () => ({ sendVerificationEmail: vi.fn() }));
-vi.mock("@/server/profile", () => ({ updatePseudonym: vi.fn() }));
+vi.mock("@/server/profile", () => ({ updatePseudonym: h.updatePseudonym }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
@@ -16,12 +17,25 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { deleteAccountAction } = await import("./actions");
+const { deleteAccountAction, updatePseudonymAction } = await import("./actions");
 const input = { mode: "erase" as const, currentPassword: "secret pass" };
 
 beforeEach(() => {
   for (const f of Object.values(h)) f.mockReset();
   h.getCurrentUser.mockResolvedValue({ id: "U" });
+});
+
+describe("updatePseudonymAction", () => {
+  it("saves a new pseudonym", async () => {
+    h.updatePseudonym.mockResolvedValue({ ok: true });
+    expect(await updatePseudonymAction(" Camille ")).toEqual({ ok: true });
+    expect(h.updatePseudonym).toHaveBeenCalledWith("U", "Camille");
+  });
+
+  it("refuses the masked pseudonym again", async () => {
+    h.updatePseudonym.mockResolvedValue({ ok: false, reason: "samePseudonym" });
+    expect(await updatePseudonymAction("Vilain")).toEqual({ error: "samePseudonym" });
+  });
 });
 
 describe("deleteAccountAction", () => {

@@ -15,12 +15,15 @@ export async function logoutAction(): Promise<void> {
   redirect("/");
 }
 
-export async function updatePseudonymAction(pseudonym: string): Promise<{ ok: true } | { error: "invalid" }> {
+export async function updatePseudonymAction(
+  pseudonym: string,
+): Promise<{ ok: true } | { error: "invalid" | "samePseudonym" }> {
   const parsed = claimInputSchema.shape.pseudonym.safeParse(pseudonym);
   if (!parsed.success) return { error: "invalid" };
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=%2Faccount");
-  await updatePseudonym(user.id, parsed.data);
+  const result = await updatePseudonym(user.id, parsed.data);
+  if (!result.ok) return { error: result.reason };
   revalidatePath("/account");
   return { ok: true };
 }

@@ -111,7 +111,7 @@ export async function requestPasswordReset(email: string, now: Date = new Date()
     await recordAuthEvent([`mail:${normalized}`], now);
     const raw = await issueEmailToken(user.id, "RESET_PASSWORD", { now });
     const mail = await renderEmail("resetPassword", user.locale, {
-      pseudonym: user.pseudonym,
+      pseudonym: user.pseudonymMasked ? null : user.pseudonym,
       link: emailLink("/reset-password", raw),
     });
     await sendMail({ to: user.email, ...mail });
@@ -152,7 +152,7 @@ export async function sendVerificationEmail(userId: string, now: Date = new Date
   await recordAuthEvent([`mail:${user.email}`], now);
   const raw = await issueEmailToken(user.id, "VERIFY_EMAIL", { now });
   const mail = await renderEmail("verifyEmail", user.locale, {
-    pseudonym: user.pseudonym,
+    pseudonym: user.pseudonymMasked ? null : user.pseudonym,
     link: emailLink("/verify-email", raw),
   });
   await sendMail({ to: user.email, ...mail });
@@ -186,13 +186,25 @@ export async function listAttachableHolders(keyHash: string): Promise<Attachable
     }));
 }
 
-export async function attachBrowserHolders(userId: string, keyHash: string): Promise<number> {
-  const { count } = await db.holder.updateMany({
-    // Same set as listAttachableHolders: a pseudonym and at least one received passage.
-    where: { browserToken: keyHash, userId: null, pseudonym: { not: null }, receivedPassages: { some: {} } },
-    data: { userId },
+/**
+ * R7: a masked account's mask covers every holder of the account, including the ones attached later.
+ * The user row is locked so a moderation decision on the account cannot interleave.
+ */
+async function attachWhere(userId: string, where: Prisma.HolderWhereInput): Promise<number> {
+  return db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    const user = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { pseudonymMasked: true } });
+    const { count } = await tx.holder.updateMany({
+      where,
+      data: user.pseudonymMasked ? { userId, pseudonymMasked: true } : { userId },
+    });
+    return count;
   });
-  return count;
+}
+
+export async function attachBrowserHolders(userId: string, keyHash: string): Promise<number> {
+  // Same set as listAttachableHolders: a pseudonym and at least one received passage.
+  return attachWhere(userId, { browserToken: keyHash, userId: null, pseudonym: { not: null }, receivedPassages: { some: {} } });
 }
 
 /** The holder of this token's latest passage when this browser owns it, unattached, with a pseudonym. */
@@ -211,9 +223,5 @@ export async function findBrowserCurrentHolder(
 }
 
 export async function attachHolder(userId: string, holderId: string, keyHash: string): Promise<boolean> {
-  const { count } = await db.holder.updateMany({
-    where: { id: holderId, browserToken: keyHash, userId: null },
-    data: { userId },
-  });
-  return count > 0;
+  return (await attachWhere(userId, { id: holderId, browserToken: keyHash, userId: null })) > 0;
 }

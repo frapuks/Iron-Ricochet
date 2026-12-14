@@ -29,6 +29,7 @@ export async function decideReportAction(
     result = await decideReport(key, action, user.id, comment);
   } catch {
     // Lock contention (deadlock, transaction timeout): nothing was applied, the admin can retry.
+    // decideReport does not throw once the decision is committed (mail failures are only logged).
     return { error: "busy" };
   }
   if (!result.ok) return { error: result.reason };

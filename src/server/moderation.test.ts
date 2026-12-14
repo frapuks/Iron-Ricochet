@@ -227,6 +227,24 @@ describe.skipIf(!run)("moderation decisions", () => {
     expect((await db.moderationDecision.findUniqueOrThrow({ where: { id: row.decisionId! } })).subjectName).toBe("Léo");
   });
 
+  it("Remplacer le pseudo on an account: also masks its browsers' unattached holders with that pseudonym, and restores them", async () => {
+    const c = await chain("mask-account-browser");
+    const leoKey = c.leo.holder.browserToken!;
+    const sameName = await soloToken({ pseudonym: "Léo", browserToken: leoKey });
+    const otherName = await soloToken({ pseudonym: "Autre", browserToken: leoKey });
+    const otherBrowser = await soloToken({ pseudonym: "Léo", browserToken: `elsewhere-${salt}` });
+    const r = await report(c.leo.story.id, "PSEUDONYM_INAPPROPRIATE");
+    expect((await decideReport(r.key, "REPLACE_PSEUDONYM", a1)).ok).toBe(true);
+    const masked = async (id: string) => (await db.holder.findUniqueOrThrow({ where: { id } })).pseudonymMasked;
+    expect(await masked(sameName.holder.id)).toBe(true);
+    expect(await masked(otherName.holder.id)).toBe(false);
+    expect(await masked(otherBrowser.holder.id)).toBe(false);
+
+    expect((await decideDirect({ action: "RESTORE", targetType: "PSEUDONYM", targetId: c.leo.holder.id }, a1)).ok).toBe(true);
+    expect(await masked(sameName.holder.id)).toBe(false);
+    expect(await masked(c.leo.holder.id)).toBe(false);
+  });
+
   it("Remplacer le pseudo without an account: masks the same browser's holders with that pseudonym only", async () => {
     const c = await chain("mask-browser");
     const t2 = await soloToken({ pseudonym: "Julien", browserToken: c.julienKey });
@@ -272,7 +290,7 @@ describe.skipIf(!run)("moderation decisions", () => {
     expect(res.mails.map((m) => m.to)).toEqual([r.email]);
   });
 
-  it("Supprimer le compte without an account: erases the browser's stories and anonymises its holders", async () => {
+  it("Supprimer le compte without an account: erases the browser's stories under that pseudonym and anonymises those holders", async () => {
     const c = await chain("erase-browser");
     const t2 = await soloToken({ pseudonym: "Julien", browserToken: c.julienKey });
     const t3 = await soloToken({ pseudonym: "Autre", browserToken: c.julienKey });
@@ -280,10 +298,13 @@ describe.skipIf(!run)("moderation decisions", () => {
     await db.holder.updateMany({ where: { id: { in: [c.julien.holder.id, t2.holder.id] } }, data: { pseudonymMasked: true } });
     const res = await decideReport(r.key, "DELETE_ACCOUNT", a1);
     expect(res.ok).toBe(true);
-    const ids = [c.julien.holder.id, t2.holder.id, t3.holder.id];
+    const ids = [c.julien.holder.id, t2.holder.id];
     expect(await db.story.count({ where: { authorId: { in: ids } } })).toBe(0);
     const holders = await db.holder.findMany({ where: { id: { in: ids } } });
     expect(holders.every((h) => h.pseudonym === null && h.browserToken === null && !h.pseudonymMasked)).toBe(true);
+    // Another pseudonym on the same (possibly shared) phone is someone else: untouched.
+    expect(await db.story.count({ where: { id: t3.story.id } })).toBe(1);
+    expect(await db.holder.findUniqueOrThrow({ where: { id: t3.holder.id } })).toMatchObject({ pseudonym: "Autre", browserToken: c.julienKey });
     const view = (await getTokenView(c.code))!;
     expect(view.passages.find((x) => x.id === c.julien.passage.id)!.receiverName).toBeNull();
     expect(await db.story.count({ where: { id: c.leo.story.id } })).toBe(1);

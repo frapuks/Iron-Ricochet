@@ -42,8 +42,24 @@ async function setPseudonymMask(tx: Tx, holderId: string, masked: boolean): Prom
   });
   if (!holder) return;
   if (holder.userId) {
-    await tx.user.update({ where: { id: holder.userId }, data: { pseudonymMasked: masked } });
-    await tx.holder.updateMany({ where: { userId: holder.userId }, data: { pseudonymMasked: masked } });
+    const user = await tx.user.update({
+      where: { id: holder.userId },
+      data: { pseudonymMasked: masked },
+      select: { pseudonym: true },
+    });
+    const browsers = await tx.holder.findMany({
+      where: { userId: holder.userId, browserToken: { not: null } },
+      distinct: ["browserToken"],
+      select: { browserToken: true },
+    });
+    const keys = browsers.flatMap((b) => (b.browserToken ? [b.browserToken] : []));
+    // Plus, as without an account, the same browsers' unattached holders under the account's pseudonym:
+    // the same person, not attached (yet).
+    const sameBrowsers = keys.length > 0 ? [{ userId: null, browserToken: { in: keys }, pseudonym: user.pseudonym }] : [];
+    await tx.holder.updateMany({
+      where: { OR: [{ userId: holder.userId }, ...sameBrowsers] },
+      data: { pseudonymMasked: masked },
+    });
     return;
   }
   const sameBrowser =
@@ -54,8 +70,9 @@ async function setPseudonymMask(tx: Tx, holderId: string, masked: boolean): Prom
 }
 
 /**
- * R7: masks the pseudonym (a flag, the original is kept). For an account: the user and all its
- * holders. Without an account: the holder, plus the same browser's unattached holders with the same pseudonym.
+ * R7: masks the pseudonym (a flag, the original is kept). For an account: the user, all its holders,
+ * and the unattached holders of its browsers under the account's pseudonym. Without an account: the
+ * holder, plus the same browser's unattached holders with the same pseudonym.
  */
 export async function maskPseudonymInTx(tx: Tx, holderId: string): Promise<void> {
   await setPseudonymMask(tx, holderId, true);
@@ -66,12 +83,20 @@ export async function unmaskPseudonymInTx(tx: Tx, holderId: string): Promise<voi
   await setPseudonymMask(tx, holderId, false);
 }
 
-/** R8: « Supprimer le compte » for a holder without an account: the same browser's unattached holders. */
-async function eraseBrowserHoldersInTx(tx: Tx, holder: { id: string; browserToken: string | null }): Promise<void> {
+/**
+ * R8: « Supprimer le compte » for a holder without an account: the holder, plus the same browser's
+ * unattached holders with the same pseudonym (the R7 scope). Another pseudonym on a shared phone is
+ * someone else and is left alone.
+ */
+async function eraseBrowserHoldersInTx(
+  tx: Tx,
+  holder: { id: string; browserToken: string | null; pseudonym: string | null },
+): Promise<void> {
   // `userId: null` everywhere: a holder attached to an account meanwhile is left to the account.
-  const where: Prisma.HolderWhereInput = holder.browserToken
-    ? { userId: null, OR: [{ id: holder.id }, { browserToken: holder.browserToken }] }
-    : { userId: null, id: holder.id };
+  const where: Prisma.HolderWhereInput =
+    holder.browserToken && holder.pseudonym !== null
+      ? { userId: null, OR: [{ id: holder.id }, { browserToken: holder.browserToken, pseudonym: holder.pseudonym }] }
+      : { userId: null, id: holder.id };
   await tx.story.deleteMany({ where: { author: where } });
   await tx.holder.updateMany({ where, data: { pseudonym: null, browserToken: null, pseudonymMasked: false } });
 }
@@ -90,8 +115,17 @@ async function lockContextStories(tx: Tx, targetType: QueueTargetType, targetId:
   }
 }
 
+/**
+ * Runs after the decision is committed, so it never throws: a mail that cannot be built is logged and
+ * left out, and the others are still returned.
+ */
 async function buildMails(pending: PendingMail[], values: Record<string, string>): Promise<MailMessage[]> {
-  return Promise.all(pending.map((m) => moderationMail(m.kind, m.to, values, m.linkPath)));
+  const built = await Promise.allSettled(pending.map((m) => moderationMail(m.kind, m.to, values, m.linkPath)));
+  return built.flatMap((r) => {
+    if (r.status === "fulfilled") return [r.value];
+    console.error("[moderation] could not build a mail:", r.reason instanceof Error ? r.reason.message : "unknown error");
+    return [];
+  });
 }
 
 /**
@@ -221,11 +255,16 @@ export async function decideReport(
   });
   if (!outcome.ok) return outcome;
 
+  // The decision is committed: from here on, a failure only costs mails, never the result.
   // Reporter: the account's email and locale while it exists, else what the report stored.
   const userIds = outcome.reporters.flatMap((r) => (r.reporterUserId ? [r.reporterUserId] : []));
-  const accounts = new Map(
-    (await db.user.findMany({ where: { id: { in: userIds } }, select: { id: true, ...accountSelect } })).map((u) => [u.id, u]),
-  );
+  let found: (Account & { id: string })[] = [];
+  try {
+    found = await db.user.findMany({ where: { id: { in: userIds } }, select: { id: true, ...accountSelect } });
+  } catch (e) {
+    console.error("[moderation] could not read the reporters' accounts:", e instanceof Error ? e.message : "unknown error");
+  }
+  const accounts = new Map(found.map((u) => [u.id, u]));
   const reporterKind = action === "REJECT" ? "reportRejected" : "reportAccepted";
   const reporterMails: PendingMail[] = outcome.reporters.map((r) => {
     const account = r.reporterUserId ? accounts.get(r.reporterUserId) : undefined;

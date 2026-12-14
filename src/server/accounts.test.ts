@@ -322,6 +322,35 @@ describe.skipIf(!run)("accounts", () => {
       expect((await db.holder.findUniqueOrThrow({ where: { id: h.id } })).pseudonymMasked).toBe(true);
     });
 
+    it("a masked account masks the holders it attaches, an unmasked one does not", async () => {
+      batchId ||= (await db.batch.create({ data: { name: `acc-${salt}`, quantity: 3 } })).id;
+      const masked = await mkUser("mk-acc");
+      await db.user.update({ where: { id: masked.id }, data: { pseudonymMasked: true } });
+      const plain = await mkUser("mk-plain");
+      const A = "a".repeat(64) + salt;
+      const B = "b".repeat(64) + salt;
+      const mk = async (pseudonym: string, key: string) => {
+        const h = await db.holder.create({ data: { pseudonym, browserToken: key } });
+        holderIds.push(h.id);
+        const t = await db.token.create({ data: { code: generateTokenCode(), batchId } });
+        tokenIds.push(t.id);
+        await db.passage.create({
+          data: { tokenId: t.id, receiverId: h.id, type: "ORIGIN", date: new Date("2026-06-01"), lat: 1, lng: 1, locationPrecision: "EXACT", locationLabel: "Paris" },
+        });
+        return h;
+      };
+      const viaBrowser = await mk("Nice", A);
+      const viaThanks = await mk("Nice2", A);
+      const plainOne = await mk("Plain", B);
+      expect(await attachHolder(masked.id, viaThanks.id, A)).toBe(true);
+      expect(await attachBrowserHolders(masked.id, A)).toBe(1);
+      expect(await attachBrowserHolders(plain.id, B)).toBe(1);
+      const after = async (id: string) => (await db.holder.findUniqueOrThrow({ where: { id } })).pseudonymMasked;
+      expect(await after(viaBrowser.id)).toBe(true);
+      expect(await after(viaThanks.id)).toBe(true);
+      expect(await after(plainOne.id)).toBe(false);
+    });
+
     it("signUp creates a masked account when asked to", async () => {
       const r = await signUp(
         { pseudonym: "Bad", email: email("mk-su"), password: "correct horse 1", ageConfirmed: true, termsAccepted: true },

@@ -31,7 +31,7 @@ export function ProfileSection({
   const t = useTranslations("account");
   const [saved, setSaved] = useState(pseudonym);
   const [value, setValue] = useState(pseudonym);
-  const [status, setStatus] = useState<"saved" | "failed" | null>(null);
+  const [status, setStatus] = useState<"saved" | "failed" | "samePseudonym" | null>(null);
   const [resent, setResent] = useState(false);
   const [pending, startTransition] = useTransition();
   const [resending, startResend] = useTransition();
@@ -58,7 +58,7 @@ export function ProfileSection({
               setValue(value.trim());
               setStatus("saved");
             } else {
-              setStatus("failed");
+              setStatus(res.error === "samePseudonym" ? "samePseudonym" : "failed");
             }
           });
         }}
@@ -82,7 +82,11 @@ export function ProfileSection({
           </>
         )}
         {status === "saved" && <p role="status" className="text-sm font-semibold text-secondary">{t("pseudonymSaved")}</p>}
-        {status === "failed" && <p role="alert" className="text-sm font-semibold text-error">{t("errors.invalid")}</p>}
+        {(status === "failed" || status === "samePseudonym") && (
+          <p role="alert" className="text-sm font-semibold text-error">
+            {t(status === "samePseudonym" ? "errors.samePseudonym" : "errors.invalid")}
+          </p>
+        )}
       </form>
 
       <div className={rowClass}>

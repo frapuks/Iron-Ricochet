@@ -18,12 +18,25 @@ import { deleteUserSessions } from "./sessions";
 
 type Locale = "fr" | "en";
 
-/** Updates the account and every holder attached to it, so past passages show the new pseudonym. Clears any moderation mask. */
-export async function updatePseudonym(userId: string, pseudonym: string): Promise<void> {
-  await db.$transaction([
-    db.user.update({ where: { id: userId }, data: { pseudonym, pseudonymMasked: false } }),
-    db.holder.updateMany({ where: { userId }, data: { pseudonym, pseudonymMasked: false } }),
-  ]);
+const samePseudonym = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Updates the account and every holder attached to it, so past passages show the new pseudonym.
+ * A new pseudonym clears any moderation mask; the masked one typed again is refused, or it would lift the mask.
+ */
+export async function updatePseudonym(
+  userId: string,
+  pseudonym: string,
+): Promise<{ ok: true } | { ok: false; reason: "samePseudonym" }> {
+  return db.$transaction(async (tx) => {
+    // Locked so a moderation decision on this account cannot slip between the check and the update.
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    const user = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { pseudonym: true, pseudonymMasked: true } });
+    if (user.pseudonymMasked && samePseudonym(user.pseudonym, pseudonym)) return { ok: false, reason: "samePseudonym" } as const;
+    await tx.user.update({ where: { id: userId }, data: { pseudonym, pseudonymMasked: false } });
+    await tx.holder.updateMany({ where: { userId }, data: { pseudonym, pseudonymMasked: false } });
+    return { ok: true } as const;
+  });
 }
 
 export async function setUserLocale(userId: string, locale: Locale): Promise<void> {
@@ -49,10 +62,15 @@ export async function checkCurrentPassword(
   return "ok";
 }
 
-async function sendChangeEmail(user: { id: string; pseudonym: string; locale: Locale }, newEmail: string, now: Date) {
+async function sendChangeEmail(
+  user: { id: string; pseudonym: string; pseudonymMasked: boolean; locale: Locale },
+  newEmail: string,
+  now: Date,
+) {
   const raw = await issueEmailToken(user.id, "CHANGE_EMAIL", { newEmail, now });
   const mail = await renderEmail("changeEmail", user.locale, {
-    pseudonym: user.pseudonym,
+    // A masked pseudonym is never used to greet its owner.
+    pseudonym: user.pseudonymMasked ? null : user.pseudonym,
     link: emailLink("/confirm-email", raw),
   });
   await sendMail({ to: newEmail, ...mail });
