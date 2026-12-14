@@ -353,6 +353,36 @@
       "subject": "Confirm your new email address",
       "intro": "To use this address on Ricochet, open this link. It is valid for 24 hours.",
       "outro": "If you didn't ask for this, ignore this email."
+    },
+    "helloNoName": "Hello,",
+    "reportAccepted": {
+      "subject": "Your report has been handled",
+      "intro": "Thank you for reporting content on token {code}. We reviewed it and took action: {decision, select, HIDE {the content is hidden} DELETE {the content is deleted} MARK_DISPUTED {the passage is marked as disputed} REPLACE_PSEUDONYM {the pseudonym is replaced} DELETE_ACCOUNT {its author's account is deleted} other {the content is hidden}}."
+    },
+    "reportRejected": {
+      "subject": "Your report has been reviewed",
+      "intro": "Thank you for reporting content on token {code}. We reviewed it and it stays visible: it does not seem to go against Ricochet's rules."
+    },
+    "storyHidden": {
+      "subject": "Your story has been hidden",
+      "intro": "Your story on token {code} was hidden after a report. Your passage stays in the chain.",
+      "outro": "You can find it in My account."
+    },
+    "storyDeleted": {
+      "subject": "Your story has been deleted",
+      "intro": "Your story on token {code} was deleted by moderation. Your passage stays in the chain."
+    },
+    "passageDisputed": {
+      "subject": "Your passage has been marked as disputed",
+      "intro": "Your passage on token {code} was marked as disputed by moderation: its content is hidden."
+    },
+    "pseudonymReplaced": {
+      "subject": "Choose a new pseudonym",
+      "intro": "After a report, your pseudonym was replaced by \"Pseudonym hidden\" on your passages. Choose a new one in My account."
+    },
+    "adminRecap": {
+      "subject": "{count, plural, one {Ricochet: # report pending} other {Ricochet: # reports pending}}",
+      "intro": "{count, plural, one {# reported item is waiting for your decision. The oldest dates from {date}.} other {# reported items are waiting for your decision. The oldest dates from {date}.}}"
     }
   },
   "auth": {

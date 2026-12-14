@@ -353,6 +353,36 @@
       "subject": "Confirme ta nouvelle adresse email",
       "intro": "Pour utiliser cette adresse sur Ricochet, ouvre ce lien. Il est valable 24 heures.",
       "outro": "Si tu n'as rien demandé, ignore cet email."
+    },
+    "helloNoName": "Bonjour,",
+    "reportAccepted": {
+      "subject": "Ton signalement a été traité",
+      "intro": "Merci d'avoir signalé un contenu sur le jeton {code}. Nous l'avons examiné et nous avons agi : {decision, select, HIDE {le contenu est masqué} DELETE {le contenu est supprimé} MARK_DISPUTED {le passage est marqué comme contesté} REPLACE_PSEUDONYM {le pseudo est remplacé} DELETE_ACCOUNT {le compte de son auteur est supprimé} other {le contenu est masqué}}."
+    },
+    "reportRejected": {
+      "subject": "Ton signalement a été examiné",
+      "intro": "Merci d'avoir signalé un contenu sur le jeton {code}. Nous l'avons examiné et il reste visible : il ne nous semble pas contraire aux règles de Ricochet."
+    },
+    "storyHidden": {
+      "subject": "Ton récit a été masqué",
+      "intro": "Ton récit sur le jeton {code} a été masqué après un signalement. Ton passage reste dans la chaîne.",
+      "outro": "Tu le retrouves dans Mon compte."
+    },
+    "storyDeleted": {
+      "subject": "Ton récit a été supprimé",
+      "intro": "Ton récit sur le jeton {code} a été supprimé par la modération. Ton passage reste dans la chaîne."
+    },
+    "passageDisputed": {
+      "subject": "Ton passage a été marqué comme contesté",
+      "intro": "Ton passage sur le jeton {code} a été marqué comme contesté par la modération : son contenu est masqué."
+    },
+    "pseudonymReplaced": {
+      "subject": "Choisis un nouveau pseudo",
+      "intro": "Après un signalement, ton pseudo a été remplacé par « Pseudo masqué » sur tes passages. Choisis-en un nouveau dans Mon compte."
+    },
+    "adminRecap": {
+      "subject": "{count, plural, one {Ricochet : # signalement en attente} other {Ricochet : # signalements en attente}}",
+      "intro": "{count, plural, one {# contenu signalé attend ta décision. Le plus ancien date du {date}.} other {# contenus signalés attendent ta décision. Le plus ancien date du {date}.}}"
     }
   },
   "auth": {
