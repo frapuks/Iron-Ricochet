@@ -84,9 +84,27 @@ describe("logoutAction", () => {
     expect(h.endSession).toHaveBeenCalledTimes(3);
   });
 
-  it("still logs out when the device removal fails", async () => {
+  it("still logs out, and logs why, when the device removal fails", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
     h.removePushDevice.mockRejectedValue(new Error("db down"));
     await expect(logoutAction("https://fcm.googleapis.com/x")).rejects.toThrow(/^REDIRECT \/$/);
+    expect(h.endSession).toHaveBeenCalledOnce();
+    expect(error).toHaveBeenCalledWith("[logout] push device not removed:", "db down");
+    error.mockRestore();
+  });
+
+  it("still logs out when reading the current user fails", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    h.getCurrentUser.mockRejectedValue(new Error("db down"));
+    await expect(logoutAction("https://fcm.googleapis.com/x")).rejects.toThrow(/^REDIRECT \/$/);
+    expect(h.endSession).toHaveBeenCalledOnce();
+    expect(error).toHaveBeenCalledOnce();
+    error.mockRestore();
+  });
+
+  it("only ends the session when the no-JavaScript form posts its FormData", async () => {
+    await expect(logoutAction(new FormData())).rejects.toThrow(/^REDIRECT \/$/);
+    expect(h.getCurrentUser).not.toHaveBeenCalled();
     expect(h.endSession).toHaveBeenCalledOnce();
   });
 });

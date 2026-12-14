@@ -11,16 +11,18 @@ import { describeMailError } from "@/server/mailer";
 import { updatePseudonym } from "@/server/profile";
 import { removePushDevice } from "@/server/push-devices";
 
-/** `endpoint` is this browser's push subscription: a shared device must stop receiving the account's alerts. */
+/**
+ * `endpoint` is this browser's push subscription: a shared device must stop receiving the account's alerts.
+ * Without JavaScript the form posts its FormData instead, and only the session ends.
+ */
 export async function logoutAction(endpoint?: unknown): Promise<void> {
   if (typeof endpoint === "string" && endpoint.length > 0 && endpoint.length <= 2048) {
-    const user = await getCurrentUser();
-    if (user) {
-      try {
-        await removePushDevice(user.id, endpoint);
-      } catch {
-        // Logging out must never fail because of a push device.
-      }
+    try {
+      const user = await getCurrentUser();
+      if (user) await removePushDevice(user.id, endpoint);
+    } catch (e) {
+      // Logging out must never fail because of a push device.
+      console.error("[logout] push device not removed:", e instanceof Error ? e.message : e);
     }
   }
   await endSession();
