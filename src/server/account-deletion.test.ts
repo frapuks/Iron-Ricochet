@@ -2,7 +2,7 @@ import "dotenv/config";
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { generateTokenCode } from "@/lib/token-code";
-import { deleteAccount, deleteAccountWithPassword } from "./account-deletion";
+import { deleteAccount, deleteAccountWithPassword, eraseAccountInTx } from "./account-deletion";
 import { hashPassword } from "./password";
 import { getTokenView } from "./token-view";
 import { getViewer } from "./viewer";
@@ -149,6 +149,19 @@ describe.skipIf(!run)("deleteAccount", () => {
     expect(await deleteAccount(f.userId, "erase")).toEqual({ ok: false, reason: "admin" });
     expect(await db.user.count({ where: { id: f.userId } })).toBe(1);
     expect(await relatedCounts(f.userId)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(await db.story.count({ where: { passage: { tokenId: f.tokenId } } })).toBe(3);
+    expect((await db.holder.findUniqueOrThrow({ where: { id: f.holderId } })).pseudonym).toBe("Ursule");
+  });
+
+  it("eraseAccountInTx is undone when its caller's transaction fails", async () => {
+    const f = await fixture("tx");
+    await expect(
+      db.$transaction(async (tx) => {
+        await eraseAccountInTx(tx, f.userId, "erase");
+        throw new Error("rollback");
+      }),
+    ).rejects.toThrow("rollback");
+    expect(await db.user.count({ where: { id: f.userId } })).toBe(1);
     expect(await db.story.count({ where: { passage: { tokenId: f.tokenId } } })).toBe(3);
     expect((await db.holder.findUniqueOrThrow({ where: { id: f.holderId } })).pseudonym).toBe("Ursule");
   });

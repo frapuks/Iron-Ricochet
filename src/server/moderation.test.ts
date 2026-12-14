@@ -1,0 +1,405 @@
+import "dotenv/config";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { db } from "@/lib/db";
+import { generateTokenCode } from "@/lib/token-code";
+import type { ReportData } from "@/lib/report-input";
+import { decideDirect, decideReport, deleteUserByAdmin } from "./moderation";
+import { queueKey } from "./moderation-queue";
+import { fileReport } from "./reports";
+import { deleteStory } from "./stories";
+import { getTokenView } from "./token-view";
+
+vi.mock("@/lib/app-url", () => ({ getAppUrl: () => "https://ricochet.test" }));
+
+const run = Boolean(process.env.DATABASE_URL);
+
+describe.skipIf(!run)("moderation decisions", () => {
+  const salt = Math.random().toString(36).slice(2, 10);
+  let batchId = "";
+  const userIds: string[] = [];
+  const holderIds: string[] = [];
+  let a1 = "";
+  let a2 = "";
+  let counter = 0;
+
+  async function mkUser(tag: string, pseudonym: string, role: "USER" | "ADMIN" = "USER") {
+    const u = await db.user.create({
+      data: { email: `${tag}-${salt}@test.local`, passwordHash: "x", pseudonym, role, locale: "fr" },
+    });
+    userIds.push(u.id);
+    return u;
+  }
+
+  /** A token whose single ORIGIN passage belongs to a new holder, with its story. */
+  async function soloToken(holder: { pseudonym: string; browserToken?: string; userId?: string }) {
+    const code = generateTokenCode();
+    const token = await db.token.create({ data: { code, batchId } });
+    const h = await db.holder.create({ data: holder });
+    holderIds.push(h.id);
+    const p = await db.passage.create({
+      data: { tokenId: token.id, receiverId: h.id, type: "ORIGIN", date: new Date("2026-01-01"), lat: 45, lng: 4, locationPrecision: "CITY", locationLabel: "Lyon" },
+    });
+    const s = await db.story.create({ data: { passageId: p.id, authorId: h.id, authorRole: "ORIGIN", text: `Texte de ${holder.pseudonym}`, language: "fr" } });
+    return { code, holder: h, passage: p, story: s };
+  }
+
+  /** The Task 5 token: Julien (origin, no account) → Léo (account) → Nina. Julien also wrote a giver note for Léo. */
+  async function chain(tag: string, opts: { ninaAccount?: boolean } = {}) {
+    const code = generateTokenCode();
+    const token = await db.token.create({ data: { code, batchId } });
+    const leoUser = await mkUser(`leo-${tag}`, "Léo");
+    const ninaUser = opts.ninaAccount ? await mkUser(`nina-${tag}`, "Nina") : null;
+    const julienKey = `kj-${tag}-${salt}`;
+    const mk = async (
+      receiver: { pseudonym: string; browserToken?: string; userId?: string },
+      type: "ORIGIN" | "GOOD_DEED",
+      date: string,
+      giverId?: string,
+    ) => {
+      const h = await db.holder.create({ data: receiver });
+      holderIds.push(h.id);
+      const p = await db.passage.create({
+        data: { tokenId: token.id, receiverId: h.id, giverId, type, date: new Date(date), lat: 45, lng: 4, locationPrecision: "CITY", locationLabel: "Lyon" },
+      });
+      const s = await db.story.create({
+        data: { passageId: p.id, authorId: h.id, authorRole: type === "ORIGIN" ? "ORIGIN" : "RECEIVER", text: `Texte de ${receiver.pseudonym}`, language: "fr" },
+      });
+      return { holder: h, passage: p, story: s };
+    };
+    const julien = await mk({ pseudonym: "Julien", browserToken: julienKey }, "ORIGIN", "2026-01-01");
+    const leo = await mk({ pseudonym: "Léo", browserToken: `kl-${tag}-${salt}`, userId: leoUser.id }, "GOOD_DEED", "2026-02-01", julien.holder.id);
+    const giverNote = await db.story.create({
+      data: { passageId: leo.passage.id, authorId: julien.holder.id, authorRole: "GIVER", text: "Mot de Julien", language: "fr" },
+    });
+    const nina = await mk(
+      { pseudonym: "Nina", browserToken: `kn-${tag}-${salt}`, ...(ninaUser ? { userId: ninaUser.id } : {}) },
+      "GOOD_DEED",
+      "2026-03-01",
+      leo.holder.id,
+    );
+    return { code, tokenId: token.id, julienKey, julien, leo, leoUser, giverNote, nina, ninaUser };
+  }
+
+  const reporter = (locale: "fr" | "en" = "fr") => {
+    counter += 1;
+    return {
+      email: `r${counter}-${salt}@x.fr`,
+      ctx: { identity: { keyHash: `fresh-${salt}-${counter}`, user: null }, userEmail: null, deviceId: `dev-${salt}-${counter}`, locale },
+    };
+  };
+
+  /** Files a report through the real path (limits, automatic hiding) and returns its queue key. */
+  async function report(storyId: string, reason: ReportData["reason"], locale: "fr" | "en" = "fr") {
+    const r = reporter(locale);
+    const result = await fileReport({ storyId, reason, explanation: "Une explication valable", email: r.email }, r.ctx);
+    expect(result.ok).toBe(true);
+    const row = await db.report.findFirstOrThrow({ where: { email: r.email } });
+    return { key: queueKey(row.targetType as "STORY" | "PASSAGE" | "PSEUDONYM", row.targetId), email: r.email, row };
+  }
+
+  const reportsOf = (key: string) => {
+    const [targetType, targetId] = key.split(".") as ["STORY" | "PASSAGE" | "PSEUDONYM", string];
+    return db.report.findMany({ where: { targetType, targetId }, orderBy: { createdAt: "asc" } });
+  };
+
+  beforeAll(async () => {
+    batchId = (await db.batch.create({ data: { name: `moderation-${salt}`, quantity: 0 } })).id;
+    a1 = (await mkUser("a1", "Admin1", "ADMIN")).id;
+    a2 = (await mkUser("a2", "Admin2", "ADMIN")).id;
+  });
+
+  afterAll(async () => {
+    await db.report.deleteMany({ where: { passage: { token: { batchId } } } });
+    await db.moderationDecision.deleteMany({ where: { adminId: { in: [a1, a2] } } });
+    await db.story.deleteMany({ where: { passage: { token: { batchId } } } });
+    await db.passage.deleteMany({ where: { token: { batchId } } });
+    await db.token.deleteMany({ where: { batchId } });
+    await db.batch.delete({ where: { id: batchId } });
+    await db.holder.deleteMany({ where: { id: { in: holderIds } } });
+    await db.user.deleteMany({ where: { id: { in: userIds } } });
+  });
+
+  it("Rejeter: shows the story again and tells the reporter in their language", async () => {
+    const c = await chain("reject");
+    const ra = await report(c.leo.story.id, "CONCERNS_ME", "en");
+    expect((await db.story.findUniqueOrThrow({ where: { id: c.leo.story.id } })).hidden).toBe(true);
+
+    const res = await decideReport(ra.key, "REJECT", a1);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect((await db.story.findUniqueOrThrow({ where: { id: c.leo.story.id } })).hidden).toBe(false);
+    const [row] = await reportsOf(ra.key);
+    expect(row.status).toBe("REJECTED");
+    expect(row.decisionId).not.toBeNull();
+    expect(row.resolvedAt).not.toBeNull();
+    const decision = await db.moderationDecision.findUniqueOrThrow({ where: { id: row.decisionId! } });
+    expect(decision).toMatchObject({ action: "REJECT", adminId: a1, tokenCode: c.code, subjectName: "Léo", targetType: "STORY", targetId: c.leo.story.id, comment: null });
+    expect(res.mails).toHaveLength(1);
+    expect(res.mails[0].to).toBe(ra.email);
+    expect(res.mails[0].subject).toBe("Your report has been reviewed");
+  });
+
+  it("Masquer on an auto-hidden story: keeps it hidden, mails only the reporter", async () => {
+    const c = await chain("hide-hidden");
+    const r = await report(c.leo.story.id, "CONCERNS_ME");
+    const res = await decideReport(r.key, "HIDE", a1, "  ");
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect((await db.story.findUniqueOrThrow({ where: { id: c.leo.story.id } })).hidden).toBe(true);
+    expect((await reportsOf(r.key)).map((x) => x.status)).toEqual(["ACCEPTED"]);
+    expect(res.mails).toHaveLength(1);
+    expect(res.mails[0]).toMatchObject({ to: r.email, subject: "Ton signalement a été traité" });
+    expect(res.mails[0].text).toContain("le contenu est masqué");
+    expect(res.mails[0].text).toContain(c.code);
+  });
+
+  it("Masquer on a visible story: hides it, mails both reporters and the account author", async () => {
+    const c = await chain("hide-visible", { ninaAccount: true });
+    const r1 = await report(c.nina.story.id, "INAPPROPRIATE");
+    const r2 = await report(c.nina.story.id, "INAPPROPRIATE");
+    expect((await db.story.findUniqueOrThrow({ where: { id: c.nina.story.id } })).hidden).toBe(false);
+
+    const res = await decideReport(r1.key, "HIDE", a1, " Note ");
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect((await db.story.findUniqueOrThrow({ where: { id: c.nina.story.id } })).hidden).toBe(true);
+    const rows = await reportsOf(r1.key);
+    expect(rows.map((x) => x.status)).toEqual(["ACCEPTED", "ACCEPTED"]);
+    expect(new Set(rows.map((x) => x.decisionId)).size).toBe(1);
+    expect((await db.moderationDecision.findUniqueOrThrow({ where: { id: rows[0].decisionId! } })).comment).toBe("Note");
+    expect(res.mails).toHaveLength(3);
+    expect(res.mails.filter((m) => m.subject === "Ton signalement a été traité").map((m) => m.to).sort()).toEqual([r1.email, r2.email].sort());
+    const author = res.mails.find((m) => m.subject === "Ton récit a été masqué");
+    expect(author?.to).toBe(c.ninaUser!.email);
+    expect(author?.text).toContain("https://ricochet.test/account");
+  });
+
+  it("Supprimer: deletes the story and its versions, keeps the reports", async () => {
+    const c = await chain("delete");
+    await db.storyVersion.create({ data: { storyId: c.leo.story.id, text: `old-${salt}`, photoUrls: [] } });
+    const r = await report(c.leo.story.id, "OTHER");
+    const res = await decideReport(r.key, "DELETE", a1);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(await db.story.count({ where: { id: c.leo.story.id } })).toBe(0);
+    expect(await db.storyVersion.count({ where: { text: `old-${salt}` } })).toBe(0);
+    const rows = await reportsOf(r.key);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ storyId: null, status: "ACCEPTED" });
+    const author = res.mails.find((m) => m.to === c.leoUser.email);
+    expect(author?.subject).toBe("Ton récit a été supprimé");
+    expect(res.mails).toHaveLength(2);
+  });
+
+  it("Marquer contesté: hides the passage's content and tells its receiver", async () => {
+    const c = await chain("dispute");
+    const r = await report(c.leo.story.id, "ABUSIVE_CLAIM");
+    expect(r.key).toBe(queueKey("PASSAGE", c.leo.passage.id));
+    const res = await decideReport(r.key, "MARK_DISPUTED", a1);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect((await db.passage.findUniqueOrThrow({ where: { id: c.leo.passage.id } })).disputed).toBe(true);
+    const view = (await getTokenView(c.code))!;
+    const p = view.passages.find((x) => x.id === c.leo.passage.id)!;
+    expect(p.disputed).toBe(true);
+    const stories = [p.receiverStory, p.giverStory, p.originStory].filter((s) => s !== null);
+    expect(stories).toHaveLength(2);
+    expect(stories.every((s) => s.hidden)).toBe(true);
+    const receiver = res.mails.find((m) => m.to === c.leoUser.email);
+    expect(receiver?.subject).toBe("Ton passage a été marqué comme contesté");
+  });
+
+  it("Remplacer le pseudo on an account: masks the user and all its holders", async () => {
+    const c = await chain("mask-account");
+    const other = await soloToken({ pseudonym: "Léo", userId: c.leoUser.id });
+    const r = await report(c.leo.story.id, "PSEUDONYM_INAPPROPRIATE");
+    expect(r.key).toBe(queueKey("PSEUDONYM", c.leo.holder.id));
+    const res = await decideReport(r.key, "REPLACE_PSEUDONYM", a1);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const user = await db.user.findUniqueOrThrow({ where: { id: c.leoUser.id } });
+    expect(user).toMatchObject({ pseudonymMasked: true, pseudonym: "Léo" });
+    const holders = await db.holder.findMany({ where: { id: { in: [c.leo.holder.id, other.holder.id] } } });
+    expect(holders.every((h) => h.pseudonymMasked && h.pseudonym === "Léo")).toBe(true);
+    const author = res.mails.find((m) => m.to === c.leoUser.email);
+    expect(author?.subject).toBe("Choisis un nouveau pseudo");
+    const [row] = await reportsOf(r.key);
+    expect((await db.moderationDecision.findUniqueOrThrow({ where: { id: row.decisionId! } })).subjectName).toBe("Léo");
+  });
+
+  it("Remplacer le pseudo without an account: masks the same browser's holders with that pseudonym only", async () => {
+    const c = await chain("mask-browser");
+    const t2 = await soloToken({ pseudonym: "Julien", browserToken: c.julienKey });
+    const t3 = await soloToken({ pseudonym: "Autre", browserToken: c.julienKey });
+    const elsewhere = await soloToken({ pseudonym: "Julien", browserToken: `other-${salt}` });
+    const r = await report(c.julien.story.id, "PSEUDONYM_INAPPROPRIATE");
+    const res = await decideReport(r.key, "REPLACE_PSEUDONYM", a1);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const masked = async (id: string) => (await db.holder.findUniqueOrThrow({ where: { id } })).pseudonymMasked;
+    expect(await masked(c.julien.holder.id)).toBe(true);
+    expect(await masked(t2.holder.id)).toBe(true);
+    expect(await masked(t3.holder.id)).toBe(false);
+    expect(await masked(elsewhere.holder.id)).toBe(false);
+    expect((await db.holder.findUniqueOrThrow({ where: { id: c.julien.holder.id } })).pseudonym).toBe("Julien");
+    expect(res.mails.map((m) => m.to)).toEqual([r.email]);
+  });
+
+  it("Supprimer le compte on an account: erases it and logs the pseudonym", async () => {
+    const c = await chain("erase-account");
+    const r = await report(c.leo.story.id, "OTHER");
+    const res = await decideReport(r.key, "DELETE_ACCOUNT", a1);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(await db.user.count({ where: { id: c.leoUser.id } })).toBe(0);
+    expect(await db.story.count({ where: { authorId: c.leo.holder.id } })).toBe(0);
+    expect(await db.holder.findUniqueOrThrow({ where: { id: c.leo.holder.id } })).toMatchObject({ userId: null, pseudonym: null, browserToken: null });
+    const [row] = await reportsOf(r.key);
+    expect(row.status).toBe("ACCEPTED");
+    expect(await db.moderationDecision.findUniqueOrThrow({ where: { id: row.decisionId! } })).toMatchObject({
+      action: "DELETE_ACCOUNT",
+      subjectName: "Léo",
+    });
+    expect(res.mails.map((m) => m.to)).toEqual([r.email]);
+  });
+
+  it("Supprimer le compte without an account: erases the browser's stories and anonymises its holders", async () => {
+    const c = await chain("erase-browser");
+    const t2 = await soloToken({ pseudonym: "Julien", browserToken: c.julienKey });
+    const t3 = await soloToken({ pseudonym: "Autre", browserToken: c.julienKey });
+    const r = await report(c.julien.story.id, "OTHER");
+    const res = await decideReport(r.key, "DELETE_ACCOUNT", a1);
+    expect(res.ok).toBe(true);
+    const ids = [c.julien.holder.id, t2.holder.id, t3.holder.id];
+    expect(await db.story.count({ where: { authorId: { in: ids } } })).toBe(0);
+    const holders = await db.holder.findMany({ where: { id: { in: ids } } });
+    expect(holders.every((h) => h.pseudonym === null && h.browserToken === null)).toBe(true);
+    expect(await db.story.count({ where: { id: c.leo.story.id } })).toBe(1);
+    expect((await db.holder.findUniqueOrThrow({ where: { id: c.leo.holder.id } })).pseudonym).toBe("Léo");
+  });
+
+  it("Supprimer le compte on an admin author: not applicable, nothing changes", async () => {
+    const admin = await mkUser("author-admin", "Chef", "ADMIN");
+    const t = await soloToken({ pseudonym: "Chef", userId: admin.id });
+    const r = await report(t.story.id, "OTHER");
+    expect(await decideReport(r.key, "DELETE_ACCOUNT", a1)).toEqual({ ok: false, reason: "notApplicable" });
+    expect(await db.user.count({ where: { id: admin.id } })).toBe(1);
+    expect(await db.story.count({ where: { id: t.story.id } })).toBe(1);
+    expect((await reportsOf(r.key)).map((x) => x.status)).toEqual(["OPEN"]);
+  });
+
+  it("refuses an action that is no longer available and writes nothing", async () => {
+    const c = await chain("unavailable");
+    const r = await report(c.leo.story.id, "OTHER");
+    expect(await deleteStory(c.leo.story.id, c.leoUser.id)).toEqual({ ok: true });
+    expect(await decideReport(r.key, "HIDE", a1)).toEqual({ ok: false, reason: "notApplicable" });
+    const rows = await reportsOf(r.key);
+    expect(rows.map((x) => [x.status, x.decisionId])).toEqual([["OPEN", null]]);
+  });
+
+  it("two decisions at once: exactly one wins", async () => {
+    const c = await chain("race");
+    const r = await report(c.nina.story.id, "INAPPROPRIATE");
+    await report(c.nina.story.id, "INAPPROPRIATE");
+    const results = await Promise.all([decideReport(r.key, "HIDE", a1), decideReport(r.key, "REJECT", a2)]);
+    expect(results.filter((x) => x.ok)).toHaveLength(1);
+    expect(results.filter((x) => !x.ok)).toEqual([{ ok: false, reason: "alreadyHandled" }]);
+    const rows = await reportsOf(r.key);
+    expect(new Set(rows.map((x) => x.decisionId)).size).toBe(1);
+    expect(await db.moderationDecision.count({ where: { targetType: "STORY", targetId: c.nina.story.id } })).toBe(1);
+    expect(await decideReport(r.key, "HIDE", a1)).toEqual({ ok: false, reason: "alreadyHandled" });
+  });
+
+  it("bad keys are not found", async () => {
+    expect(await decideReport("STORY.unknown", "HIDE", a1)).toEqual({ ok: false, reason: "notFound" });
+    expect(await decideReport("nope", "HIDE", a1)).toEqual({ ok: false, reason: "notFound" });
+  });
+
+  describe("decideDirect", () => {
+    it("restores a disputed passage and logs a decision without report", async () => {
+      const c = await chain("restore-passage");
+      await db.passage.update({ where: { id: c.leo.passage.id }, data: { disputed: true } });
+      const res = await decideDirect({ action: "RESTORE", targetType: "PASSAGE", targetId: c.leo.passage.id }, a1);
+      expect(res).toEqual({ ok: true, mails: [] });
+      expect((await db.passage.findUniqueOrThrow({ where: { id: c.leo.passage.id } })).disputed).toBe(false);
+      const decisions = await db.moderationDecision.findMany({
+        where: { targetType: "PASSAGE", targetId: c.leo.passage.id },
+        include: { _count: { select: { reports: true } } },
+      });
+      expect(decisions).toHaveLength(1);
+      expect(decisions[0]).toMatchObject({ action: "RESTORE", tokenCode: c.code, subjectName: "Léo", _count: { reports: 0 } });
+    });
+
+    it("refuses to restore a visible story", async () => {
+      const c = await chain("restore-visible");
+      expect(await decideDirect({ action: "RESTORE", targetType: "STORY", targetId: c.leo.story.id }, a1)).toEqual({
+        ok: false,
+        reason: "notApplicable",
+      });
+    });
+
+    it("hides a story, mails its account author, and leaves open reports open", async () => {
+      const c = await chain("direct-hide");
+      const r = await report(c.leo.story.id, "OTHER");
+      const res = await decideDirect({ action: "HIDE", targetType: "STORY", targetId: c.leo.story.id }, a1);
+      expect(res.ok).toBe(true);
+      if (!res.ok) return;
+      expect((await db.story.findUniqueOrThrow({ where: { id: c.leo.story.id } })).hidden).toBe(true);
+      expect(res.mails).toHaveLength(1);
+      expect(res.mails[0]).toMatchObject({ to: c.leoUser.email, subject: "Ton récit a été masqué" });
+      expect((await reportsOf(r.key)).map((x) => x.status)).toEqual(["OPEN"]);
+      expect(await decideDirect({ action: "HIDE", targetType: "STORY", targetId: c.leo.story.id }, a1)).toEqual({
+        ok: false,
+        reason: "notApplicable",
+      });
+      expect(await decideDirect({ action: "RESTORE", targetType: "STORY", targetId: c.leo.story.id }, a1)).toEqual({ ok: true, mails: [] });
+      expect((await db.story.findUniqueOrThrow({ where: { id: c.leo.story.id } })).hidden).toBe(false);
+    });
+
+    it("restores Léo's pseudonym on the user and all holders", async () => {
+      const c = await chain("restore-pseudo");
+      const other = await soloToken({ pseudonym: "Léo", userId: c.leoUser.id });
+      const r = await report(c.leo.story.id, "PSEUDONYM_INAPPROPRIATE");
+      expect((await decideReport(r.key, "REPLACE_PSEUDONYM", a1)).ok).toBe(true);
+      const res = await decideDirect({ action: "RESTORE", targetType: "PSEUDONYM", targetId: c.leo.holder.id }, a1);
+      expect(res).toEqual({ ok: true, mails: [] });
+      expect((await db.user.findUniqueOrThrow({ where: { id: c.leoUser.id } })).pseudonymMasked).toBe(false);
+      const holders = await db.holder.findMany({ where: { id: { in: [c.leo.holder.id, other.holder.id] } } });
+      expect(holders.map((h) => h.pseudonymMasked)).toEqual([false, false]);
+      expect(await decideDirect({ action: "RESTORE", targetType: "PSEUDONYM", targetId: c.leo.holder.id }, a1)).toEqual({
+        ok: false,
+        reason: "notApplicable",
+      });
+    });
+
+    it("rejects HIDE on a non-story target and unknown targets", async () => {
+      const c = await chain("direct-misc");
+      expect(await decideDirect({ action: "HIDE", targetType: "PASSAGE", targetId: c.leo.passage.id }, a1)).toEqual({
+        ok: false,
+        reason: "notApplicable",
+      });
+      expect(await decideDirect({ action: "RESTORE", targetType: "STORY", targetId: `missing-${salt}` }, a1)).toEqual({
+        ok: false,
+        reason: "notFound",
+      });
+    });
+  });
+
+  describe("deleteUserByAdmin", () => {
+    it("refuses an admin", async () => {
+      const admin = await mkUser("del-admin", "Chef2", "ADMIN");
+      expect(await deleteUserByAdmin(admin.id, a1)).toEqual({ ok: false, reason: "admin" });
+      expect(await db.user.count({ where: { id: admin.id } })).toBe(1);
+    });
+
+    it("erases a user and logs DELETE_ACCOUNT with the pseudonym", async () => {
+      const c = await chain("del-user");
+      expect(await deleteUserByAdmin(c.leoUser.id, a1, "Abus répétés")).toEqual({ ok: true });
+      expect(await db.user.count({ where: { id: c.leoUser.id } })).toBe(0);
+      expect(await db.story.count({ where: { authorId: c.leo.holder.id } })).toBe(0);
+      const decision = await db.moderationDecision.findFirstOrThrow({ where: { adminId: a1, action: "DELETE_ACCOUNT", comment: "Abus répétés" } });
+      expect(decision.subjectName).toBe("Léo");
+      expect(await deleteUserByAdmin(c.leoUser.id, a1)).toEqual({ ok: false, reason: "notFound" });
+    });
+  });
+});

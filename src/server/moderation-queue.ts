@@ -119,12 +119,38 @@ export async function queueSummary(): Promise<{ count: number; oldest: Date | nu
   return { count: groups.length, oldest };
 }
 
-/** R6: which decision buttons are enabled. */
-export function availableActions(ctx: {
+export type ActionContext = {
   storyExists: boolean;
   passageDisputed: boolean;
   author: { pseudonym: string | null; masked: boolean; userId: string | null; isAdmin: boolean };
-}): Record<DecisionAction, boolean> {
+};
+
+/** The R6 context of a record, from its oldest open report: story, passage and author holder. */
+export function actionContextOf(
+  story: object | null,
+  passage: { disputed: boolean },
+  holder: {
+    pseudonym: string | null;
+    pseudonymMasked: boolean;
+    userId: string | null;
+    user: { role: "USER" | "ADMIN"; pseudonymMasked: boolean } | null;
+  },
+): ActionContext {
+  return {
+    storyExists: story !== null,
+    passageDisputed: passage.disputed,
+    author: {
+      pseudonym: holder.pseudonym,
+      // An account's mask covers all its holders.
+      masked: holder.pseudonymMasked || (holder.user?.pseudonymMasked ?? false),
+      userId: holder.userId,
+      isAdmin: holder.user?.role === "ADMIN",
+    },
+  };
+}
+
+/** R6: which decision buttons are enabled. */
+export function availableActions(ctx: ActionContext): Record<DecisionAction, boolean> {
   const { author } = ctx;
   const anonymous = author.pseudonym === null && author.userId === null;
   return {
@@ -279,7 +305,8 @@ export async function getReportRecord(key: string): Promise<ReportRecord | null>
   else if (passage.giverId === holder.id) links.push("GIVER");
   if (latest?.receiverId === holder.id) links.push("CURRENT_HOLDER");
 
-  const masked = holder.pseudonymMasked || (holder.user?.pseudonymMasked ?? false);
+  const ctx = actionContextOf(story, passage, holder);
+  const masked = ctx.author.masked;
   const reasons = reports.map((r) => r.reason);
   return {
     key: queueKey(targetType, targetId),
@@ -329,15 +356,6 @@ export async function getReportRecord(key: string): Promise<ReportRecord | null>
       })),
       disputedPassages,
     },
-    available: availableActions({
-      storyExists: story !== null,
-      passageDisputed: passage.disputed,
-      author: {
-        pseudonym: holder.pseudonym,
-        masked,
-        userId: holder.userId,
-        isAdmin: holder.user?.role === "ADMIN",
-      },
-    }),
+    available: availableActions(ctx),
   };
 }
