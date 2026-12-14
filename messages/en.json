@@ -227,6 +227,74 @@
         "admin": "An admin account cannot be deleted.",
         "other": "The action could not be applied. Try again."
       }
+    },
+    "lookup": {
+      "title": "Look up a token",
+      "placeholder": "4F7K-2QXM-H8TB",
+      "submit": "Search",
+      "notFound": "No token with this identifier."
+    },
+    "tokenView": {
+      "place": "{date} · {place}",
+      "receivedBy": "Received by {name}",
+      "givenBy": "Given by {name}",
+      "anonymous": "An anonymous holder",
+      "account": "· account",
+      "masked": "Pseudonym masked",
+      "restorePseudonym": "Restore the pseudonym",
+      "disputed": "Disputed passage",
+      "restore": "Restore",
+      "hide": "Hide",
+      "hiddenBadge": "Hidden",
+      "edited": "edited on {date}",
+      "versions": "Previous versions",
+      "seeReport": "See the report",
+      "errors": {
+        "notApplicable": "This action is no longer possible on this content.",
+        "other": "The action could not be applied. Try again."
+      }
+    },
+    "users": {
+      "title": "Users",
+      "searchTitle": "Look up an account",
+      "placeholder": "Email or pseudonym",
+      "submit": "Search",
+      "none": "No account found.",
+      "row": "{pseudonym} · {email}",
+      "adminPill": "Admin",
+      "maskedSuffix": " · pseudonym masked",
+      "created": "Account created on {date}",
+      "unverified": "Address not confirmed.",
+      "tokens": "Tokens",
+      "current": "right now",
+      "stories": "Stories",
+      "storyVersions": "{count, plural, =0 {} one {# previous version} other {# previous versions}}",
+      "filed": "Reports filed",
+      "received": "Reports received",
+      "reportLine": "{date} · {reason} · {status}",
+      "status": {
+        "OPEN": "Pending",
+        "REJECTED": "Rejected",
+        "ACCEPTED": "Accepted"
+      },
+      "seeRecord": "See the report"
+    },
+    "log": {
+      "title": "Log",
+      "empty": "No decision yet.",
+      "older": "Older decisions",
+      "head": "{date} · {admin} · {action}",
+      "token": "token {code}",
+      "reportCount": "{count, plural, =0 {} one {# report} other {# reports}}",
+      "actions": {
+        "REJECT": "Rejected",
+        "HIDE": "Hidden",
+        "DELETE": "Deleted",
+        "MARK_DISPUTED": "Marked disputed",
+        "REPLACE_PSEUDONYM": "Pseudonym replaced",
+        "DELETE_ACCOUNT": "Account deleted",
+        "RESTORE": "Restored"
+      }
     }
   },
   "token": {

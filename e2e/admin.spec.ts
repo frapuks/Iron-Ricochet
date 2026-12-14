@@ -67,3 +67,56 @@ test.describe("admin tokens", () => {
     expect((await response.body()).subarray(0, 4).toString()).toBe("%PDF");
   });
 });
+
+test.describe("admin lookup, users and log", () => {
+  test("sends a logged-out visitor to the login from a token page", async ({ page }) => {
+    await page.goto("/admin/tokens/E2EA-VYGE-3333");
+    await expect(page).toHaveURL("/login?next=%2Fadmin%2Freports");
+  });
+
+  test("hides the token page, users and log from a plain user", async ({ page }) => {
+    await logIn(page, E2E_USER, "/tokens");
+    await expect(page).toHaveURL("/tokens");
+    for (const path of ["/admin/tokens/E2EA-VYGE-3333", "/admin/users", "/admin/log"]) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(404);
+    }
+  });
+
+  test("finds a token by a loosely typed identifier and shows its hidden text", async ({ page }) => {
+    await logIn(page, E2E_ADMIN, "/admin/tokens");
+    await expect(page).toHaveURL("/admin/tokens");
+    await page.getByLabel("Rechercher un jeton").fill("e2ea vyge 3333");
+    await page.getByRole("button", { name: "Rechercher" }).click();
+    await expect(page).toHaveURL("/admin/tokens/E2EA-VYGE-3333");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("E2EA-VYGE-3333");
+    await expect(page.getByText("SECRET-HIDDEN-TEXT")).toBeVisible();
+    await expect(page.getByText("Masqué", { exact: true }).first()).toBeVisible();
+  });
+
+  test("says when no token matches", async ({ page }) => {
+    await logIn(page, E2E_ADMIN, "/admin/tokens");
+    await page.getByLabel("Rechercher un jeton").fill("2222-2222-2222");
+    await page.getByRole("button", { name: "Rechercher" }).click();
+    await expect(page.getByText("Aucun jeton avec cet identifiant.")).toBeVisible();
+  });
+
+  test("searches accounts and opens one", async ({ page }) => {
+    await logIn(page, E2E_ADMIN, "/admin/users");
+    await expect(page).toHaveURL("/admin/users");
+    await page.getByLabel("Rechercher un compte").fill("E2E");
+    await page.getByRole("button", { name: "Rechercher" }).click();
+    const row = page.getByRole("link", { name: /user@e2e\.ricochet\.test/ });
+    await expect(row).toBeVisible();
+    await row.click();
+    await expect(page).toHaveURL(/\/admin\/users\/.+/);
+    await expect(page.getByText("user@e2e.ricochet.test")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Supprimer le compte" })).toBeVisible();
+  });
+
+  test("shows the log", async ({ page }) => {
+    await logIn(page, E2E_ADMIN, "/admin/log");
+    await expect(page).toHaveURL("/admin/log");
+    await expect(page.getByRole("heading", { level: 1, name: "Journal" })).toBeVisible();
+  });
+});

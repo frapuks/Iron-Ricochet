@@ -227,6 +227,74 @@
         "admin": "Un compte admin ne peut pas être supprimé.",
         "other": "L'action n'a pas pu être appliquée. Réessaie."
       }
+    },
+    "lookup": {
+      "title": "Rechercher un jeton",
+      "placeholder": "4F7K-2QXM-H8TB",
+      "submit": "Rechercher",
+      "notFound": "Aucun jeton avec cet identifiant."
+    },
+    "tokenView": {
+      "place": "{date} · {place}",
+      "receivedBy": "Reçu par {name}",
+      "givenBy": "Donné par {name}",
+      "anonymous": "Un détenteur anonyme",
+      "account": "· compte",
+      "masked": "Pseudo masqué",
+      "restorePseudonym": "Rétablir le pseudo",
+      "disputed": "Passage contesté",
+      "restore": "Rétablir",
+      "hide": "Masquer",
+      "hiddenBadge": "Masqué",
+      "edited": "modifié le {date}",
+      "versions": "Versions précédentes",
+      "seeReport": "Voir le signalement",
+      "errors": {
+        "notApplicable": "Cette action n'est plus possible sur ce contenu.",
+        "other": "L'action n'a pas pu être appliquée. Réessaie."
+      }
+    },
+    "users": {
+      "title": "Utilisateurs",
+      "searchTitle": "Rechercher un compte",
+      "placeholder": "Email ou pseudo",
+      "submit": "Rechercher",
+      "none": "Aucun compte trouvé.",
+      "row": "{pseudonym} · {email}",
+      "adminPill": "Admin",
+      "maskedSuffix": " · pseudo masqué",
+      "created": "Compte créé le {date}",
+      "unverified": "Adresse non confirmée.",
+      "tokens": "Jetons",
+      "current": "en ce moment",
+      "stories": "Récits",
+      "storyVersions": "{count, plural, =0 {} one {# version précédente} other {# versions précédentes}}",
+      "filed": "Signalements faits",
+      "received": "Signalements reçus",
+      "reportLine": "{date} · {reason} · {status}",
+      "status": {
+        "OPEN": "En attente",
+        "REJECTED": "Rejeté",
+        "ACCEPTED": "Accepté"
+      },
+      "seeRecord": "Voir le signalement"
+    },
+    "log": {
+      "title": "Journal",
+      "empty": "Aucune décision pour l'instant.",
+      "older": "Décisions plus anciennes",
+      "head": "{date} · {admin} · {action}",
+      "token": "jeton {code}",
+      "reportCount": "{count, plural, =0 {} one {# signalement} other {# signalements}}",
+      "actions": {
+        "REJECT": "Rejeté",
+        "HIDE": "Masqué",
+        "DELETE": "Supprimé",
+        "MARK_DISPUTED": "Marqué contesté",
+        "REPLACE_PSEUDONYM": "Pseudo remplacé",
+        "DELETE_ACCOUNT": "Compte supprimé",
+        "RESTORE": "Rétabli"
+      }
     }
   },
   "token": {
