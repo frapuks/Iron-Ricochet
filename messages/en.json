@@ -120,7 +120,6 @@
   },
   "admin": {
     "title": "Admin",
-    "tabTokens": "Tokens",
     "batch": {
       "formTitle": "New batch",
       "name": "Batch name",
@@ -138,6 +137,96 @@
       "empty": "No batches yet.",
       "count": "{count, plural, one {# token} other {# tokens}}",
       "pdf": "Download the PDF"
+    },
+    "nav": {
+      "label": "Admin navigation",
+      "reports": "Reports",
+      "tokens": "Tokens",
+      "users": "Users",
+      "log": "Log",
+      "pending": "{count} pending"
+    },
+    "reports": {
+      "title": "Reports",
+      "empty": "No reports waiting.",
+      "hidden": "Hidden",
+      "hiddenAuto": "Hidden automatically",
+      "back": "Reports",
+      "position": "{index} of {total}",
+      "excerptStory": "“{text}”",
+      "excerptPseudonym": "Nickname “{text}”",
+      "deleted": "This story no longer exists.",
+      "meta": "{code} · {count, plural, one {# report} other {# reports}}",
+      "headCount": "{count, plural, one {# report} other {# reports}} · {date}",
+      "content": "Reported content",
+      "whereOrigin": "Original story by {name} · {date} · {place} · token {code}",
+      "whereReceiver": "Story by {name} · {date} · {place} · token {code}",
+      "whereGiver": "Note from {name}, who gave the token · {date} · {place} · token {code}",
+      "wherePassage": "Handover of {date} · {place} · token {code}",
+      "text": "“{text}”",
+      "pseudonymShown": "Nickname shown: “{pseudonym}”",
+      "edited": "edited on {date}",
+      "versions": "Previous versions",
+      "explanation": "Explanation",
+      "reporters": "Who is reporting",
+      "account": "{name} · account",
+      "noAccount": "No account",
+      "relation": {
+        "CURRENT_HOLDER": "Current holder of the token",
+        "FORMER_HOLDER": "Former holder of the token",
+        "INVOLVED": "Involved in this handover",
+        "SCAN": "Only scanned the token"
+      },
+      "firstReport": "First report",
+      "history": "{total, plural, one {# other report} other {# other reports}}: {accepted, plural, =0 {none accepted} other {# accepted}}, {rejected, plural, =0 {none rejected} other {# rejected}}",
+      "author": "Author of the content",
+      "authorAccount": "{name} · account",
+      "authorPseudonym": "{name} · nickname without an account",
+      "authorAnonymous": "An anonymous holder",
+      "authorMasked": " · nickname masked",
+      "links": {
+        "ORIGIN": "First holder",
+        "RECEIVER": "Receiver of this handover",
+        "GIVER": "Giver of this handover",
+        "CURRENT_HOLDER": "Current holder"
+      },
+      "published": "{count, plural, =0 {No story published} one {# story published} other {# stories published}}",
+      "noOtherReceived": "No other report received",
+      "received": "{total, plural, one {# report received} other {# reports received}}, {hidden, plural, =0 {no hiding} one {# hiding} other {# hidings}}",
+      "detail": "See details",
+      "detailLine": "{date} · {reason} · {decision}",
+      "decisions": {
+        "OPEN": "pending",
+        "REJECTED": "rejected",
+        "ACCEPTED": "accepted",
+        "REJECT": "rejected",
+        "HIDE": "hidden",
+        "DELETE": "deleted",
+        "MARK_DISPUTED": "handover disputed",
+        "REPLACE_PSEUDONYM": "nickname replaced",
+        "DELETE_ACCOUNT": "account deleted",
+        "RESTORE": "restored"
+      },
+      "disputed": "{count, plural, one {# disputed handover} other {# disputed handovers}}",
+      "list": "Report queue",
+      "nameAnonymous": "an anonymous holder"
+    },
+    "actions": {
+      "REJECT": "Reject",
+      "HIDE": "Hide",
+      "DELETE": "Delete",
+      "MARK_DISPUTED": "Mark as disputed",
+      "REPLACE_PSEUDONYM": "Replace the nickname",
+      "DELETE_ACCOUNT": "Delete the account",
+      "confirm": "Confirm: {action}",
+      "note": "Note for the log (optional)",
+      "cancel": "Cancel",
+      "errors": {
+        "alreadyHandled": "This report has already been handled.",
+        "notApplicable": "This action is no longer possible on this content.",
+        "admin": "An admin account cannot be deleted.",
+        "other": "The action could not be applied. Try again."
+      }
     }
   },
   "token": {

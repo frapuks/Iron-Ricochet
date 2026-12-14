@@ -8,10 +8,30 @@ async function logIn(page: Page, account: { email: string; password: string }, n
   await page.getByRole("button", { name: "Me connecter" }).click();
 }
 
+test.describe("admin moderation shell", () => {
+  test("sends a logged-out visitor to the login from the reports", async ({ page }) => {
+    await page.goto("/admin/reports");
+    await expect(page).toHaveURL("/login?next=%2Fadmin%2Freports");
+  });
+
+  test("hides the reports from a plain user", async ({ page }) => {
+    await logIn(page, E2E_USER, "/tokens");
+    await expect(page).toHaveURL("/tokens");
+    const response = await page.goto("/admin/reports");
+    expect(response?.status()).toBe(404);
+  });
+
+  test("lands an admin on the reports", async ({ page }) => {
+    await logIn(page, E2E_ADMIN, "/admin");
+    await expect(page).toHaveURL("/admin/reports");
+    await expect(page.getByRole("link", { name: /^Signalements/ }).first()).toHaveAttribute("aria-current", "page");
+  });
+});
+
 test.describe("admin tokens", () => {
   test("sends a logged-out visitor to the login", async ({ page }) => {
     await page.goto("/admin/tokens");
-    await expect(page).toHaveURL("/login?next=%2Fadmin%2Ftokens");
+    await expect(page).toHaveURL("/login?next=%2Fadmin%2Freports");
   });
 
   test("hides the admin from a plain user", async ({ page }) => {

@@ -120,7 +120,6 @@
   },
   "admin": {
     "title": "Admin",
-    "tabTokens": "Jetons",
     "batch": {
       "formTitle": "Nouveau lot",
       "name": "Nom du lot",
@@ -138,6 +137,96 @@
       "empty": "Aucun lot pour l’instant.",
       "count": "{count, plural, one {# jeton} other {# jetons}}",
       "pdf": "Télécharger le PDF"
+    },
+    "nav": {
+      "label": "Navigation admin",
+      "reports": "Signalements",
+      "tokens": "Jetons",
+      "users": "Utilisateurs",
+      "log": "Journal",
+      "pending": "{count} en attente"
+    },
+    "reports": {
+      "title": "Signalements",
+      "empty": "Aucun signalement en attente.",
+      "hidden": "Masqué",
+      "hiddenAuto": "Masqué automatiquement",
+      "back": "Signalements",
+      "position": "{index} sur {total}",
+      "excerptStory": "« {text} »",
+      "excerptPseudonym": "Pseudo « {text} »",
+      "deleted": "Ce récit n'existe plus.",
+      "meta": "{code} · {count, plural, one {# signalement} other {# signalements}}",
+      "headCount": "{count, plural, one {# signalement} other {# signalements}} · {date}",
+      "content": "Contenu signalé",
+      "whereOrigin": "Récit d'origine de {name} · {date} · {place} · jeton {code}",
+      "whereReceiver": "Récit de {name} · {date} · {place} · jeton {code}",
+      "whereGiver": "Mot de {name}, qui a donné le jeton · {date} · {place} · jeton {code}",
+      "wherePassage": "Passage du {date} · {place} · jeton {code}",
+      "text": "« {text} »",
+      "pseudonymShown": "Pseudo affiché : « {pseudonym} »",
+      "edited": "modifié le {date}",
+      "versions": "Versions précédentes",
+      "explanation": "Explication",
+      "reporters": "Qui signale",
+      "account": "{name} · compte",
+      "noAccount": "Sans compte",
+      "relation": {
+        "CURRENT_HOLDER": "Détenteur actuel du jeton",
+        "FORMER_HOLDER": "Ancien détenteur du jeton",
+        "INVOLVED": "Impliqué dans ce passage",
+        "SCAN": "Simple scan du jeton"
+      },
+      "firstReport": "Premier signalement",
+      "history": "{total, plural, one {# autre signalement} other {# autres signalements}} : {accepted, plural, =0 {aucun accepté} one {# accepté} other {# acceptés}}, {rejected, plural, =0 {aucun rejeté} one {# rejeté} other {# rejetés}}",
+      "author": "Auteur du contenu",
+      "authorAccount": "{name} · compte",
+      "authorPseudonym": "{name} · pseudo sans compte",
+      "authorAnonymous": "Un détenteur anonyme",
+      "authorMasked": " · pseudo masqué",
+      "links": {
+        "ORIGIN": "Premier détenteur",
+        "RECEIVER": "Receveur de ce passage",
+        "GIVER": "Donneur de ce passage",
+        "CURRENT_HOLDER": "Détenteur actuel"
+      },
+      "published": "{count, plural, =0 {Aucun récit publié} one {# récit publié} other {# récits publiés}}",
+      "noOtherReceived": "Aucun autre signalement reçu",
+      "received": "{total, plural, one {# signalement reçu} other {# signalements reçus}}, {hidden, plural, =0 {aucun masquage} one {# masquage} other {# masquages}}",
+      "detail": "Voir le détail",
+      "detailLine": "{date} · {reason} · {decision}",
+      "decisions": {
+        "OPEN": "en attente",
+        "REJECTED": "rejeté",
+        "ACCEPTED": "accepté",
+        "REJECT": "rejeté",
+        "HIDE": "masqué",
+        "DELETE": "supprimé",
+        "MARK_DISPUTED": "passage contesté",
+        "REPLACE_PSEUDONYM": "pseudo remplacé",
+        "DELETE_ACCOUNT": "compte supprimé",
+        "RESTORE": "rétabli"
+      },
+      "disputed": "{count, plural, one {# passage contesté} other {# passages contestés}}",
+      "list": "File des signalements",
+      "nameAnonymous": "un détenteur anonyme"
+    },
+    "actions": {
+      "REJECT": "Rejeter",
+      "HIDE": "Masquer",
+      "DELETE": "Supprimer",
+      "MARK_DISPUTED": "Marquer contesté",
+      "REPLACE_PSEUDONYM": "Remplacer le pseudo",
+      "DELETE_ACCOUNT": "Supprimer le compte",
+      "confirm": "Confirmer : {action}",
+      "note": "Note pour le journal (facultatif)",
+      "cancel": "Annuler",
+      "errors": {
+        "alreadyHandled": "Ce signalement a déjà été traité.",
+        "notApplicable": "Cette action n'est plus possible sur ce contenu.",
+        "admin": "Un compte admin ne peut pas être supprimé.",
+        "other": "L'action n'a pas pu être appliquée. Réessaie."
+      }
     }
   },
   "token": {

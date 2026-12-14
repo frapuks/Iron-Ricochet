@@ -13,7 +13,7 @@ export default async function AdminTokensPage() {
   const batches = await listBatches();
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-6">
       <BatchForm />
       <section className="flex flex-col gap-3">
         <h2 className="font-serif text-[26px] font-normal">{t("batches.title")}</h2>
