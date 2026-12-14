@@ -1,9 +1,11 @@
 import { db } from "@/lib/db";
+import type { ViewerIdentity } from "./viewer-identity";
 
 export type Viewer = {
   isCurrentHolder: boolean;
   isFormerHolder: boolean;
   givenPassageIds: string[];
+  receivedPassageIds: string[];
   knownPseudonym: string | null;
 };
 
@@ -11,38 +13,53 @@ const NONE: Viewer = {
   isCurrentHolder: false,
   isFormerHolder: false,
   givenPassageIds: [],
+  receivedPassageIds: [],
   knownPseudonym: null,
 };
 
-/** What this browser (identified by its key hash) is to this token. */
-export async function getViewer(tokenId: string, keyHash: string | null): Promise<Viewer> {
-  if (!keyHash) return { ...NONE };
+type HolderRef = { browserToken: string | null; userId: string | null } | null;
 
-  const [passages, latestReceived] = await Promise.all([
+/** What this browser key and/or account is to this token. */
+export async function getViewer(tokenId: string, identity: ViewerIdentity): Promise<Viewer> {
+  const { keyHash, user } = identity;
+  if (!keyHash && !user) return { ...NONE, givenPassageIds: [], receivedPassageIds: [] };
+
+  const mine = (h: HolderRef) =>
+    h != null && ((keyHash != null && h.browserToken === keyHash) || (user != null && h.userId === user.id));
+  const holderSelect = { browserToken: true, userId: true } as const;
+
+  const [passages, known] = await Promise.all([
     db.passage.findMany({
       where: { tokenId },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
       select: {
         id: true,
-        receiver: { select: { browserToken: true } },
-        giver: { select: { browserToken: true } },
+        receiver: { select: holderSelect },
+        giver: { select: holderSelect },
       },
     }),
+    // Logged in: the account's pseudonym. Otherwise the browser's latest holder with a pseudonym.
     // Holder has no createdAt; a Holder is created with its passage, so the latest
     // passage received by this browser carries its most recently created Holder.
-    db.passage.findFirst({
-      where: { receiver: { browserToken: keyHash } },
-      orderBy: { createdAt: "desc" },
-      select: { receiver: { select: { pseudonym: true } } },
-    }),
+    user || !keyHash
+      ? null
+      : db.passage.findMany({
+          where: { receiver: { browserToken: keyHash } },
+          orderBy: { createdAt: "desc" },
+          select: { receiver: { select: { pseudonym: true } } },
+        }),
   ]);
 
-  const isCurrentHolder = passages[0]?.receiver.browserToken === keyHash;
-  const receivedAny = passages.some((p) => p.receiver.browserToken === keyHash);
+  const isCurrentHolder = mine(passages[0]?.receiver ?? null);
+  const receivedPassageIds = passages.filter((p) => mine(p.receiver)).map((p) => p.id);
+  const knownPseudonym = user
+    ? user.pseudonym
+    : (known?.find((p) => p.receiver.pseudonym != null)?.receiver.pseudonym ?? null);
   return {
     isCurrentHolder,
-    isFormerHolder: receivedAny && !isCurrentHolder,
-    givenPassageIds: passages.filter((p) => p.giver?.browserToken === keyHash).map((p) => p.id),
-    knownPseudonym: latestReceived?.receiver.pseudonym ?? null,
+    isFormerHolder: receivedPassageIds.length > 0 && !isCurrentHolder,
+    givenPassageIds: passages.filter((p) => mine(p.giver)).map((p) => p.id),
+    receivedPassageIds,
+    knownPseudonym,
   };
 }

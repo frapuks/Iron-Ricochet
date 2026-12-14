@@ -189,3 +189,26 @@ export async function attachBrowserHolders(userId: string, keyHash: string): Pro
   });
   return count;
 }
+
+/** The holder of this token's latest passage when this browser owns it, unattached, with a pseudonym. */
+export async function findBrowserCurrentHolder(
+  tokenId: string,
+  keyHash: string,
+): Promise<{ id: string; pseudonym: string } | null> {
+  const last = await db.passage.findFirst({
+    where: { tokenId },
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    select: { receiver: { select: { id: true, pseudonym: true, browserToken: true, userId: true } } },
+  });
+  const h = last?.receiver;
+  if (!h || h.browserToken !== keyHash || h.userId !== null || h.pseudonym == null) return null;
+  return { id: h.id, pseudonym: h.pseudonym };
+}
+
+export async function attachHolder(userId: string, holderId: string, keyHash: string): Promise<boolean> {
+  const { count } = await db.holder.updateMany({
+    where: { id: holderId, browserToken: keyHash, userId: null },
+    data: { userId },
+  });
+  return count > 0;
+}

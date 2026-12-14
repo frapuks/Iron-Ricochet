@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   claimToken: vi.fn(),
+  getCurrentUser: vi.fn(),
   redirect: vi.fn((url: string) => {
     throw new Error(`REDIRECT ${url}`);
   }),
@@ -9,6 +10,7 @@ const h = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({ redirect: h.redirect }));
 vi.mock("next-intl/server", () => ({ getLocale: async () => "fr" }));
 vi.mock("@/server/claim", () => ({ claimToken: h.claimToken }));
+vi.mock("@/server/current-user", () => ({ getCurrentUser: h.getCurrentUser }));
 vi.mock("@/server/holder-session", () => ({ issueBrowserKey: async () => "a".repeat(64) }));
 
 const { claimAction } = await import("./actions");
@@ -27,6 +29,8 @@ const input = {
 
 beforeEach(() => {
   h.claimToken.mockReset();
+  h.getCurrentUser.mockReset();
+  h.getCurrentUser.mockResolvedValue(null);
   h.redirect.mockClear();
 });
 
@@ -34,6 +38,22 @@ describe("claimAction", () => {
   it("redirects to the canonical code returned by the claim, not the client's input", async () => {
     h.claimToken.mockResolvedValue({ ok: true, code: "4F7K-2QXM-H8TB", passageNumber: 1 });
     await expect(claimAction("4f7k2qxmh8tb", input)).rejects.toThrow("REDIRECT /j/4F7K-2QXM-H8TB/thanks");
+  });
+
+  it("sends a wantsAccount claim to the account block when nobody is logged in", async () => {
+    h.claimToken.mockResolvedValue({ ok: true, code: "4F7K-2QXM-H8TB", passageNumber: 1 });
+    await expect(claimAction("4F7K-2QXM-H8TB", input, { wantsAccount: true })).rejects.toThrow(
+      "REDIRECT /j/4F7K-2QXM-H8TB/thanks?account=1",
+    );
+  });
+
+  it("skips the account block when someone is logged in, and claims as that user", async () => {
+    h.getCurrentUser.mockResolvedValue({ id: "u1" });
+    h.claimToken.mockResolvedValue({ ok: true, code: "4F7K-2QXM-H8TB", passageNumber: 1 });
+    await expect(claimAction("4F7K-2QXM-H8TB", input, { wantsAccount: true })).rejects.toThrow(
+      "REDIRECT /j/4F7K-2QXM-H8TB/thanks",
+    );
+    expect(h.claimToken.mock.calls[0][2]).toEqual({ keyHash: "a".repeat(64), userId: "u1" });
   });
 
   it("refuses a non-string code as invalid without claiming", async () => {

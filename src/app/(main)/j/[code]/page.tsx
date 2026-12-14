@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BlockedNotice } from "@/components/token/blocked-notice";
 import { ClaimBar, ClaimCta } from "@/components/token/claim-cta";
+import { AccountInvite } from "@/components/token/account-invite";
 import { HowItWorks } from "@/components/token/how-it-works";
 import { History } from "@/components/token/history";
 import { JourneyCard } from "@/components/token/journey-card";
@@ -12,10 +13,10 @@ import { TokenSummary } from "@/components/token/token-summary";
 import { TurnReminder } from "@/components/token/turn-reminder";
 import { Button } from "@/components/ui/button";
 import { tokenPageState } from "@/lib/token-page-state";
-import { getBrowserKeyHash } from "@/server/holder-session";
 import { resolveTokenVisit } from "@/server/token-access";
 import { getTokenView } from "@/server/token-view";
 import { getViewer } from "@/server/viewer";
+import { getViewerIdentity } from "@/server/viewer-identity";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -31,7 +32,9 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
   const { code, tokenId } = visit;
 
   const t = await getTranslations("token");
-  const viewer = await getViewer(tokenId, await getBrowserKeyHash());
+  const identity = await getViewerIdentity();
+  const viewer = await getViewer(tokenId, identity);
+  const loggedIn = identity.user !== null;
 
   // Strangers without the scan marker only get the code: no journey data is loaded.
   if (!scanned && !viewer.isCurrentHolder && !viewer.isFormerHolder) {
@@ -77,8 +80,15 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
             </div>
           )}
           {state === "actuel" && <TurnReminder />}
+          {state === "actuel" && !loggedIn && <AccountInvite code={view.code} />}
+          {state === "ancien" && !loggedIn && <AccountInvite code={view.code} />}
           <JourneyCard passages={view.passages} summary={view.summary} />
-          <History passages={view.passages} code={view.code} givenPassageIds={state === "ancien" ? viewer.givenPassageIds : []} />
+          <History
+            passages={view.passages}
+            code={view.code}
+            givenPassageIds={state === "ancien" ? viewer.givenPassageIds : []}
+            receivedPassageIds={viewer.receivedPassageIds}
+          />
         </>
       ) : (
         <TokenHeader code={view.code} variant="new">

@@ -5,7 +5,7 @@ import { getLocale } from "next-intl/server";
 import { storyTextSchema } from "@/lib/story-input";
 import { isBusyError } from "@/server/busy-error";
 import { addGiverStory } from "@/server/claim";
-import { getBrowserKeyHash } from "@/server/holder-session";
+import { getViewerIdentity } from "@/server/viewer-identity";
 
 export type VersionActionError = "invalid" | "busy" | "notFound" | "notGiver" | "alreadyExists" | "disputed";
 
@@ -14,14 +14,14 @@ export async function addVersionAction(passageId: string, text: string): Promise
   const parsed = storyTextSchema.safeParse(text);
   if (!parsed.success) return { error: "invalid" };
 
-  // The giver already has a browser key; none means this browser is not the giver.
-  const keyHash = await getBrowserKeyHash();
-  if (!keyHash) return { error: "notGiver" };
+  // The giver is recognised by the browser key or the account; neither means not the giver.
+  const identity = await getViewerIdentity();
+  if (!identity.keyHash && !identity.user) return { error: "notGiver" };
   const locale = (await getLocale()) === "en" ? "en" : "fr";
 
   let result;
   try {
-    result = await addGiverStory(passageId, parsed.data, keyHash, locale);
+    result = await addGiverStory(passageId, parsed.data, identity, locale);
   } catch (e) {
     if (isBusyError(e)) return { error: "busy" };
     throw e;

@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { generateTokenCode } from "@/lib/token-code";
 import {
   attachBrowserHolders,
+  attachHolder,
+  findBrowserCurrentHolder,
   listAttachableHolders,
   logIn,
   requestPasswordReset,
@@ -233,6 +235,35 @@ describe.skipIf(!run)("accounts", () => {
       expect(await attachBrowserHolders(me.id, X)).toBe(0);
       expect((await db.holder.findUniqueOrThrow({ where: { id: h3.h.id } })).userId).toBe(other.id);
       expect((await db.holder.findUniqueOrThrow({ where: { id: h4.h.id } })).userId).toBeNull();
+    });
+  });
+
+  describe("findBrowserCurrentHolder / attachHolder", () => {
+    it("finds the unattached current holder of this browser only, and attaches it once", async () => {
+      batchId ||= (await db.batch.create({ data: { name: `acc-${salt}`, quantity: 3 } })).id;
+      const K = "k".repeat(64) + salt;
+      const me = await mkUser("fb-me");
+      const h = await db.holder.create({ data: { pseudonym: "Fb", browserToken: K } });
+      holderIds.push(h.id);
+      const t = await db.token.create({ data: { code: generateTokenCode(), batchId } });
+      tokenIds.push(t.id);
+      await db.passage.create({
+        data: {
+          tokenId: t.id,
+          receiverId: h.id,
+          type: "ORIGIN",
+          date: new Date("2026-06-01"),
+          lat: 48.85,
+          lng: 2.35,
+          locationPrecision: "EXACT",
+          locationLabel: "Paris",
+        },
+      });
+      expect(await findBrowserCurrentHolder(t.id, K)).toEqual({ id: h.id, pseudonym: "Fb" });
+      expect(await findBrowserCurrentHolder(t.id, "z".repeat(64) + salt)).toBeNull();
+      expect(await attachHolder(me.id, h.id, "z".repeat(64) + salt)).toBe(false);
+      expect(await attachHolder(me.id, h.id, K)).toBe(true);
+      expect(await findBrowserCurrentHolder(t.id, K)).toBeNull();
     });
   });
 });

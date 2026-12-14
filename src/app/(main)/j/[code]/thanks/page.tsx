@@ -4,22 +4,25 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BlockedNotice } from "@/components/token/blocked-notice";
 import { Button } from "@/components/ui/button";
-import { getBrowserKeyHash } from "@/server/holder-session";
 import { resolveTokenVisit } from "@/server/token-access";
 import { getTokenView } from "@/server/token-view";
 import { getViewer } from "@/server/viewer";
+import { getViewerIdentity } from "@/server/viewer-identity";
+import { AccountBlock } from "./account-block";
 
 export const metadata: Metadata = { robots: { index: false } };
 
-export default async function ThanksPage({ params }: PageProps<"/j/[code]/thanks">) {
+export default async function ThanksPage({ params, searchParams }: PageProps<"/j/[code]/thanks">) {
   const { code: rawCode } = await params;
+  const { account } = await searchParams;
   const visit = await resolveTokenVisit(rawCode, { scanned: false, suffix: "/thanks" });
   if (visit.kind === "notFound") notFound();
   if (visit.kind === "redirect") redirect(visit.to);
   if (visit.kind === "blocked") return <BlockedNotice until={visit.until} />;
   const { code, tokenId } = visit;
 
-  const viewer = await getViewer(tokenId, await getBrowserKeyHash());
+  const identity = await getViewerIdentity();
+  const viewer = await getViewer(tokenId, identity);
   if (!viewer.isCurrentHolder) redirect(`/j/${code}`);
 
   const view = await getTokenView(code);
@@ -47,6 +50,8 @@ export default async function ThanksPage({ params }: PageProps<"/j/[code]/thanks
         <p className="text-sm text-ink-muted">{t("sayIntro")}</p>
         <p className="rounded-2xl bg-[#FCF2EC] px-4 py-3.5 font-serif text-[17px] leading-[26px] italic">{t("sayQuote")}</p>
       </section>
+
+      {identity.user === null && <AccountBlock code={code} focusEmail={account === "1"} />}
     </div>
   );
 }

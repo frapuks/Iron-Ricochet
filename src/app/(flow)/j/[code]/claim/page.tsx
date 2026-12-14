@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { BlockedNotice } from "@/components/token/blocked-notice";
 import { todayInParis } from "@/lib/paris-date";
-import { getBrowserKeyHash } from "@/server/holder-session";
 import { resolveTokenVisit } from "@/server/token-access";
 import { getTokenView } from "@/server/token-view";
 import { getViewer } from "@/server/viewer";
+import { getViewerIdentity } from "@/server/viewer-identity";
 import { ClaimFlow } from "./claim-flow";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -23,7 +23,8 @@ export default async function ClaimPage({ params, searchParams }: PageProps<"/j/
 
   // The claim screen is only reachable after a scan, and never by the current holder.
   if (!scanned) redirect(`/j/${code}`);
-  const viewer = await getViewer(tokenId, await getBrowserKeyHash());
+  const identity = await getViewerIdentity();
+  const viewer = await getViewer(tokenId, identity);
   if (viewer.isCurrentHolder) redirect(`/j/${code}`);
 
   const view = await getTokenView(code);
@@ -37,6 +38,7 @@ export default async function ClaimPage({ params, searchParams }: PageProps<"/j/
       // Passages come newest first.
       minDate={view.passages[0]?.date ?? null}
       knownPseudonym={viewer.knownPseudonym}
+      accountPseudonym={identity.user?.pseudonym ?? null}
     />
   );
 }

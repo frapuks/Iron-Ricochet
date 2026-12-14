@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,16 +25,20 @@ export function ClaimFlow({
   today,
   minDate,
   knownPseudonym,
+  accountPseudonym,
 }: {
   code: string;
   mode: "origin" | "passage";
   today: string;
   minDate: string | null;
   knownPseudonym: string | null;
+  /** The logged-in account's pseudonym: the flow starts at step 2 and publishes under it. */
+  accountPseudonym: string | null;
 }) {
   const t = useTranslations("claim");
   const locale = useLocale();
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2>(accountPseudonym ? 2 : 1);
+  const [wantsAccount, setWantsAccount] = useState(false);
   const [place, setPlace] = useState<PlaceValue | null>(null);
   // The picker unmounts on step 1: its full state is kept here so the point and the city come back intact.
   const [pickerState, setPickerState] = useState<PlacePickerState | null>(null);
@@ -52,7 +57,7 @@ export function ClaimFlow({
     resolver: zodResolver(claimInputSchema),
     mode: "onChange",
     defaultValues: {
-      pseudonym: knownPseudonym ?? "",
+      pseudonym: accountPseudonym ?? knownPseudonym ?? "",
       text: "",
       date: today,
       precision: "EXACT",
@@ -101,7 +106,7 @@ export function ClaimFlow({
   const onSubmit = handleSubmit((data) => {
     setServerError(null);
     startTransition(async () => {
-      const res = await claimAction(code, data);
+      const res = await claimAction(code, data, { wantsAccount });
       // On success the action redirects, so a returned value is always an error.
       if (res) setServerError(res.error);
     });
@@ -122,7 +127,9 @@ export function ClaimFlow({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (hasPseudonym) setStep(2);
+              if (!hasPseudonym) return;
+              setWantsAccount(false);
+              setStep(2);
             }}
             className="flex flex-col gap-3 rounded-[28px] border border-line bg-white p-[22px] shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]"
           >
@@ -143,6 +150,29 @@ export function ClaimFlow({
             </Button>
             <SubmitHint>{hasPseudonym ? null : t("hintStep1")}</SubmitHint>
           </form>
+          <div className="flex items-center gap-3 text-[13px] font-semibold text-ink-muted">
+            <span className="h-px flex-1 bg-[#DEC0B9]" />
+            {t("or")}
+            <span className="h-px flex-1 bg-[#DEC0B9]" />
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button asChild variant="soft" size="lg" className="h-[52px] text-[15px] text-ink">
+              <Link href={`/login?next=${encodeURIComponent(`/j/${code}/claim?scan=1`)}`}>{t("login")}</Link>
+            </Button>
+            <Button
+              type="button"
+              variant="soft"
+              size="lg"
+              className="h-[52px] text-[15px] text-ink"
+              disabled={!hasPseudonym}
+              onClick={() => {
+                setWantsAccount(true);
+                setStep(2);
+              }}
+            >
+              {t("createAccount")}
+            </Button>
+          </div>
         </main>
       </>
     );
@@ -157,7 +187,11 @@ export function ClaimFlow({
 
   return (
     <>
-      <FlowHeader code={code} backLabel={t("back")} onBack={() => setStep(1)} />
+      <FlowHeader
+        code={code}
+        backLabel={t("back")}
+        {...(accountPseudonym ? { href: `/j/${code}?scan=1` } : { onBack: () => setStep(1) })}
+      />
       <main className="px-5 pt-3 pb-8">
         <form onSubmit={onSubmit} className="flex flex-col gap-[26px]">
           <div className="flex flex-col gap-2">
@@ -169,9 +203,11 @@ export function ClaimFlow({
                 pseudo: pseudonym.trim(),
                 b: (chunks) => <strong className="font-semibold text-ink">{chunks}</strong>,
               })}
-              <button type="button" onClick={() => setStep(1)} className="font-semibold text-primary">
-                {t("change")}
-              </button>
+              {!accountPseudonym && (
+                <button type="button" onClick={() => setStep(1)} className="font-semibold text-primary">
+                  {t("change")}
+                </button>
+              )}
             </p>
           </div>
 

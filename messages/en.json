@@ -85,7 +85,8 @@
       "startPoint": "Starting point",
       "quote": "“{text}”",
       "hidden": "This story was hidden by moderation.",
-      "showPrevious": "{count, plural, one {Show the previous stop} other {Show the # previous stops}}"
+      "showPrevious": "{count, plural, one {Show the previous stop} other {Show the # previous stops}}",
+      "you": "You"
     },
     "notFound": {
       "title": "Token not found",
@@ -124,7 +125,8 @@
     "addVersion": {
       "hint": "You gave this token to {name}. Tell this moment from your side.",
       "cta": "Add my version"
-    }
+    },
+    "accountInvite": "Create an account to be told about the next passages"
   },
   "lookup": {
     "label": "I have a token",
@@ -186,7 +188,10 @@
       "dateInvalid": "This date doesn't exist."
     },
     "backToToken": "Back to the token",
-    "hintStep1": "To continue: choose a nickname."
+    "hintStep1": "To continue: choose a nickname.",
+    "or": "or",
+    "login": "Log in",
+    "createAccount": "Create an account"
   },
   "place": {
     "title": "Where?",
@@ -217,7 +222,15 @@
     "yourTurn": "YOUR TURN",
     "yourTurnTitle": "Do a good deed and give it this token.",
     "sayIntro": "When you give it, you can say:",
-    "sayQuote": "\"This token travels from good deed to good deed. Scan it, tell what happened, then pass it on in turn.\""
+    "sayQuote": "\"This token travels from good deed to good deed. Scan it, tell what happened, then pass it on in turn.\"",
+    "account": {
+      "title": "Follow its journey",
+      "intro": "With an account, you find this token again and you are told about its next passages.",
+      "emailPlaceholder": "you@email.com",
+      "terms": "I accept the <link>terms of use</link>.",
+      "later": "Later",
+      "notHolder": "This token is no longer in your hands."
+    }
   },
   "version": {
     "back": "Back",

@@ -23,7 +23,7 @@ afterEach(cleanup);
 async function toStep2(minDate: string | null = null) {
   render(
     <NextIntlClientProvider locale="fr" messages={fr} timeZone="Europe/Paris">
-      <ClaimFlow code="4F7K-2QXM-H8TB" mode="passage" today="2026-12-14" minDate={minDate} knownPseudonym="Alice" />
+      <ClaimFlow code="4F7K-2QXM-H8TB" mode="passage" today="2026-12-14" minDate={minDate} knownPseudonym="Alice" accountPseudonym={null} />
     </NextIntlClientProvider>,
   );
   const user = userEvent.setup();

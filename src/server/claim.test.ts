@@ -30,6 +30,15 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
   const hC = key("c");
   let batchId = "";
   const tokenIds: string[] = [];
+  const userIds: string[] = [];
+
+  async function mkUser(n: string, pseudonym: string) {
+    const u = await db.user.create({
+      data: { email: `claim-${salt}-${n}@test.local`, passwordHash: "x", pseudonym },
+    });
+    userIds.push(u.id);
+    return u;
+  }
 
   async function newToken() {
     const code = generateTokenCode();
@@ -57,13 +66,15 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
     await db.story.deleteMany({ where: { passageId: { in: passages.map((p) => p.id) } } });
     await db.passage.deleteMany({ where: { tokenId: { in: tokenIds } } });
     await db.holder.deleteMany({ where: { id: { in: holderIds } } });
+    await db.holder.deleteMany({ where: { userId: { in: userIds } } });
     await db.token.deleteMany({ where: { id: { in: tokenIds } } });
+    await db.user.deleteMany({ where: { id: { in: userIds } } });
     await db.batch.delete({ where: { id: batchId } });
   });
 
   it("first claim creates the origin", async () => {
     const t = await newToken();
-    const r = await claimToken(t.code, input(), hA, "fr", NOW);
+    const r = await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW);
     expect(r).toEqual({ ok: true, code: t.code, passageNumber: 1 });
     const [p] = await passagesOf(t.id);
     expect(p.type).toBe("ORIGIN");
@@ -74,8 +85,8 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
 
   it("second claim by another key is a good deed from the first receiver", async () => {
     const t = await newToken();
-    await claimToken(t.code, input(), hA, "fr", NOW);
-    const r = await claimToken(t.code, input({ pseudonym: "Bob" }), hB, "en", NOW);
+    await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW);
+    const r = await claimToken(t.code, input({ pseudonym: "Bob" }), { keyHash: hB, userId: null }, "en", NOW);
     expect(r).toEqual({ ok: true, code: t.code, passageNumber: 2 });
     const ps = await passagesOf(t.id);
     expect(ps[1].type).toBe("GOOD_DEED");
@@ -86,14 +97,14 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
 
   it("accepts a non-canonical code and refuses unknown or malformed ones", async () => {
     const t = await newToken();
-    const r = await claimToken(t.code.toLowerCase().replaceAll("-", ""), input(), hA, "fr", NOW);
+    const r = await claimToken(t.code.toLowerCase().replaceAll("-", ""), input(), { keyHash: hA, userId: null }, "fr", NOW);
     // The canonical code is returned: callers redirect to it, never to their own input.
     expect(r).toEqual({ ok: true, code: t.code, passageNumber: 1 });
-    expect(await claimToken(generateTokenCode(), input(), hA, "fr", NOW)).toEqual({
+    expect(await claimToken(generateTokenCode(), input(), { keyHash: hA, userId: null }, "fr", NOW)).toEqual({
       ok: false,
       reason: "notFound",
     });
-    expect(await claimToken("nope", input(), hA, "fr", NOW)).toEqual({
+    expect(await claimToken("nope", input(), { keyHash: hA, userId: null }, "fr", NOW)).toEqual({
       ok: false,
       reason: "notFound",
     });
@@ -101,47 +112,47 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
 
   it("refuses the current holder and writes nothing", async () => {
     const t = await newToken();
-    await claimToken(t.code, input(), hA, "fr", NOW);
-    const r = await claimToken(t.code, input(), hA, "fr", NOW);
+    await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW);
+    const r = await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW);
     expect(r).toEqual({ ok: false, reason: "currentHolder" });
     expect(await passagesOf(t.id)).toHaveLength(1);
   });
 
   it("lets a former holder claim again", async () => {
     const t = await newToken();
-    await claimToken(t.code, input(), hA, "fr", NOW);
-    await claimToken(t.code, input(), hB, "fr", NOW);
-    const r = await claimToken(t.code, input(), hA, "fr", NOW);
+    await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW);
+    await claimToken(t.code, input(), { keyHash: hB, userId: null }, "fr", NOW);
+    const r = await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW);
     expect(r).toEqual({ ok: true, code: t.code, passageNumber: 3 });
   });
 
   it("enforces the date rules server-side", async () => {
     const t = await newToken();
-    expect(await claimToken(t.code, input({ date: "2026-06-16" }), hA, "fr", NOW)).toEqual({
+    expect(await claimToken(t.code, input({ date: "2026-06-16" }), { keyHash: hA, userId: null }, "fr", NOW)).toEqual({
       ok: false,
       reason: "dateInFuture",
     });
-    await claimToken(t.code, input({ date: "2026-06-10" }), hA, "fr", NOW);
-    expect(await claimToken(t.code, input({ date: "2026-06-09" }), hB, "fr", NOW)).toEqual({
+    await claimToken(t.code, input({ date: "2026-06-10" }), { keyHash: hA, userId: null }, "fr", NOW);
+    expect(await claimToken(t.code, input({ date: "2026-06-09" }), { keyHash: hB, userId: null }, "fr", NOW)).toEqual({
       ok: false,
       reason: "dateBeforePrevious",
     });
-    expect((await claimToken(t.code, input({ date: "2026-06-10" }), hB, "fr", NOW)).ok).toBe(true);
+    expect((await claimToken(t.code, input({ date: "2026-06-10" }), { keyHash: hB, userId: null }, "fr", NOW)).ok).toBe(true);
     expect(await passagesOf(t.id)).toHaveLength(2);
   });
 
   it("uses the Paris day for today", async () => {
     const t = await newToken();
     const late = new Date("2026-12-31T23:30:00Z");
-    expect((await claimToken(t.code, input({ date: "2027-01-01" }), hA, "fr", late)).ok).toBe(true);
+    expect((await claimToken(t.code, input({ date: "2027-01-01" }), { keyHash: hA, userId: null }, "fr", late)).ok).toBe(true);
   });
 
   it("serializes concurrent claims and keeps the giver chain consistent", async () => {
     const t = await newToken();
-    await claimToken(t.code, input(), hA, "fr", NOW);
+    await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW);
     const [r1, r2] = await Promise.all([
-      claimToken(t.code, input({ pseudonym: "Bob" }), hB, "fr", NOW),
-      claimToken(t.code, input({ pseudonym: "Carla" }), hC, "fr", NOW),
+      claimToken(t.code, input({ pseudonym: "Bob" }), { keyHash: hB, userId: null }, "fr", NOW),
+      claimToken(t.code, input({ pseudonym: "Carla" }), { keyHash: hC, userId: null }, "fr", NOW),
     ]);
     expect(r1.ok).toBe(true);
     expect(r2.ok).toBe(true);
@@ -176,28 +187,63 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
         createdAt: future,
       },
     });
-    const r = await claimToken(t.code, input({ date: "2026-06-10" }), hB, "fr", NOW);
+    const r = await claimToken(t.code, input({ date: "2026-06-10" }), { keyHash: hB, userId: null }, "fr", NOW);
     expect(r.ok).toBe(true);
     const latest = await db.passage.findFirstOrThrow({
       where: { tokenId: t.id, id: { not: seeded.id } },
     });
     expect(latest.giverId).toBe(holder.id);
     expect(latest.createdAt.getTime()).toBeGreaterThan(future.getTime());
-    expect((await getViewer(t.id, hB)).isCurrentHolder).toBe(true);
+    expect((await getViewer(t.id, { keyHash: hB, user: null })).isCurrentHolder).toBe(true);
+  });
+
+  describe("with an account", () => {
+    it("publishes under the account's pseudonym and links the holder", async () => {
+      const u = await mkUser("c1", "Camille");
+      const t = await newToken();
+      const r = await claimToken(t.code, input({ pseudonym: "Ignored" }), { keyHash: hA, userId: u.id }, "fr", NOW);
+      expect(r.ok).toBe(true);
+      const [p] = await passagesOf(t.id);
+      expect(p.receiver).toMatchObject({ pseudonym: "Camille", userId: u.id, browserToken: hA });
+    });
+
+    it("recognises the current holder through the account and writes nothing", async () => {
+      const u = await mkUser("c2", "Dana");
+      const t = await newToken();
+      await claimToken(t.code, input(), { keyHash: hA, userId: u.id }, "fr", NOW);
+      const r = await claimToken(t.code, input(), { keyHash: hB, userId: u.id }, "fr", NOW);
+      expect(r).toEqual({ ok: false, reason: "currentHolder" });
+      expect(await passagesOf(t.id)).toHaveLength(1);
+    });
+
+    it("lets a logged-in giver add a version without a browser key", async () => {
+      const u = await mkUser("c3", "Elie");
+      const t = await newToken();
+      await claimToken(t.code, input(), { keyHash: hA, userId: u.id }, "fr", NOW);
+      await claimToken(t.code, input({ pseudonym: "Bob" }), { keyHash: hB, userId: null }, "fr", NOW);
+      const [, second] = await passagesOf(t.id);
+      const r = await addGiverStory(
+        second.id,
+        "Ma version",
+        { keyHash: null, user: { id: u.id, pseudonym: "Elie" } },
+        "fr",
+      );
+      expect(r).toEqual({ ok: true, code: t.code });
+    });
   });
 
   describe("addGiverStory", () => {
     async function twoPassages() {
       const t = await newToken();
-      await claimToken(t.code, input(), hA, "fr", NOW);
-      await claimToken(t.code, input({ pseudonym: "Bob" }), hB, "fr", NOW);
+      await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW);
+      await claimToken(t.code, input({ pseudonym: "Bob" }), { keyHash: hB, userId: null }, "fr", NOW);
       const ps = await passagesOf(t.id);
       return { t, second: ps[1] };
     }
 
     it("lets the giver add a version once", async () => {
       const { t, second } = await twoPassages();
-      expect(await addGiverStory(second.id, "Ma version", hA, "fr")).toEqual({
+      expect(await addGiverStory(second.id, "Ma version", { keyHash: hA, user: null }, "fr")).toEqual({
         ok: true,
         code: t.code,
       });
@@ -205,7 +251,7 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
         where: { passageId: second.id, authorRole: "GIVER" },
       });
       expect(story?.authorId).toBe(second.giverId);
-      expect(await addGiverStory(second.id, "Encore", hA, "fr")).toEqual({
+      expect(await addGiverStory(second.id, "Encore", { keyHash: hA, user: null }, "fr")).toEqual({
         ok: false,
         reason: "alreadyExists",
       });
@@ -213,16 +259,16 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
 
     it("refuses another key, the origin and unknown passages", async () => {
       const { t, second } = await twoPassages();
-      expect(await addGiverStory(second.id, "Ma version", hC, "fr")).toEqual({
+      expect(await addGiverStory(second.id, "Ma version", { keyHash: hC, user: null }, "fr")).toEqual({
         ok: false,
         reason: "notGiver",
       });
       const [origin] = await passagesOf(t.id);
-      expect(await addGiverStory(origin.id, "Ma version", hA, "fr")).toEqual({
+      expect(await addGiverStory(origin.id, "Ma version", { keyHash: hA, user: null }, "fr")).toEqual({
         ok: false,
         reason: "notGiver",
       });
-      expect(await addGiverStory("missing", "Ma version", hA, "fr")).toEqual({
+      expect(await addGiverStory("missing", "Ma version", { keyHash: hA, user: null }, "fr")).toEqual({
         ok: false,
         reason: "notFound",
       });
@@ -231,7 +277,7 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
     it("refuses a disputed passage", async () => {
       const { second } = await twoPassages();
       await db.passage.update({ where: { id: second.id }, data: { disputed: true } });
-      expect(await addGiverStory(second.id, "Ma version", hA, "fr")).toEqual({
+      expect(await addGiverStory(second.id, "Ma version", { keyHash: hA, user: null }, "fr")).toEqual({
         ok: false,
         reason: "disputed",
       });

@@ -85,7 +85,8 @@
       "startPoint": "Point de départ",
       "quote": "« {text} »",
       "hidden": "Ce récit a été masqué par la modération.",
-      "showPrevious": "{count, plural, one {Voir le passage précédent} other {Voir les # passages précédents}}"
+      "showPrevious": "{count, plural, one {Voir le passage précédent} other {Voir les # passages précédents}}",
+      "you": "Toi"
     },
     "notFound": {
       "title": "Jeton introuvable",
@@ -124,7 +125,8 @@
     "addVersion": {
       "hint": "Tu as donné ce jeton à {name}. Raconte ce moment de ton côté.",
       "cta": "Ajouter ma version"
-    }
+    },
+    "accountInvite": "Crée un compte pour être prévenu des prochains passages"
   },
   "lookup": {
     "label": "J'ai un jeton",
@@ -186,7 +188,10 @@
       "dateInvalid": "Cette date n'existe pas."
     },
     "backToToken": "Retour au jeton",
-    "hintStep1": "Pour continuer : choisis un pseudo."
+    "hintStep1": "Pour continuer : choisis un pseudo.",
+    "or": "ou",
+    "login": "Me connecter",
+    "createAccount": "Créer un compte"
   },
   "place": {
     "title": "Où ?",
@@ -217,7 +222,15 @@
     "yourTurn": "À TON TOUR",
     "yourTurnTitle": "Fais une bonne action et donne-lui ce jeton.",
     "sayIntro": "En le donnant, tu peux dire :",
-    "sayQuote": "« Ce jeton voyage de bonne action en bonne action. Scanne-le, raconte ce qui s'est passé, puis transmets-le à ton tour. »"
+    "sayQuote": "« Ce jeton voyage de bonne action en bonne action. Scanne-le, raconte ce qui s'est passé, puis transmets-le à ton tour. »",
+    "account": {
+      "title": "Suis son voyage",
+      "intro": "Avec un compte, tu retrouves ce jeton et tu es prévenu de ses prochains passages.",
+      "emailPlaceholder": "ton@email.fr",
+      "terms": "J'accepte les <link>conditions d'utilisation</link>.",
+      "later": "Plus tard",
+      "notHolder": "Ce jeton n'est plus entre tes mains."
+    }
   },
   "version": {
     "back": "Retour",

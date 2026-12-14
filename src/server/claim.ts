@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { todayInParis } from "@/lib/paris-date";
 import { claimInputSchema, storyTextSchema, type ClaimInput } from "@/lib/story-input";
 import { normalizeTokenCode } from "@/lib/token-code";
+import type { ViewerIdentity } from "./viewer-identity";
 
 type Locale = "fr" | "en";
 
@@ -25,10 +26,11 @@ const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 export async function claimToken(
   code: string,
   input: ClaimInput,
-  keyHash: string,
+  identity: { keyHash: string; userId: string | null },
   locale: Locale,
   now: Date = new Date(),
 ): Promise<ClaimResult> {
+  const { keyHash, userId } = identity;
   const canonical = normalizeTokenCode(code);
   if (!canonical) return { ok: false, reason: "notFound" };
   assertKeyHash(keyHash);
@@ -46,10 +48,13 @@ export async function claimToken(
       const last = await tx.passage.findFirst({
         where: { tokenId },
         orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-        select: { date: true, createdAt: true, receiverId: true, receiver: { select: { browserToken: true } } },
+        select: { date: true, createdAt: true, receiverId: true, receiver: { select: { browserToken: true, userId: true } } },
       });
 
-      if (last && last.receiver.browserToken === keyHash) {
+      if (
+        last &&
+        (last.receiver.browserToken === keyHash || (userId != null && last.receiver.userId === userId))
+      ) {
         return { ok: false, reason: "currentHolder" };
       }
       if (data.date > todayInParis(now)) return { ok: false, reason: "dateInFuture" };
@@ -57,9 +62,16 @@ export async function claimToken(
         return { ok: false, reason: "dateBeforePrevious" };
       }
 
-      const holder = await tx.holder.create({
-        data: { pseudonym: data.pseudonym, browserToken: keyHash },
-      });
+      let holderData: { pseudonym: string; browserToken: string; userId?: string } = {
+        pseudonym: data.pseudonym,
+        browserToken: keyHash,
+      };
+      if (userId) {
+        // A logged-in claim always publishes under the account's pseudonym.
+        const user = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { pseudonym: true } });
+        holderData = { pseudonym: user.pseudonym, userId, browserToken: keyHash };
+      }
+      const holder = await tx.holder.create({ data: holderData });
       const passage = await tx.passage.create({
         data: {
           tokenId,
@@ -100,29 +112,34 @@ export type GiverStoryResult =
 export async function addGiverStory(
   passageId: string,
   text: string,
-  keyHash: string,
+  identity: ViewerIdentity,
   locale: Locale,
 ): Promise<GiverStoryResult> {
-  assertKeyHash(keyHash);
+  const { keyHash, user } = identity;
+  if (keyHash) assertKeyHash(keyHash);
   const clean = storyTextSchema.parse(text);
   const passage = await db.passage.findUnique({
     where: { id: passageId },
     select: {
       disputed: true,
       token: { select: { code: true } },
-      giver: { select: { id: true, browserToken: true } },
+      giver: { select: { id: true, browserToken: true, userId: true } },
     },
   });
   if (!passage) return { ok: false, reason: "notFound" };
   if (passage.disputed) return { ok: false, reason: "disputed" };
-  if (!passage.giver || passage.giver.browserToken !== keyHash) {
+  const giver = passage.giver;
+  const isGiver =
+    giver != null &&
+    ((keyHash != null && giver.browserToken === keyHash) || (user != null && giver.userId === user.id));
+  if (!giver || !isGiver) {
     return { ok: false, reason: "notGiver" };
   }
   try {
     await db.story.create({
       data: {
         passageId,
-        authorId: passage.giver.id,
+        authorId: giver.id,
         authorRole: "GIVER",
         text: clean,
         language: locale,

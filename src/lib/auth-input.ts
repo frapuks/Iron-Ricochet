@@ -34,7 +34,15 @@ export const signupInputSchema = z.object({
   termsAccepted: z.literal(true),
 });
 
+/** Signup from the confirmation screen: the pseudonym and age come from the claim just made. */
+export const thanksSignupInputSchema = z.object({
+  email: emailSchema,
+  password: passwordSchema,
+  termsAccepted: z.literal(true),
+});
+
 export type LoginInput = z.input<typeof loginInputSchema>;
 export type LoginData = z.output<typeof loginInputSchema>;
 export type SignupInput = z.input<typeof signupInputSchema>;
 export type SignupData = z.output<typeof signupInputSchema>;
+export type ThanksSignupInput = z.input<typeof thanksSignupInputSchema>;

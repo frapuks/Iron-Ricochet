@@ -15,6 +15,10 @@ describe.skipIf(!run)("getViewer", () => {
   let batchId = "";
   let passageAB = "";
   const holderIds: string[] = [];
+  const userIds: string[] = [];
+  let userU = { id: "", pseudonym: "Ulysse" };
+  let holderCId = "";
+  let passageBC = "";
 
   beforeAll(async () => {
     const batch = await db.batch.create({
@@ -33,6 +37,12 @@ describe.skipIf(!run)("getViewer", () => {
     const a = await mk("Alice", hashA);
     const b = await mk("Bob", hashB);
     const c = await mk("Carla", hashC);
+    const u = await db.user.create({
+      data: { email: `viewer-${salt}@test.local`, passwordHash: "x", pseudonym: "Ulysse" },
+    });
+    userIds.push(u.id);
+    userU = { id: u.id, pseudonym: "Ulysse" };
+    holderCId = c.id;
     const base = {
       tokenId,
       lat: 48.8,
@@ -58,7 +68,7 @@ describe.skipIf(!run)("getViewer", () => {
       },
     });
     passageAB = ab.id;
-    await db.passage.create({
+    const bc = await db.passage.create({
       data: {
         ...base,
         giverId: b.id,
@@ -67,6 +77,7 @@ describe.skipIf(!run)("getViewer", () => {
         date: new Date("2026-03-01"),
       },
     });
+    passageBC = bc.id;
     // A later holder row for Alice's browser, on another token: the latest pseudonym wins.
     const other = await db.token.create({
       data: { code: generateTokenCode(), batchId },
@@ -88,17 +99,19 @@ describe.skipIf(!run)("getViewer", () => {
     await db.token.deleteMany({ where: { batchId } });
     await db.batch.delete({ where: { id: batchId } });
     await db.holder.deleteMany({ where: { id: { in: holderIds } } });
+    await db.user.deleteMany({ where: { id: { in: userIds } } });
   });
+  const anon = (keyHash: string | null) => ({ keyHash, user: null });
 
   it("recognizes the current holder", async () => {
-    const v = await getViewer(tokenId, hashC);
+    const v = await getViewer(tokenId, anon(hashC));
     expect(v.isCurrentHolder).toBe(true);
     expect(v.isFormerHolder).toBe(false);
     expect(v.givenPassageIds).toEqual([]);
   });
 
   it("recognizes a former holder and what they gave", async () => {
-    const v = await getViewer(tokenId, hashA);
+    const v = await getViewer(tokenId, anon(hashA));
     expect(v.isCurrentHolder).toBe(false);
     expect(v.isFormerHolder).toBe(true);
     expect(v.givenPassageIds).toEqual([passageAB]);
@@ -109,14 +122,31 @@ describe.skipIf(!run)("getViewer", () => {
       isCurrentHolder: false,
       isFormerHolder: false,
       givenPassageIds: [],
+      receivedPassageIds: [],
       knownPseudonym: null,
     };
-    expect(await getViewer(tokenId, `nope-${salt}`)).toEqual(empty);
-    expect(await getViewer(tokenId, null)).toEqual(empty);
+    expect(await getViewer(tokenId, anon(`nope-${salt}`))).toEqual(empty);
+    expect(await getViewer(tokenId, anon(null))).toEqual(empty);
   });
 
   it("returns the latest known pseudonym across tokens", async () => {
-    expect((await getViewer(tokenId, hashA)).knownPseudonym).toBe("Alice 2");
-    expect((await getViewer(tokenId, hashB)).knownPseudonym).toBe("Bob");
+    expect((await getViewer(tokenId, anon(hashA))).knownPseudonym).toBe("Alice 2");
+    expect((await getViewer(tokenId, anon(hashB))).knownPseudonym).toBe("Bob");
+  });
+
+  it("recognises an account through its holder, without a browser key", async () => {
+    await db.holder.update({ where: { id: holderCId }, data: { userId: userU.id, browserToken: null } });
+    const v = await getViewer(tokenId, { keyHash: null, user: userU });
+    expect(v.isCurrentHolder).toBe(true);
+    expect(v.knownPseudonym).toBe("Ulysse");
+    expect(v.receivedPassageIds).toEqual([passageBC]);
+  });
+
+  it("unites the browser key and the account", async () => {
+    await db.holder.update({ where: { id: holderCId }, data: { userId: userU.id, browserToken: `other-${salt}` } });
+    const v = await getViewer(tokenId, { keyHash: hashA, user: userU });
+    expect(v.isCurrentHolder).toBe(true);
+    expect(v.receivedPassageIds).toHaveLength(2);
+    expect(v.givenPassageIds).toEqual([passageAB]);
   });
 });
