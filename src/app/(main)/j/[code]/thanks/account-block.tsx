@@ -97,7 +97,16 @@ export function AccountBlock({ code, focusEmail }: { code: string; focusEmail: b
         </label>
         {error && (
           <p role="alert" className="text-center text-sm font-semibold text-error">
-            {error === "notHolder" ? t("notHolder") : ta(`serverErrors.${error}`)}
+            {error === "notHolder" ? t("notHolder") : ta(`serverErrors.${error === "invalid" ? "signupInvalid" : error}`)}
+            {error === "emailTaken" && (
+              <>
+                {" "}
+                {/* After the login, postAuthRedirect offers to attach this passage. */}
+                <Link href={`/login?next=${encodeURIComponent(`/j/${code}`)}`} className="text-primary underline">
+                  {ta("tabLoginLink")}
+                </Link>
+              </>
+            )}
           </p>
         )}
         <div className="flex flex-col gap-2.5">

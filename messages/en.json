@@ -383,7 +383,8 @@
     "serverErrors": {
       "invalid": "Incorrect email or password.",
       "throttled": "Too many attempts. Try again in a few minutes.",
-      "emailTaken": "An account already exists with this address."
+      "emailTaken": "An account already exists with this address.",
+      "signupInvalid": "Check the fields and try again."
     },
     "forgotTitle": "Forgot your password",
     "forgotSubmit": "Get a link",

@@ -181,7 +181,7 @@ function SignupForm({ next, onLogin }: { next: string; onLogin: () => void }) {
         </div>
         {error && (
           <p role="alert" className="text-center text-sm font-semibold text-error">
-            {t(`serverErrors.${error}`)}
+            {t(`serverErrors.${error === "invalid" ? "signupInvalid" : error}`)}
             {error === "emailTaken" && (
               <>
                 {" "}
