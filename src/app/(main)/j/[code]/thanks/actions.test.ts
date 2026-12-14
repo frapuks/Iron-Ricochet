@@ -47,7 +47,7 @@ describe("thanksSignupAction", () => {
   });
 
   it("signs up with the holder's pseudonym, attaches it and redirects", async () => {
-    await expect(thanksSignupAction("4F7K-2QXM-H8TB", input)).rejects.toThrow("REDIRECT /tokens");
+    await expect(thanksSignupAction("4F7K-2QXM-H8TB", input)).rejects.toThrow(/^REDIRECT \/tokens$/);
     expect(h.signUp.mock.calls[0][0]).toMatchObject({ pseudonym: "Alice", ageConfirmed: true, termsAccepted: true });
     expect(h.startSession).toHaveBeenCalledWith("u1");
     expect(h.attachHolder).toHaveBeenCalledWith("u1", "h1", "k".repeat(64));

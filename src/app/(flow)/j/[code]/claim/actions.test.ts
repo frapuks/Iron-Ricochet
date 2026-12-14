@@ -37,13 +37,13 @@ beforeEach(() => {
 describe("claimAction", () => {
   it("redirects to the canonical code returned by the claim, not the client's input", async () => {
     h.claimToken.mockResolvedValue({ ok: true, code: "4F7K-2QXM-H8TB", passageNumber: 1 });
-    await expect(claimAction("4f7k2qxmh8tb", input)).rejects.toThrow("REDIRECT /j/4F7K-2QXM-H8TB/thanks");
+    await expect(claimAction("4f7k2qxmh8tb", input)).rejects.toThrow(/^REDIRECT \/j\/4F7K-2QXM-H8TB\/thanks$/);
   });
 
   it("sends a wantsAccount claim to the account block when nobody is logged in", async () => {
     h.claimToken.mockResolvedValue({ ok: true, code: "4F7K-2QXM-H8TB", passageNumber: 1 });
     await expect(claimAction("4F7K-2QXM-H8TB", input, { wantsAccount: true })).rejects.toThrow(
-      "REDIRECT /j/4F7K-2QXM-H8TB/thanks?account=1",
+      /^REDIRECT \/j\/4F7K-2QXM-H8TB\/thanks\?account=1$/,
     );
   });
 
@@ -51,7 +51,7 @@ describe("claimAction", () => {
     h.getCurrentUser.mockResolvedValue({ id: "u1" });
     h.claimToken.mockResolvedValue({ ok: true, code: "4F7K-2QXM-H8TB", passageNumber: 1 });
     await expect(claimAction("4F7K-2QXM-H8TB", input, { wantsAccount: true })).rejects.toThrow(
-      "REDIRECT /j/4F7K-2QXM-H8TB/thanks",
+      /^REDIRECT \/j\/4F7K-2QXM-H8TB\/thanks$/,
     );
     expect(h.claimToken.mock.calls[0][2]).toEqual({ keyHash: "a".repeat(64), userId: "u1" });
   });
