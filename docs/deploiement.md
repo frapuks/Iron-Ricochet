@@ -105,7 +105,7 @@ Le conteneur `app` embarque un planificateur : il n’y a rien à installer ni �
 - Tous les jours à 4 h 30, le planificateur efface ce qui a expiré : les liens d’email, les sessions, et les notifications de plus de 365 jours.
 - Pour l’éteindre, mets `SCHEDULER_DISABLED=1` dans le `.env`.
 - Un redémarrage n’envoie jamais l’email deux fois : chaque exécution est notée dans la table `job_runs`.
-- Au lot 7, le « jeton du mois » sera choisi par le même planificateur, le 1er de chaque mois.
+- Tous les jours à 0 h 05, le planificateur choisit le « jeton du mois » dès que le mois en cours n’en a pas et qu’un jeton éligible existe (un passage avec consentement). Relancé le même jour, il ne choisit rien de plus.
 
 ### Notifications push
 
@@ -129,6 +129,22 @@ Les mentions légales (`/legal`), la politique de confidentialité (`/privacy`) 
 Mets entre guillemets une valeur qui contient des espaces ou un `#` (par exemple `LEGAL_ADDRESS="12 rue X, 68000 Colmar"`). Une variable vide affiche « [à compléter] » sur les pages légales.
 
 Les autres trous sont dans le code, à remplir dans `src/legal/fr.ts` et `src/legal/en.ts` (recherche `TO_FILL`) : le nom du fournisseur d’emails, les journaux du reverse proxy, et les durées de conservation des signalements, du journal de modération et des sauvegardes. Change aussi `LEGAL_UPDATED` dans `src/legal/constants.ts` à chaque modification du texte.
+
+## Avant l’ouverture
+
+Dans cet ordre :
+
+1. Déploie sur le Pi, avec HTTPS.
+2. Renseigne `APP_URL`, puis `SMTP_*`, avec un `SMTP_FROM` qui **accepte les réponses** (l’email « email changé » dit « réponds à cet email »).
+3. Renseigne `CONTACT_EMAIL`, `LEGAL_PUBLISHER`, `LEGAL_ADDRESS` et `LEGAL_HOST`.
+4. Remplace les `[à compléter]` restants dans `src/legal/fr.ts` et `src/legal/en.ts` : durées de conservation des signalements, du journal de modération et des sauvegardes, et nom du fournisseur d’emails.
+5. Génère les clés VAPID et teste une vraie notification push.
+6. Imprime une feuille et scanne un QR code avec un téléphone.
+7. Promeus un admin.
+8. Choisis la destination de la sauvegarde (`BACKUP_RCLONE_REMOTE`).
+9. Mets en place le `limit_req` de nginx.
+10. **Teste quelques vrais jetons avec des proches avant d’ouvrir** (conception, section 15).
+11. Le jeton du mois n’apparaît qu’une fois qu’un passage avec consentement existe (au prochain passage de 0 h 05).
 
 ## 6. Mettre à jour
 

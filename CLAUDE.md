@@ -54,7 +54,7 @@ Plan détaillé : section 15 de `docs/conception.md`.
 4. Comptes : **terminé** (un compte se crée, retrouve ses jetons et suit leur voyage, vérifié par un test e2e)
 5. Modération : **terminé** (un signalement est traité de bout en bout par un admin, sur ordinateur et sur téléphone, vérifié par un test e2e)
 6. Notifications : **code terminé**, à valider par une vraie notification sur un téléphone après le déploiement (HTTPS et clés VAPID)
-7. Finitions et lancement (textes légaux, jeton du mois, accessibilité) : **à démarrer**
+7. Finitions et lancement (textes légaux, jeton du mois, accessibilité) : **code terminé**, à ouvrir après le déploiement, les pages légales complétées et un test avec de vrais jetons dans l’entourage
 
 Mettre à jour cette liste à la fin de chaque lot.
 
@@ -65,8 +65,9 @@ Mettre à jour cette liste à la fin de chaque lot.
 - Lieux : recherche de ville et nom du lieu via Nominatim (OpenStreetMap), avec attribution et au plus 1 requête par seconde.
 - Adresse publique du site : variable `APP_URL` (sert aux QR codes et aux emails) tant que le domaine n'est pas choisi.
 - Pages légales : rédigées avec des emplacements `[à compléter]` (identité de l'éditeur, hébergeur, durées de conservation) que le porteur du projet remplit.
+- Jeton du mois : choisi par une tâche quotidienne dès que le mois n’en a pas ; son code n’apparaît jamais publiquement ; l’identité légale vient de variables d’environnement.
 
 ## Décisions en attente
 
-- Nom de domaine, fournisseur d'emails définitif, durées de conservation des données (dont celle des notifications : 365 jours par défaut).
+- Nom de domaine, fournisseur d'emails définitif, durées de conservation des données (dont celle des notifications : 365 jours par défaut, et celles des signalements et du journal de modération).
 - Destination de la sauvegarde hors du Pi (remote rclone : quel service, quel compte).
