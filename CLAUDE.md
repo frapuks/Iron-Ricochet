@@ -39,7 +39,7 @@ Principe fondateur : **rien à gagner**. Pas de points, de classement, de badges
 ## Hébergement V1
 
 - Raspberry Pi **64 bits** (ARM64) déjà exposé sur Internet par le porteur du projet.
-- Deux conteneurs Docker : `app` (Next.js `standalone`, avec le planificateur : jeton du mois le 1er, email quotidien aux admins) et `db` (PostgreSQL, volume persistant).
+- Deux conteneurs Docker : `app` (Next.js `standalone`, avec le planificateur : tirage du jeton du mois par une tâche quotidienne à 00:05 dès que le mois n’en a pas, email quotidien aux admins) et `db` (PostgreSQL, volume persistant).
 - Image construite par GitHub Actions pour `linux/arm64` ; on ne compile pas sur le Pi.
 - Ports fournis plus tard, via variables d'environnement.
 - Sauvegarde nocturne de la base (`pg_dump`) copiée hors du Pi.

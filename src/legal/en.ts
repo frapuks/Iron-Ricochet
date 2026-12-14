@@ -91,7 +91,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           {
             list: [
               "running Ricochet (tracing the journey of the tokens, managing your account, sending you the emails about it): this is the performance of the terms of use you accept;",
-              "publishing your passages on the token of the month page, and sending you push notifications: only with your consent;",
+              "publishing your pseudonym and your story on the token of the month page, and sending you push notifications: only with your consent;",
               "limiting abuse, moderating content and protecting the site: this is the legitimate interest of Ricochet and its users.",
             ],
           },

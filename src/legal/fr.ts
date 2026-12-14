@@ -91,7 +91,7 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           {
             list: [
               "faire fonctionner Ricochet (retracer le voyage des jetons, gérer ton compte, t’envoyer les emails qui le concernent) : c’est l’exécution des conditions d’utilisation que tu acceptes ;",
-              "publier tes passages sur la page du jeton du mois, et t’envoyer des notifications push : seulement avec ton accord ;",
+              "publier ton pseudo et ton récit sur la page du jeton du mois, et t’envoyer des notifications push : seulement avec ton accord ;",
               "limiter les abus, modérer les contenus et protéger le site : c’est l’intérêt légitime de Ricochet et de ses utilisateurs.",
             ],
           },
