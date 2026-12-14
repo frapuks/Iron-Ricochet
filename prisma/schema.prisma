@@ -309,6 +309,8 @@ model TokenSubscription {
   push    Boolean @default(false)
   email   Boolean @default(false)
 
+  unsubscribeKey String @unique @map("unsubscribe_key")
+
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   token Token @relation(fields: [tokenId], references: [id])
 
@@ -327,6 +329,7 @@ model PushSubscription {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@map("push_subscriptions")
 }
 
@@ -342,6 +345,8 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, read])
+  @@index([userId, createdAt])
+  @@index([createdAt])
   @@map("notifications")
 }
 

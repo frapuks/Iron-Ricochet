@@ -131,6 +131,9 @@ describe.skipIf(!run)("fileReport", () => {
     expect(r.mails).toHaveLength(1);
     expect(r.mails[0].to).toBe(luEmail);
     expect(r.mails[0].subject).toBe("Ton récit a été masqué");
+    expect(await db.notification.findMany({ where: { userId: luId } })).toMatchObject([
+      { type: "STORY_HIDDEN", targetType: "passage", read: false },
+    ]);
   });
 
   it("greets a masked author without the pseudonym", async () => {

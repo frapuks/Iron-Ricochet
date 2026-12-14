@@ -5,6 +5,7 @@ import type { ReporterRelation, StoryAuthorRole } from "@/generated/prisma/enums
 import { isHolderOf } from "./holder-match";
 import type { MailMessage } from "./mailer";
 import { moderationMail } from "./moderation-mail";
+import { createNotifications } from "./notifications";
 import { getViewer, type Viewer } from "./viewer";
 import type { ViewerIdentity } from "./viewer-identity";
 
@@ -85,7 +86,7 @@ export async function fileReport(
         passageId: true,
         authorId: true,
         authorRole: true,
-        author: { select: { user: { select: { email: true, locale: true, pseudonym: true, pseudonymMasked: true } } } },
+        author: { select: { user: { select: { id: true, email: true, locale: true, pseudonym: true, pseudonymMasked: true } } } },
         passage: { select: { disputed: true, token: { select: { code: true } } } },
       },
     });
@@ -151,6 +152,13 @@ export async function fileReport(
     // The story is visible here (checked under the lock), so this report is the one that hides it.
     await tx.story.update({ where: { id: story.id }, data: { hidden: true } });
     const account = story.author.user;
+    if (account) {
+      await createNotifications(
+        tx,
+        [{ userId: account.id, type: "STORY_HIDDEN", targetType: "passage", targetId: story.passageId }],
+        now,
+      );
+    }
     const mails: MailMessage[] = account
       ? [
           await moderationMail(

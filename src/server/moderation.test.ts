@@ -174,6 +174,67 @@ describe.skipIf(!run)("moderation decisions", () => {
     expect(author?.text).toContain("https://ricochet.test/account");
   });
 
+  it("notifies the author (story hidden) and the reporter accounts (report resolved), and nobody else", async () => {
+    const c = await chain("notif-hide", { ninaAccount: true });
+    const rita = await mkUser("notif-rita", "Rita");
+    const asRita = await fileReport(
+      { storyId: c.nina.story.id, reason: "OTHER", explanation: "Une explication valable" },
+      {
+        identity: { keyHash: `k-notif-${salt}`, user: { id: rita.id, pseudonym: "Rita", pseudonymMasked: false } },
+        userEmail: rita.email,
+        deviceId: `dev-notif-${salt}`,
+        locale: "fr",
+      },
+    );
+    expect(asRita.ok).toBe(true);
+    await report(c.nina.story.id, "OTHER"); // reporter without an account
+    const key = queueKey("STORY", c.nina.story.id);
+    const reportRow = await db.report.findFirstOrThrow({ where: { reporterUserId: rita.id } });
+
+    expect((await decideReport(key, "HIDE", a1)).ok).toBe(true);
+    const author = await db.notification.findMany({ where: { userId: c.ninaUser!.id } });
+    expect(author).toHaveLength(1);
+    expect(author[0]).toMatchObject({ type: "STORY_HIDDEN", targetType: "passage", targetId: c.nina.passage.id, read: false });
+    const reporterRows = await db.notification.findMany({ where: { userId: rita.id } });
+    expect(reporterRows).toHaveLength(1);
+    expect(reporterRows[0]).toMatchObject({ type: "REPORT_RESOLVED", targetType: "report", targetId: reportRow.id });
+    expect(await db.notification.count({ where: { type: "REPORT_RESOLVED", targetId: { in: (await reportsOf(key)).map((r) => r.id) } } })).toBe(1);
+  });
+
+  it("REJECT notifies the reporter account only, and an already hidden story is not announced again", async () => {
+    const c = await chain("notif-reject", { ninaAccount: true });
+    const rita = await mkUser("notif-rita2", "Rita");
+    await fileReport(
+      { storyId: c.nina.story.id, reason: "CONCERNS_ME", explanation: "Une explication valable" },
+      {
+        identity: { keyHash: `k-notif2-${salt}`, user: { id: rita.id, pseudonym: "Rita", pseudonymMasked: false } },
+        userEmail: rita.email,
+        deviceId: `dev-notif2-${salt}`,
+        locale: "fr",
+      },
+    );
+    // The automatic hiding already told the author once.
+    expect(await db.notification.count({ where: { userId: c.ninaUser!.id, type: "STORY_HIDDEN" } })).toBe(1);
+    expect((await decideReport(queueKey("STORY", c.nina.story.id), "REJECT", a1)).ok).toBe(true);
+    expect(await db.notification.count({ where: { userId: c.ninaUser!.id } })).toBe(1);
+    expect(await db.notification.findMany({ where: { userId: rita.id }, select: { type: true } })).toEqual([{ type: "REPORT_RESOLVED" }]);
+  });
+
+  it("gives no row to a reporter whose account the decision erases", async () => {
+    const c = await chain("notif-erase", { ninaAccount: true });
+    await fileReport(
+      { storyId: c.nina.story.id, reason: "OTHER", explanation: "Une explication valable" },
+      {
+        identity: { keyHash: `k-notif3-${salt}`, user: { id: c.ninaUser!.id, pseudonym: "Nina", pseudonymMasked: false } },
+        userEmail: c.ninaUser!.email,
+        deviceId: `dev-notif3-${salt}`,
+        locale: "fr",
+      },
+    );
+    expect((await decideReport(queueKey("STORY", c.nina.story.id), "DELETE_ACCOUNT", a1)).ok).toBe(true);
+    expect(await db.notification.count({ where: { userId: c.ninaUser!.id } })).toBe(0);
+  });
+
   it("Supprimer: deletes the story and its versions, keeps the reports", async () => {
     const c = await chain("delete");
     await db.storyVersion.create({ data: { storyId: c.leo.story.id, text: `old-${salt}`, photoUrls: [] } });
@@ -430,6 +491,14 @@ describe.skipIf(!run)("moderation decisions", () => {
       });
       expect(await decideDirect({ action: "RESTORE", targetType: "STORY", targetId: c.leo.story.id }, a1)).toEqual({ ok: true, mails: [] });
       expect((await db.story.findUniqueOrThrow({ where: { id: c.leo.story.id } })).hidden).toBe(false);
+    });
+
+    it("a direct hide gives the account author one STORY_HIDDEN row", async () => {
+      const c = await chain("direct-notif");
+      expect((await decideDirect({ action: "HIDE", targetType: "STORY", targetId: c.leo.story.id }, a1)).ok).toBe(true);
+      const rows = await db.notification.findMany({ where: { userId: c.leoUser.id } });
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ type: "STORY_HIDDEN", targetType: "passage", targetId: c.leo.passage.id });
     });
 
     it("restores Léo's pseudonym on the user and all holders", async () => {

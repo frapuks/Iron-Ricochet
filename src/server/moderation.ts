@@ -4,6 +4,7 @@ import { eraseAccountInTx } from "./account-deletion";
 import type { EmailLocale, ModerationEmailKind } from "./email-templates";
 import type { MailMessage } from "./mailer";
 import { moderationMail, type Recipient } from "./moderation-mail";
+import { createNotifications, type NewNotification } from "./notifications";
 import {
   actionContextOf,
   availableActions,
@@ -21,10 +22,10 @@ export type DecisionResult =
 type Tx = Prisma.TransactionClient;
 type Failure = Extract<DecisionResult, { ok: false }>;
 type PendingMail = { kind: ModerationEmailKind; to: Recipient; linkPath?: string };
-type Account = { email: string; locale: EmailLocale; pseudonym: string; pseudonymMasked: boolean };
+type Account = { id: string; email: string; locale: EmailLocale; pseudonym: string; pseudonymMasked: boolean };
 
 const fail = (reason: Failure["reason"]): Failure => ({ ok: false, reason });
-const accountSelect = { email: true, locale: true, pseudonym: true, pseudonymMasked: true } as const;
+const accountSelect = { id: true, email: true, locale: true, pseudonym: true, pseudonymMasked: true } as const;
 
 /** A masked pseudonym is never used to greet its owner. */
 function recipientOf(account: Account): Recipient {
@@ -162,10 +163,11 @@ export async function decideReport(
       where: { id: { in: ids } },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       select: {
+        id: true,
         email: true,
         locale: true,
         reporterUserId: true,
-        story: { select: { id: true, hidden: true } },
+        story: { select: { id: true, passageId: true, hidden: true } },
         passage: {
           select: {
             id: true,
@@ -192,6 +194,7 @@ export async function decideReport(
     // Captured before the change: the author account may be erased below.
     const author = holder.user ? recipientOf(holder.user) : null;
     const pending: PendingMail[] = [];
+    const notifications: NewNotification[] = [];
     let erasedUserId: string | null = null;
     switch (action) {
       case "REJECT":
@@ -204,6 +207,9 @@ export async function decideReport(
         if (story && !story.hidden) {
           await tx.story.update({ where: { id: story.id }, data: { hidden: true } });
           if (author) pending.push({ kind: "storyHidden", to: author, linkPath: "/account" });
+          if (holder.user) {
+            notifications.push({ userId: holder.user.id, type: "STORY_HIDDEN", targetType: "passage", targetId: story.passageId });
+          }
         }
         break;
       case "DELETE":
@@ -247,10 +253,15 @@ export async function decideReport(
       where: { id: { in: ids } },
       data: { status: action === "REJECT" ? "REJECTED" : "ACCEPTED", decisionId: decision.id, resolvedAt: now },
     });
-    // R8: no mail to the person whose account was just deleted, even as a reporter.
-    const reporters = reports
-      .filter((r) => !erasedUserId || r.reporterUserId !== erasedUserId)
-      .map((r) => ({ email: r.email, locale: r.locale, reporterUserId: r.reporterUserId }));
+    // R8: no mail and no notification for the person whose account was just deleted, even as a reporter.
+    const kept = reports.filter((r) => !erasedUserId || r.reporterUserId !== erasedUserId);
+    for (const r of kept) {
+      if (r.reporterUserId) {
+        notifications.push({ userId: r.reporterUserId, type: "REPORT_RESOLVED", targetType: "report", targetId: r.id });
+      }
+    }
+    await createNotifications(tx, notifications, now);
+    const reporters = kept.map((r) => ({ email: r.email, locale: r.locale, reporterUserId: r.reporterUserId }));
     return { ok: true as const, tokenCode: passage.token.code, pending, reporters };
   });
   if (!outcome.ok) return outcome;
@@ -260,7 +271,7 @@ export async function decideReport(
   const userIds = outcome.reporters.flatMap((r) => (r.reporterUserId ? [r.reporterUserId] : []));
   let found: (Account & { id: string })[] = [];
   try {
-    found = await db.user.findMany({ where: { id: { in: userIds } }, select: { id: true, ...accountSelect } });
+    found = await db.user.findMany({ where: { id: { in: userIds } }, select: accountSelect });
   } catch (e) {
     console.error("[moderation] could not read the reporters' accounts:", e instanceof Error ? e.message : "unknown error");
   }
@@ -296,6 +307,7 @@ export async function decideDirect(
         where: { id: targetId },
         select: {
           hidden: true,
+          passageId: true,
           author: { select: { pseudonym: true, user: { select: accountSelect } } },
           passage: { select: { token: { select: { code: true } } } },
         },
@@ -306,6 +318,11 @@ export async function decideDirect(
       await tx.story.update({ where: { id: targetId }, data: { hidden: hide } });
       if (hide && story.author.user) {
         pending.push({ kind: "storyHidden", to: recipientOf(story.author.user), linkPath: "/account" });
+        await createNotifications(
+          tx,
+          [{ userId: story.author.user.id, type: "STORY_HIDDEN", targetType: "passage", targetId: story.passageId }],
+          now,
+        );
       }
       tokenCode = story.passage.token.code;
       subjectName = story.author.pseudonym;

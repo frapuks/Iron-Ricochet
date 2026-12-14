@@ -47,7 +47,7 @@ describe.skipIf(!run)("deleteAccount", () => {
     await mkStory(p3.id, u.id, "GIVER", "U mot");
     await mkStory(p3.id, b.id, "RECEIVER", "B récit");
     await db.storyVersion.create({ data: { storyId: sRecit.id, text: "U récit v0", photoUrls: [] } });
-    await db.tokenSubscription.create({ data: { userId: user.id, tokenId: token.id } });
+    await db.tokenSubscription.create({ data: { userId: user.id, tokenId: token.id, unsubscribeKey: `unsub-${tag}-${salt}` } });
     await db.pushSubscription.create({
       data: { userId: user.id, endpoint: `https://push.test/${tag}-${salt}`, p256dh: "k", auth: "a" },
     });
