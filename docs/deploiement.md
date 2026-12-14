@@ -100,6 +100,7 @@ Avant d’imprimer un grand lot, imprime une seule feuille du PDF et scanne un Q
 Le conteneur `app` embarque un planificateur : il n’y a rien à installer ni à configurer en plus.
 
 - Tous les jours à 8 h (heure de Paris), chaque admin reçoit un email quand des signalements attendent une décision. Sans signalement en attente, aucun email n’est envoyé.
+- Tous les jours à 4 h 30, le planificateur efface ce qui a expiré : les liens d’email, les sessions, et les notifications de plus de 365 jours.
 - Pour l’éteindre, mets `SCHEDULER_DISABLED=1` dans le `.env`.
 - Un redémarrage n’envoie jamais l’email deux fois : chaque exécution est notée dans la table `job_runs`.
 - Au lot 7, le « jeton du mois » sera choisi par le même planificateur, le 1er de chaque mois.

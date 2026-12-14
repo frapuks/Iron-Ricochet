@@ -54,3 +54,6 @@ next-env.d.ts
 
 # e2e email outbox
 /e2e/.outbox/
+
+# e2e push outbox
+/e2e/.push-outbox/

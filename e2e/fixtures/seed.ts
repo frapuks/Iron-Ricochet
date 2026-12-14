@@ -12,6 +12,7 @@ export const EDIT_CODE = "E2EA-EDTR-5555";
 export const ACCOUNT_CODE = "E2EA-ACCT-5555";
 export const ATTACH_CODE = "E2EA-ATCH-6666";
 export const REPORT_CODE = "E2EA-RPRT-7777";
+export const NOTIF_CODE = "E2EA-NTFC-8888";
 export const EDIT_TEXT = "Une passante m'a rendu mon sac oublié sur le banc.";
 export const HIDDEN_TEXT = "SECRET-HIDDEN-TEXT";
 
@@ -125,6 +126,9 @@ export async function seedE2e(databaseUrl: string): Promise<void> {
        VALUES ($1, $2, $3, 'ORIGIN', $4, 'fr', now())`,
       [randomUUID(), editPassageId, editorId, EDIT_TEXT],
     );
+
+    // A token with no passage, for the notification journey.
+    await client.query("INSERT INTO tokens (id, code, batch_id) VALUES ($1, $2, $3)", [randomUUID(), NOTIF_CODE, batchId]);
 
     await seedReportToken(client, batchId);
 

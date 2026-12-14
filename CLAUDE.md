@@ -53,8 +53,8 @@ Plan détaillé : section 15 de `docs/conception.md`.
 3. Réclamation : **terminé** (une chaîne fonctionne sans compte, vérifié par un test e2e)
 4. Comptes : **terminé** (un compte se crée, retrouve ses jetons et suit leur voyage, vérifié par un test e2e)
 5. Modération : **terminé** (un signalement est traité de bout en bout par un admin, sur ordinateur et sur téléphone, vérifié par un test e2e)
-6. Notifications : **à démarrer**
-7. Finitions et lancement (textes légaux, jeton du mois, accessibilité)
+6. Notifications : **code terminé**, à valider par une vraie notification sur un téléphone après le déploiement (HTTPS et clés VAPID)
+7. Finitions et lancement (textes légaux, jeton du mois, accessibilité) : **à démarrer**
 
 Mettre à jour cette liste à la fin de chaque lot.
 
@@ -68,5 +68,5 @@ Mettre à jour cette liste à la fin de chaque lot.
 
 ## Décisions en attente
 
-- Nom de domaine, fournisseur d'emails définitif, durées de conservation des données.
+- Nom de domaine, fournisseur d'emails définitif, durées de conservation des données (dont celle des notifications : 365 jours par défaut).
 - Destination de la sauvegarde hors du Pi (remote rclone : quel service, quel compte).
