@@ -187,6 +187,7 @@ export type AccountExport = {
     /** Only for passages the user received: it is the receiver's choice. */
     tokenOfTheMonthConsent?: boolean;
   }[];
+  alerts: { code: string; push: boolean; email: boolean }[];
   stories: {
     token: string;
     role: string;
@@ -202,7 +203,7 @@ export type AccountExport = {
 /** Everything the account owns, as plain data: no hashes, no browser keys. */
 export async function buildAccountExport(userId: string, now: Date = new Date()): Promise<AccountExport> {
   const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
-  const [passages, stories] = await Promise.all([
+  const [passages, stories, alerts] = await Promise.all([
     db.passage.findMany({
       where: { OR: [{ receiver: { userId } }, { giver: { userId } }] },
       orderBy: [{ date: "asc" }, { createdAt: "asc" }],
@@ -219,6 +220,11 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
         passage: { select: { token: { select: { code: true } } } },
         versions: { orderBy: { createdAt: "asc" } },
       },
+    }),
+    db.tokenSubscription.findMany({
+      where: { userId },
+      select: { push: true, email: true, token: { select: { code: true } } },
+      orderBy: { token: { code: "asc" } },
     }),
   ]);
   return {
@@ -248,6 +254,7 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
         ...(received ? { tokenOfTheMonthConsent: p.tokenOfTheMonthConsent } : {}),
       };
     }),
+    alerts: alerts.map((a) => ({ code: a.token.code, push: a.push, email: a.email })),
     stories: stories.map((s) => ({
       token: s.passage.token.code,
       role: s.authorRole,

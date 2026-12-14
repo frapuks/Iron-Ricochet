@@ -5,7 +5,9 @@ const h = vi.hoisted(() => ({
   endSession: vi.fn(),
   deleteAccountWithPassword: vi.fn(),
   updatePseudonym: vi.fn(),
+  removePushDevice: vi.fn(),
 }));
+vi.mock("@/server/push-devices", () => ({ removePushDevice: h.removePushDevice }));
 vi.mock("@/server/current-user", () => ({ getCurrentUser: h.getCurrentUser, endSession: h.endSession }));
 vi.mock("@/server/account-deletion", () => ({ deleteAccountWithPassword: h.deleteAccountWithPassword }));
 vi.mock("@/server/accounts", () => ({ sendVerificationEmail: vi.fn() }));
@@ -17,7 +19,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { deleteAccountAction, updatePseudonymAction } = await import("./actions");
+const { deleteAccountAction, logoutAction, updatePseudonymAction } = await import("./actions");
 const input = { mode: "erase" as const, currentPassword: "secret pass" };
 
 beforeEach(() => {
@@ -59,6 +61,32 @@ describe("deleteAccountAction", () => {
     h.deleteAccountWithPassword.mockResolvedValue({ ok: true });
     await expect(deleteAccountAction({ mode: "keepAnonymous", currentPassword: "secret pass" })).rejects.toThrow(/^REDIRECT \/$/);
     expect(h.deleteAccountWithPassword).toHaveBeenCalledWith("U", "secret pass", "keepAnonymous");
+    expect(h.endSession).toHaveBeenCalledOnce();
+  });
+});
+
+describe("logoutAction", () => {
+  it("removes this browser's device, then ends the session", async () => {
+    const order: string[] = [];
+    h.removePushDevice.mockImplementation(async () => void order.push("remove"));
+    h.endSession.mockImplementation(async () => void order.push("end"));
+    await expect(logoutAction("https://fcm.googleapis.com/x")).rejects.toThrow(/^REDIRECT \/$/);
+    expect(h.removePushDevice).toHaveBeenCalledWith("U", "https://fcm.googleapis.com/x");
+    expect(order).toEqual(["remove", "end"]);
+  });
+
+  it("only ends the session without an endpoint, or when logged out", async () => {
+    await expect(logoutAction()).rejects.toThrow(/^REDIRECT \/$/);
+    await expect(logoutAction(42)).rejects.toThrow(/^REDIRECT \/$/);
+    h.getCurrentUser.mockResolvedValue(null);
+    await expect(logoutAction("https://fcm.googleapis.com/x")).rejects.toThrow(/^REDIRECT \/$/);
+    expect(h.removePushDevice).not.toHaveBeenCalled();
+    expect(h.endSession).toHaveBeenCalledTimes(3);
+  });
+
+  it("still logs out when the device removal fails", async () => {
+    h.removePushDevice.mockRejectedValue(new Error("db down"));
+    await expect(logoutAction("https://fcm.googleapis.com/x")).rejects.toThrow(/^REDIRECT \/$/);
     expect(h.endSession).toHaveBeenCalledOnce();
   });
 });

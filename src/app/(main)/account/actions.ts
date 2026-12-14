@@ -9,8 +9,20 @@ import { sendVerificationEmail } from "@/server/accounts";
 import { endSession, getCurrentUser } from "@/server/current-user";
 import { describeMailError } from "@/server/mailer";
 import { updatePseudonym } from "@/server/profile";
+import { removePushDevice } from "@/server/push-devices";
 
-export async function logoutAction(): Promise<void> {
+/** `endpoint` is this browser's push subscription: a shared device must stop receiving the account's alerts. */
+export async function logoutAction(endpoint?: unknown): Promise<void> {
+  if (typeof endpoint === "string" && endpoint.length > 0 && endpoint.length <= 2048) {
+    const user = await getCurrentUser();
+    if (user) {
+      try {
+        await removePushDevice(user.id, endpoint);
+      } catch {
+        // Logging out must never fail because of a push device.
+      }
+    }
+  }
   await endSession();
   redirect("/");
 }

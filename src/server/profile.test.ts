@@ -70,6 +70,7 @@ describe.skipIf(!run)("profile", () => {
 
   afterAll(async () => {
     await db.story.deleteMany({ where: { author: { id: { in: holderIds } } } });
+    await db.tokenSubscription.deleteMany({ where: { userId: { in: userIds } } });
     await db.passage.deleteMany({ where: { token: { batchId: batchId || "none" } } });
     await db.token.deleteMany({ where: { batchId: batchId || "none" } });
     if (batchId) await db.batch.delete({ where: { id: batchId } });
@@ -317,6 +318,9 @@ describe.skipIf(!run)("profile", () => {
     });
     await db.storyVersion.create({ data: { storyId: story.id, text: "Avant", photoUrls: [] } });
     void p2;
+    await db.tokenSubscription.create({
+      data: { userId: u.id, tokenId: t1.id, push: true, email: false, unsubscribeKey: `exp-${salt}` },
+    });
 
     const data = await buildAccountExport(u.id, new Date("2026-12-14T10:00:00Z"));
     expect(data.exportedAt).toBe("2026-12-14T10:00:00.000Z");
@@ -327,10 +331,11 @@ describe.skipIf(!run)("profile", () => {
     // As the giver: published under my holder's pseudonym; the consent is the receiver's choice, not mine.
     expect(given).toMatchObject({ role: "giver", pseudonym: "Me" });
     expect(given).not.toHaveProperty("tokenOfTheMonthConsent");
+    expect(data.alerts).toEqual([{ code: t1.code, push: true, email: false }]);
     expect(data.stories).toHaveLength(1);
     expect(data.stories[0].token).toBe(t1.code);
     expect(data.stories[0].versions).toHaveLength(1);
     const json = JSON.stringify(data);
-    for (const bad of ["scrypt$", "tokenHash", "browserToken", "passwordHash"]) expect(json).not.toContain(bad);
+    for (const bad of ["scrypt$", "tokenHash", "browserToken", "passwordHash", "unsubscribeKey", `exp-${salt}`]) expect(json).not.toContain(bad);
   });
 });
