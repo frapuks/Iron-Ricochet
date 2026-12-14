@@ -29,7 +29,7 @@ const input = { email: "a@b.fr", password: "correct horse", termsAccepted: true 
 beforeEach(() => {
   Object.values(h).forEach((f) => f.mockClear());
   h.getCurrentUser.mockResolvedValue(null);
-  h.findBrowserCurrentHolder.mockResolvedValue({ id: "h1", pseudonym: "Alice" });
+  h.findBrowserCurrentHolder.mockResolvedValue({ id: "h1", pseudonym: "Alice", pseudonymMasked: false });
   h.signUp.mockResolvedValue({ ok: true, userId: "u1" });
 });
 
@@ -51,6 +51,12 @@ describe("thanksSignupAction", () => {
     expect(h.signUp.mock.calls[0][0]).toMatchObject({ pseudonym: "Alice", ageConfirmed: true, termsAccepted: true });
     expect(h.startSession).toHaveBeenCalledWith("u1");
     expect(h.attachHolder).toHaveBeenCalledWith("u1", "h1", "k".repeat(64));
+  });
+
+  it("carries a masked holder's mask over to the new account", async () => {
+    h.findBrowserCurrentHolder.mockResolvedValue({ id: "h1", pseudonym: "Bad", pseudonymMasked: true });
+    await expect(thanksSignupAction("4F7K-2QXM-H8TB", input)).rejects.toThrow(/^REDIRECT/);
+    expect(h.signUp.mock.calls[0][1]).toMatchObject({ pseudonymMasked: true });
   });
 
   it("returns the signup error", async () => {

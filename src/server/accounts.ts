@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { displayNameOf, type DisplayName } from "@/lib/display-name";
 import { normalizeEmail, type LoginData, type SignupData } from "@/lib/auth-input";
 import {
   AUTH_WINDOW_MS,
@@ -28,7 +29,7 @@ const mailRule = (email: string) => ({
 
 export async function signUp(
   input: SignupData,
-  ctx: { deviceId: string; locale: Locale },
+  ctx: { deviceId: string; locale: Locale; /** The pseudonym comes from a holder masked by moderation. */ pseudonymMasked?: boolean },
   now: Date = new Date(),
 ): Promise<{ ok: true; userId: string } | { ok: false; reason: "emailTaken" | "throttled" }> {
   const takenKey = `signup:taken:${ctx.deviceId}`;
@@ -50,6 +51,7 @@ export async function signUp(
         email,
         passwordHash,
         pseudonym: input.pseudonym,
+        pseudonymMasked: ctx.pseudonymMasked ?? false,
         locale: ctx.locale,
         emailVerified: false,
       },
@@ -156,7 +158,7 @@ export async function sendVerificationEmail(userId: string, now: Date = new Date
   await sendMail({ to: user.email, ...mail });
 }
 
-export type AttachableHolder = { holderId: string; pseudonym: string; code: string; date: string };
+export type AttachableHolder = { holderId: string; pseudonym: DisplayName; code: string; date: string };
 
 export async function listAttachableHolders(keyHash: string): Promise<AttachableHolder[]> {
   const holders = await db.holder.findMany({
@@ -170,7 +172,7 @@ export async function listAttachableHolders(keyHash: string): Promise<Attachable
     },
   });
   return holders
-    .flatMap((h) => (h.pseudonym != null && h.receivedPassages.length > 0 ? [{ ...h, pseudonym: h.pseudonym }] : []))
+    .filter((h) => h.pseudonym != null && h.receivedPassages.length > 0)
     .sort((a, b) => {
       const pa = a.receivedPassages[0];
       const pb = b.receivedPassages[0];
@@ -178,7 +180,7 @@ export async function listAttachableHolders(keyHash: string): Promise<Attachable
     })
     .map((h) => ({
       holderId: h.id,
-      pseudonym: h.pseudonym,
+      pseudonym: displayNameOf(h),
       code: h.receivedPassages[0].token.code,
       date: h.receivedPassages[0].date.toISOString().slice(0, 10),
     }));
@@ -196,15 +198,15 @@ export async function attachBrowserHolders(userId: string, keyHash: string): Pro
 export async function findBrowserCurrentHolder(
   tokenId: string,
   keyHash: string,
-): Promise<{ id: string; pseudonym: string } | null> {
+): Promise<{ id: string; pseudonym: string; pseudonymMasked: boolean } | null> {
   const last = await db.passage.findFirst({
     where: { tokenId },
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-    select: { receiver: { select: { id: true, pseudonym: true, browserToken: true, userId: true } } },
+    select: { receiver: { select: { id: true, pseudonym: true, pseudonymMasked: true, browserToken: true, userId: true } } },
   });
   const h = last?.receiver;
   if (!h || h.browserToken !== keyHash || h.userId !== null || h.pseudonym == null) return null;
-  return { id: h.id, pseudonym: h.pseudonym };
+  return { id: h.id, pseudonym: h.pseudonym, pseudonymMasked: h.pseudonymMasked };
 }
 
 export async function attachHolder(userId: string, holderId: string, keyHash: string): Promise<boolean> {

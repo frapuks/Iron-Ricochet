@@ -164,6 +164,11 @@ describe.skipIf(!run)("getViewer", () => {
     expect((await getViewer(tokenId, anon(hashC))).editableStoryIds).toEqual([]);
   });
 
+  it("offers no pseudonym to a masked logged-in account", async () => {
+    const v = await getViewer(tokenId, { keyHash: null, user: { ...userU, pseudonymMasked: true } });
+    expect(v.knownPseudonym).toBeNull();
+  });
+
   it("never offers a masked pseudonym", async () => {
     const hashD = `d-${salt}`;
     const d = await db.holder.create({ data: { pseudonym: "Masked Max", browserToken: hashD, pseudonymMasked: true } });

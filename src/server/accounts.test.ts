@@ -263,6 +263,46 @@ describe.skipIf(!run)("accounts", () => {
     });
   });
 
+  describe("masked holders", () => {
+    it("lists a masked holder without its original pseudonym and keeps the mask when attaching", async () => {
+      batchId ||= (await db.batch.create({ data: { name: `acc-${salt}`, quantity: 3 } })).id;
+      const M = "m".repeat(64) + salt;
+      const me = await mkUser("mk-me");
+      const h = await db.holder.create({ data: { pseudonym: "LeRoiDesArnaques", browserToken: M, pseudonymMasked: true } });
+      holderIds.push(h.id);
+      const t = await db.token.create({ data: { code: generateTokenCode(), batchId } });
+      tokenIds.push(t.id);
+      await db.passage.create({
+        data: { tokenId: t.id, receiverId: h.id, type: "ORIGIN", date: new Date("2026-06-01"), lat: 1, lng: 1, locationPrecision: "EXACT", locationLabel: "Paris" },
+      });
+      const list = await listAttachableHolders(M);
+      expect(list).toEqual([{ holderId: h.id, pseudonym: { masked: true }, code: t.code, date: "2026-06-01" }]);
+      expect(JSON.stringify(list)).not.toContain("LeRoiDesArnaques");
+      expect(await findBrowserCurrentHolder(t.id, M)).toEqual({ id: h.id, pseudonym: "LeRoiDesArnaques", pseudonymMasked: true });
+      expect(await attachBrowserHolders(me.id, M)).toBe(1);
+      expect((await db.holder.findUniqueOrThrow({ where: { id: h.id } })).pseudonymMasked).toBe(true);
+    });
+
+    it("attachHolder keeps the mask", async () => {
+      const M = "n".repeat(64) + salt;
+      const me = await mkUser("mk-me2");
+      const h = await db.holder.create({ data: { pseudonym: "Bad", browserToken: M, pseudonymMasked: true } });
+      holderIds.push(h.id);
+      expect(await attachHolder(me.id, h.id, M)).toBe(true);
+      expect((await db.holder.findUniqueOrThrow({ where: { id: h.id } })).pseudonymMasked).toBe(true);
+    });
+
+    it("signUp creates a masked account when asked to", async () => {
+      const r = await signUp(
+        { pseudonym: "Bad", email: email("mk-su"), password: "correct horse 1", ageConfirmed: true, termsAccepted: true },
+        { deviceId: `dev-mk-${salt}`, locale: "fr", pseudonymMasked: true },
+      );
+      if (!r.ok) throw new Error("signup failed");
+      userIds.push(r.userId);
+      expect(await db.user.findUniqueOrThrow({ where: { id: r.userId } })).toMatchObject({ pseudonym: "Bad", pseudonymMasked: true });
+    });
+  });
+
   describe("findBrowserCurrentHolder / attachHolder", () => {
     it("finds the unattached current holder of this browser only, and attaches it once", async () => {
       batchId ||= (await db.batch.create({ data: { name: `acc-${salt}`, quantity: 3 } })).id;
@@ -284,7 +324,7 @@ describe.skipIf(!run)("accounts", () => {
           locationLabel: "Paris",
         },
       });
-      expect(await findBrowserCurrentHolder(t.id, K)).toEqual({ id: h.id, pseudonym: "Fb" });
+      expect(await findBrowserCurrentHolder(t.id, K)).toEqual({ id: h.id, pseudonym: "Fb", pseudonymMasked: false });
       expect(await findBrowserCurrentHolder(t.id, "z".repeat(64) + salt)).toBeNull();
       expect(await attachHolder(me.id, h.id, "z".repeat(64) + salt)).toBe(false);
       expect(await attachHolder(me.id, h.id, K)).toBe(true);

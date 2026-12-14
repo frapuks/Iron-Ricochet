@@ -141,12 +141,13 @@ export async function changePassword(
 
 export type AccountExport = {
   exportedAt: string;
-  profile: { email: string; pseudonym: string; locale: Locale; emailVerified: boolean; createdAt: string };
+  profile: { email: string; pseudonym: string | null; pseudonymMasked: boolean; locale: Locale; emailVerified: boolean; createdAt: string };
   passages: {
     token: string;
     role: "receiver" | "giver";
-    /** The pseudonym the passage was published under on the user's side. */
+    /** The pseudonym the passage was published under on the user's side. Null when anonymous or masked by moderation. */
     pseudonym: string | null;
+    pseudonymMasked: boolean;
     type: string;
     date: string;
     locationLabel: string;
@@ -177,8 +178,8 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
       orderBy: [{ date: "asc" }, { createdAt: "asc" }],
       include: {
         token: { select: { code: true } },
-        receiver: { select: { userId: true, pseudonym: true } },
-        giver: { select: { pseudonym: true } },
+        receiver: { select: { userId: true, pseudonym: true, pseudonymMasked: true } },
+        giver: { select: { pseudonym: true, pseudonymMasked: true } },
       },
     }),
     db.story.findMany({
@@ -194,17 +195,20 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
     exportedAt: now.toISOString(),
     profile: {
       email: user.email,
-      pseudonym: user.pseudonym,
+      pseudonym: user.pseudonymMasked ? null : user.pseudonym,
+      pseudonymMasked: user.pseudonymMasked,
       locale: user.locale,
       emailVerified: user.emailVerified,
       createdAt: user.createdAt.toISOString(),
     },
     passages: passages.map((p) => {
       const received = p.receiver.userId === userId;
+      const own = received ? p.receiver : p.giver;
       return {
         token: p.token.code,
         role: received ? "receiver" : "giver",
-        pseudonym: (received ? p.receiver.pseudonym : p.giver?.pseudonym) ?? null,
+        pseudonym: own?.pseudonymMasked ? null : (own?.pseudonym ?? null),
+        pseudonymMasked: own?.pseudonymMasked ?? false,
         type: p.type,
         date: p.date.toISOString().slice(0, 10),
         locationLabel: p.locationLabel,

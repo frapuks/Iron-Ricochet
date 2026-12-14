@@ -23,6 +23,7 @@ export default async function AttachPage({ searchParams }: PageProps<"/account/a
   if (holders.length === 0) redirect(next);
 
   const t = await getTranslations("auth");
+  const masked = (await getTranslations("token"))("masked");
   const format = await getFormatter();
   return (
     <>
@@ -35,7 +36,7 @@ export default async function AttachPage({ searchParams }: PageProps<"/account/a
         <ul className="flex flex-col gap-2 rounded-3xl border border-line bg-white p-[18px] text-sm">
           {holders.map((h) => (
             <li key={h.holderId}>
-              {h.code} · {h.pseudonym} · {format.dateTime(new Date(`${h.date}T12:00:00Z`), { dateStyle: "long", timeZone: "UTC" })}
+              {h.code} · {typeof h.pseudonym === "string" ? h.pseudonym : masked} · {format.dateTime(new Date(`${h.date}T12:00:00Z`), { dateStyle: "long", timeZone: "UTC" })}
             </li>
           ))}
         </ul>

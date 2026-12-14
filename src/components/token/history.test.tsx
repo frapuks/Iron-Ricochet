@@ -48,6 +48,15 @@ describe("History names", () => {
     expect(screen.getByText("Le mot de Pseudo masqué, qui a donné le jeton")).toBeInTheDocument();
   });
 
+  it("names a masked receiver in the add-version hint", () => {
+    render(
+      <NextIntlClientProvider locale="fr" messages={fr} timeZone="Europe/Paris">
+        <History passages={[passage({ receiverName: { masked: true } })]} code="4F7K-2QXM-H8TB" givenPassageIds={["p1"]} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText("Tu as donné ce jeton à Pseudo masqué. Raconte ce moment de ton côté.")).toBeInTheDocument();
+  });
+
   it("still shows an anonymous holder", () => {
     renderHistory(passage({ receiverName: null }));
     expect(screen.getByText("Un détenteur anonyme")).toBeInTheDocument();

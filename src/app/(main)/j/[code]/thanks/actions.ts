@@ -31,7 +31,7 @@ export async function thanksSignupAction(
   const locale = (await getLocale()) === "en" ? "en" : "fr";
   const result = await signUp(
     { pseudonym: holder.pseudonym, email: parsed.data.email, password: parsed.data.password, ageConfirmed: true, termsAccepted: true },
-    { deviceId: (await getDeviceId()) ?? "anonymous", locale },
+    { deviceId: (await getDeviceId()) ?? "anonymous", locale, pseudonymMasked: holder.pseudonymMasked },
   );
   if (!result.ok) return { error: result.reason };
   await startSession(result.userId);

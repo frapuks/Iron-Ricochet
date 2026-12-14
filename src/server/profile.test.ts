@@ -226,6 +226,23 @@ describe.skipIf(!run)("profile", () => {
     });
   });
 
+  it("buildAccountExport never exports a masked pseudonym", async () => {
+    const u = await mkUser("exm");
+    await db.user.update({ where: { id: u.id }, data: { pseudonym: "OwnBadName", pseudonymMasked: true } });
+    const mine = await mkHolder(u.id, "OwnBadName");
+    await db.holder.update({ where: { id: mine.id }, data: { pseudonymMasked: true } });
+    const stranger = await mkHolder(null, "StrangerBad");
+    await db.holder.update({ where: { id: stranger.id }, data: { pseudonymMasked: true } });
+    const t = await mkToken();
+    await db.passage.create({ data: passageData(t.id, mine.id, stranger.id, "GOOD_DEED") });
+    const data = await buildAccountExport(u.id);
+    expect(data.profile).toMatchObject({ pseudonym: null, pseudonymMasked: true });
+    expect(data.passages[0]).toMatchObject({ pseudonym: null, pseudonymMasked: true });
+    const json = JSON.stringify(data);
+    expect(json).not.toContain("OwnBadName");
+    expect(json).not.toContain("StrangerBad");
+  });
+
   it("buildAccountExport lists profile, passages and stories without secrets", async () => {
     const u = await mkUser("ex1");
     const mine = await mkHolder(u.id, "Me");
