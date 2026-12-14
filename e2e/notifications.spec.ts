@@ -119,7 +119,7 @@ test("Camille sees the alert in the nav, the cards and the centre", async () => 
   const { page } = camille;
   await page.goto("/tokens");
   const nav = page.getByRole("navigation", { name: "Navigation principale" });
-  await expect(nav.getByRole("link", { name: /^Notifications\s*, nouvelles notifications$/ })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Notifications, nouvelles notifications", exact: true })).toBeVisible();
   const card = page.getByRole("region", { name: "Passés entre mes mains" }).locator(`[data-code="${NOTIF_CODE}"]`);
   await expect(card.getByRole("button", { name: "Notification", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(card.getByRole("button", { name: "Email", exact: true })).toHaveAttribute("aria-pressed", "true");

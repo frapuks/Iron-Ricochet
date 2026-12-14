@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { nameKind } from "@/lib/display-name";
+import { nameKind, type DisplayName } from "@/lib/display-name";
 import { notificationWhen } from "@/lib/notification-time";
 import type { NotificationItem } from "@/server/notifications";
 import { markAllReadAction, openNotificationAction } from "./actions";
@@ -20,36 +20,14 @@ const ICON_BY_KIND = {
   reportResolved: ICONS.check,
 } as const;
 
-export function NotificationList({ items, now }: { items: NotificationItem[]; now: Date }) {
+/** `hasUnread` comes from the server over every row: the list only shows the latest 50. */
+export function NotificationsTitle({ hasUnread }: { hasUnread: boolean }) {
   const t = useTranslations("notifications");
-  const tToken = useTranslations("token");
-  const locale = useLocale() === "en" ? "en" : "fr";
-
-  function textOf(item: NotificationItem): string {
-    switch (item.kind) {
-      case "newPassage":
-        return item.city === null
-          ? t("newPassageNoCity", { code: item.code })
-          : t("newPassage", { code: item.code, city: item.city });
-      case "giverVersion": {
-        const kind = nameKind(item.giverName);
-        const name =
-          kind === "masked" ? tToken("masked") : kind === "anonymous" ? tToken("anonymous") : (item.giverName as string);
-        return t("giverVersion", { name });
-      }
-      case "storyHidden":
-        return t("storyHidden");
-      case "reportResolved":
-        return t("reportResolved");
-    }
-  }
-
-  const hasUnread = items.some((item) => !item.read);
-
   return (
-    <>
+    <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3">
+      <h1 className="font-serif text-[32px] leading-10 font-normal">{t("title")}</h1>
       {hasUnread && (
-        <form action={markAllReadAction} className="absolute top-5 right-0">
+        <form action={markAllReadAction}>
           <button
             type="submit"
             className="h-11 cursor-pointer px-1 text-[13px] font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -58,6 +36,37 @@ export function NotificationList({ items, now }: { items: NotificationItem[]; no
           </button>
         </form>
       )}
+    </div>
+  );
+}
+
+export function NotificationList({ items, now }: { items: NotificationItem[]; now: Date }) {
+  const t = useTranslations("notifications");
+  const tToken = useTranslations("token");
+  const locale = useLocale() === "en" ? "en" : "fr";
+
+  function giverLabel(name: DisplayName): string {
+    if (typeof name === "string") return name;
+    return nameKind(name) === "masked" ? tToken("masked") : tToken("anonymous");
+  }
+
+  function textOf(item: NotificationItem): string {
+    switch (item.kind) {
+      case "newPassage":
+        return item.city === null
+          ? t("newPassageNoCity", { code: item.code })
+          : t("newPassage", { code: item.code, city: item.city });
+      case "giverVersion":
+        return t("giverVersion", { name: giverLabel(item.giverName) });
+      case "storyHidden":
+        return t("storyHidden");
+      case "reportResolved":
+        return t("reportResolved");
+    }
+  }
+
+  return (
+    <>
       {items.map((item) => (
         <form key={item.id} action={openNotificationAction.bind(null, item.id)}>
           <button

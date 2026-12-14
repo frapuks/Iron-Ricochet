@@ -107,11 +107,14 @@ export function BottomNav({ hasUnread }: { hasUnread: boolean }) {
     >
       {NAV_ITEMS.map((item) => {
         const active = isNavItemActive(pathname, item.href);
+        // One string: a visually hidden span makes Chromium insert a space before the comma.
+        const unreadLabel = item.key === "notifications" && unread ? `${t(item.key)}${t("unreadHint")}` : undefined;
         return (
           <Link
             key={item.key}
             href={item.href}
             aria-current={active ? "page" : undefined}
+            aria-label={unreadLabel}
             className={cn(
               "flex flex-col items-center gap-1 text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-primary",
               item.central ? "text-primary font-bold" : "min-h-12 justify-end",
@@ -134,7 +137,6 @@ export function BottomNav({ hasUnread }: { hasUnread: boolean }) {
               </span>
             )}
             {t(item.key)}
-            {item.key === "notifications" && unread && <span className="sr-only">{t("unreadHint")}</span>}
           </Link>
         );
       })}

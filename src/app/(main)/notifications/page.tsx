@@ -3,8 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCurrentUser } from "@/server/current-user";
-import { listNotifications } from "@/server/notifications";
-import { NotificationList } from "./notification-list";
+import { hasUnreadNotifications, listNotifications } from "@/server/notifications";
+import { NotificationList, NotificationsTitle } from "./notification-list";
 
 export default async function Page() {
   const t = await getTranslations("notifications");
@@ -29,10 +29,10 @@ export default async function Page() {
     );
   }
 
-  const items = await listNotifications(user.id);
+  const [items, hasUnread] = await Promise.all([listNotifications(user.id), hasUnreadNotifications(user.id)]);
   return (
-    <div className="relative flex flex-col gap-2.5 pt-5">
-      <h1 className="mb-2 font-serif text-[32px] leading-10 font-normal">{t("title")}</h1>
+    <div className="flex flex-col gap-2.5 pt-5">
+      <NotificationsTitle hasUnread={hasUnread} />
       {items.length === 0 ? (
         <p className="text-base leading-[25px] text-ink-muted">{t("empty")}</p>
       ) : (

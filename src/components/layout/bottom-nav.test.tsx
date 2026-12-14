@@ -32,7 +32,7 @@ afterEach(() => {
 describe("BottomNav unread dot", () => {
   it("adds the hint to the Notifications link when there are unread notifications", () => {
     render(ui(true));
-    expect(screen.getByRole("link", { name: /nouvelles notifications/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Notifications, nouvelles notifications" })).toBeInTheDocument();
   });
 
   it("has no hint when everything is read", () => {
@@ -51,7 +51,7 @@ describe("BottomNav unread dot", () => {
     const { rerender } = render(ui(false));
     nav.pathname = "/tokens";
     rerender(ui(false));
-    await waitFor(() => expect(screen.getByRole("link", { name: /nouvelles notifications/ })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("link", { name: "Notifications, nouvelles notifications" })).toBeInTheDocument());
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe("/api/notifications/unread");
   });
@@ -62,6 +62,6 @@ describe("BottomNav unread dot", () => {
     act(() => {
       document.dispatchEvent(new Event("visibilitychange"));
     });
-    await waitFor(() => expect(screen.getByRole("link", { name: /nouvelles notifications/ })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("link", { name: "Notifications, nouvelles notifications" })).toBeInTheDocument());
   });
 });

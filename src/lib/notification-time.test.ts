@@ -25,6 +25,13 @@ describe("notificationWhen", () => {
 
   it("shows the day and month for older dates", () => expect(when("2026-11-22T10:00:00Z")).toBe("22 nov."));
   it("adds the year when it differs", () => expect(when("2025-11-22T10:00:00Z")).toContain("2025"));
+
+  it("compares years on the Paris calendar around New Year", () => {
+    // 00:30 Paris on 1 Jan 2027 (still 2026 in UTC), seen on 4 Jan 2027 Paris: same Paris year.
+    expect(between("2026-12-31T23:30:00Z", "2027-01-03T23:30:00Z")).toBe("1 janv.");
+    // Seen at 00:30 Paris on 1 Jan 2027 (still 2026 in UTC): 29 Dec 2026 is last year in Paris.
+    expect(between("2026-12-29T10:00:00Z", "2026-12-31T23:30:00Z")).toBe("29 déc. 2026");
+  });
   it("works in English", () =>
     expect(plain(notificationWhen(new Date("2026-12-14T14:55:00Z"), now, "en", "just now"))).toBe("5 min. ago"));
 });
