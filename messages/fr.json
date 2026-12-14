@@ -23,6 +23,20 @@
     },
     "tagline": "Rien à gagner. Juste des bonnes actions."
   },
+  "month": {
+    "title": "Jeton du mois",
+    "badge": "Jeton du mois · {month}",
+    "route": "De {start} à {end}",
+    "routeSameCity": "À {city}",
+    "summary": "{goodDeeds, plural, one {# bonne action} other {# bonnes actions}} · {cities, plural, one {# ville} other {# villes}}",
+    "homeTitle": "{route}, {goodDeeds, plural, one {# bonne action} other {# bonnes actions}}",
+    "homeMapAria": "Carte du voyage du jeton du mois, de {start} à {end}",
+    "neutral": "Une bonne action à {city}",
+    "neutralOrigin": "Une chaîne lancée à {city}",
+    "seeAll": "Voir tout son voyage",
+    "empty": "Pas de jeton du mois pour l’instant.",
+    "backHome": "Retour à l’accueil"
+  },
   "tokens": {
     "title": "Mes jetons",
     "loggedOut": "Connecte-toi pour retrouver les jetons passés entre tes mains.",

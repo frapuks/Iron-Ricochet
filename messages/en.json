@@ -23,6 +23,20 @@
     },
     "tagline": "Nothing to win. Just good deeds."
   },
+  "month": {
+    "title": "Token of the month",
+    "badge": "Token of the month · {month}",
+    "route": "From {start} to {end}",
+    "routeSameCity": "In {city}",
+    "summary": "{goodDeeds, plural, one {# good deed} other {# good deeds}} · {cities, plural, one {# city} other {# cities}}",
+    "homeTitle": "{route}, {goodDeeds, plural, one {# good deed} other {# good deeds}}",
+    "homeMapAria": "Map of the token of the month’s journey, from {start} to {end}",
+    "neutral": "A good deed in {city}",
+    "neutralOrigin": "A chain started in {city}",
+    "seeAll": "See its whole journey",
+    "empty": "No token of the month yet.",
+    "backHome": "Back to home"
+  },
   "tokens": {
     "title": "My tokens",
     "loggedOut": "Log in to find the tokens that passed through your hands.",

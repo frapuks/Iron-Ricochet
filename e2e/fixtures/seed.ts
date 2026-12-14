@@ -12,6 +12,7 @@ export const EDIT_CODE = "E2EA-EDTR-5555";
 export const ACCOUNT_CODE = "E2EA-ACCT-5555";
 export const ATTACH_CODE = "E2EA-ATCH-6666";
 export const REPORT_CODE = "E2EA-RPRT-7777";
+export const MONTH_CODE = "E2EA-MNTH-9999";
 export const NOTIF_CODE = "E2EA-NTFC-8888";
 export const EDIT_TEXT = "Une passante m'a rendu mon sac oublié sur le banc.";
 export const HIDDEN_TEXT = "SECRET-HIDDEN-TEXT";
@@ -40,6 +41,9 @@ type Step = {
   receiver: string;
   stories: { role: Role; author: string; text: string; hidden?: boolean }[];
 };
+
+// Steps (by index) whose passage consents to the token of the month: Julien, Nadia, Sara (hidden story), Camille.
+const MONTH_CONSENT = new Set([0, 1, 4, 6]);
 
 // Oldest first. 7 passages, 4 distinct cities, one masked story, two giver stories.
 const STEPS: Step[] = [
@@ -131,6 +135,7 @@ export async function seedE2e(databaseUrl: string): Promise<void> {
     await client.query("INSERT INTO tokens (id, code, batch_id) VALUES ($1, $2, $3)", [randomUUID(), NOTIF_CODE, batchId]);
 
     await seedReportToken(client, batchId);
+    await seedMonthToken(client, batchId);
 
     const holders = new Map<string, string>();
     for (const name of new Set(STEPS.flatMap((s) => [s.receiver, ...(s.giver ? [s.giver] : [])]))) {
@@ -167,6 +172,44 @@ export async function seedE2e(databaseUrl: string): Promise<void> {
   } finally {
     await client.end();
   }
+}
+
+/** The token of the current Paris month: the same journey as VOYAGE, with consent on some passages. */
+async function seedMonthToken(client: Client, batchId: string): Promise<void> {
+  const tokenId = randomUUID();
+  await client.query("INSERT INTO tokens (id, code, batch_id) VALUES ($1, $2, $3)", [tokenId, MONTH_CODE, batchId]);
+  const holders = new Map<string, string>();
+  for (const name of new Set(STEPS.flatMap((s) => [s.receiver, ...(s.giver ? [s.giver] : [])]))) {
+    const id = randomUUID();
+    holders.set(name, id);
+    await client.query("INSERT INTO holders (id, pseudonym, browser_token) VALUES ($1, $2, $3)", [
+      id, name, `${HOLDER_PREFIX}mois-${name}`,
+    ]);
+  }
+  for (const [index, step] of STEPS.entries()) {
+    const city = CITIES[step.city];
+    const passageId = randomUUID();
+    await client.query(
+      `INSERT INTO passages (id, token_id, giver_id, receiver_id, type, date, lat, lng, location_precision, location_label, token_of_the_month_consent)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'CITY', $9, $10)`,
+      [
+        passageId, tokenId, step.giver ? holders.get(step.giver) : null, holders.get(step.receiver),
+        step.type, step.date, city.lat, city.lng, city.label, MONTH_CONSENT.has(index),
+      ],
+    );
+    for (const story of step.stories) {
+      await client.query(
+        `INSERT INTO stories (id, passage_id, author_id, author_role, text, language, hidden, updated_at)
+         VALUES ($1, $2, $3, $4, $5, 'fr', $6, now())`,
+        [randomUUID(), passageId, holders.get(story.author), story.role, story.text, story.hidden ?? false],
+      );
+    }
+  }
+  await client.query("DELETE FROM tokens_of_the_month WHERE month = date_trunc('month', now() AT TIME ZONE 'Europe/Paris')::date");
+  await client.query(
+    "INSERT INTO tokens_of_the_month (id, token_id, month) VALUES ($1, $2, date_trunc('month', now() AT TIME ZONE 'Europe/Paris')::date)",
+    [randomUUID(), tokenId],
+  );
 }
 
 /**
@@ -213,6 +256,7 @@ async function clean(client: Client): Promise<void> {
   await client.query("DELETE FROM moderation_decisions WHERE admin_id IN (SELECT id FROM users WHERE email LIKE '%@e2e.ricochet.test')");
   await client.query("DELETE FROM auth_events");
   const tokenIds = `SELECT t.id FROM tokens t JOIN batches b ON b.id = t.batch_id WHERE b.name = $1`;
+  await client.query(`DELETE FROM tokens_of_the_month WHERE token_id IN (${tokenIds})`, [BATCH_NAME]);
   await client.query(`DELETE FROM stories WHERE passage_id IN (SELECT id FROM passages WHERE token_id IN (${tokenIds}))`, [BATCH_NAME]);
   await client.query(`DELETE FROM passages WHERE token_id IN (${tokenIds})`, [BATCH_NAME]);
   await client.query("DELETE FROM holders WHERE browser_token LIKE $1", [`${HOLDER_PREFIX}%`]);

@@ -1,10 +1,15 @@
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { MonthHomeBlock } from "@/components/month/month-home-block";
 import { TokenCodeForm } from "@/components/token-code-form";
+import { getTokenOfTheMonthView } from "@/server/token-of-the-month-view";
 
 const STEPS = ["1", "2", "3", "4"] as const;
 
-export default function HomePage() {
-  const t = useTranslations("home");
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const t = await getTranslations("home");
+  const view = await getTokenOfTheMonthView(new Date());
   return (
     <div className="flex flex-col gap-8 pt-5">
       <h1 className="font-serif text-[40px] leading-[46px] font-normal">{t("title")}</h1>
@@ -25,6 +30,7 @@ export default function HomePage() {
           ))}
         </ol>
       </section>
+      {view && <MonthHomeBlock view={view} />}
       <p className="text-center font-serif text-xl text-ink-muted italic">{t("tagline")}</p>
     </div>
   );
