@@ -60,4 +60,30 @@ describe("renderEmail", () => {
     expect(deleted.text).not.toContain("undefined");
     expect(deleted.text.split("\n\n")).toHaveLength(3);
   });
+
+  it("renders the unsubscribe link after the outro, escaped in html", async () => {
+    const m = await renderEmail("newPassage", "fr", {
+      pseudonym: "Lou",
+      link: "https://x.test/j/4F7K-2QXM-H8TB",
+      unsubscribeLink: "https://x.test/unsubscribe/a&b<c>",
+      values: { code: "4F7K-2QXM-H8TB", city: "Colmar" },
+    });
+    expect(m.subject).toBe("Ton jeton 4F7K-2QXM-H8TB vient d’arriver à Colmar");
+    expect(m.text).toContain(
+      "Ton jeton 4F7K-2QXM-H8TB a fait un nouveau passage : il vient d’arriver à Colmar. Découvre ce qui s’est passé :",
+    );
+    const parts = m.text.split("\n\n");
+    expect(parts.slice(-2)).toEqual(["Ne plus recevoir d’email pour ce jeton :\nhttps://x.test/unsubscribe/a&b<c>", "Ricochet"]);
+    expect(m.html).toContain(`href="https://x.test/unsubscribe/a&amp;b&lt;c&gt;"`);
+    expect(m.html).toContain("font-size:13px");
+    expect(m.html).toContain("Ne plus recevoir d’email pour ce jeton :");
+    expect(m.html).not.toContain("<c>");
+  });
+
+  it("renders no unsubscribe block without the link", async () => {
+    const m = await renderEmail("giverVersion", "en", { link: "https://x.test/j/C", values: { code: "C" } });
+    expect(m.subject).toBe("A new version of your passage");
+    expect(m.text).not.toContain("Stop receiving");
+    expect(m.html).not.toContain("unsubscribe");
+  });
 });

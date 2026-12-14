@@ -5,6 +5,7 @@ import { getLocale } from "next-intl/server";
 import { storyTextSchema } from "@/lib/story-input";
 import { isBusyError } from "@/server/busy-error";
 import { addGiverStory } from "@/server/claim";
+import { notifyInBackground, planGiverVersion } from "@/server/notification-fanout";
 import { getViewerIdentity } from "@/server/viewer-identity";
 
 export type VersionActionError = "invalid" | "busy" | "notFound" | "notGiver" | "alreadyExists" | "disputed";
@@ -26,6 +27,9 @@ export async function addVersionAction(passageId: string, text: string): Promise
     if (isBusyError(e)) return { error: "busy" };
     throw e;
   }
-  if (result.ok) redirect(`/j/${result.code}`);
+  if (result.ok) {
+    notifyInBackground(() => planGiverVersion(passageId));
+    redirect(`/j/${result.code}`);
+  }
   return { error: result.reason };
 }

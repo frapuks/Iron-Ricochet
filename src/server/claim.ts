@@ -9,7 +9,7 @@ import type { ViewerIdentity } from "./viewer-identity";
 type Locale = "fr" | "en";
 
 export type ClaimResult =
-  | { ok: true; code: string; passageNumber: number }
+  | { ok: true; code: string; passageNumber: number; passageId: string }
   | { ok: false; reason: "notFound" | "currentHolder" | "dateInFuture" | "dateBeforePrevious" | "tooMany" };
 
 export const CLAIM_TOKEN_HOUR_LIMIT = 10;
@@ -120,7 +120,7 @@ export async function claimToken(
         },
       });
       const passageNumber = await tx.passage.count({ where: { tokenId } });
-      return { ok: true, code: canonical, passageNumber };
+      return { ok: true, code: canonical, passageNumber, passageId: passage.id };
     },
     { timeout: 10_000 },
   );

@@ -548,7 +548,21 @@
     "adminRecap": {
       "subject": "{count, plural, one {Ricochet: # report pending} other {Ricochet: # reports pending}}",
       "intro": "{count, plural, one {# reported item is waiting for your decision. The oldest dates from {date}.} other {# reported items are waiting for your decision. The oldest dates from {date}.}}"
+    },
+    "unsubscribe": "Stop receiving emails for this token:",
+    "newPassage": {
+      "subject": "Your token {code} just arrived in {city}",
+      "intro": "Your token {code} made a new passage: it just arrived in {city}. See what happened:"
+    },
+    "giverVersion": {
+      "subject": "A new version of your passage",
+      "intro": "The person who gave you the token {code} told their version of your passage:"
     }
+  },
+  "push": {
+    "title": "Ricochet",
+    "newPassage": "Your token {code} just arrived in {city}.",
+    "giverVersion": "The person who gave you the token {code} added their version."
   },
   "auth": {
     "back": "Back",

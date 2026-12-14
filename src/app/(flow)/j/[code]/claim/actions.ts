@@ -7,6 +7,7 @@ import { isBusyError } from "@/server/busy-error";
 import { claimToken } from "@/server/claim";
 import { getCurrentUser } from "@/server/current-user";
 import { issueBrowserKey } from "@/server/holder-session";
+import { notifyInBackground, planNewPassage } from "@/server/notification-fanout";
 
 export type ClaimActionError =
   | "invalid"
@@ -41,6 +42,9 @@ export async function claimAction(
   // redirect() throws a special error: it is called outside the try/catch.
   // The canonical code from the database, never the client's own string.
   if (result.ok) {
+    // After the commit, outside the token lock: the alerts never slow down or fail the claim.
+    const { passageId } = result;
+    notifyInBackground(() => planNewPassage(passageId));
     const account = options?.wantsAccount === true && !user;
     redirect(`/j/${result.code}/thanks${account ? "?account=1" : ""}`);
   }

@@ -548,7 +548,21 @@
     "adminRecap": {
       "subject": "{count, plural, one {Ricochet : # signalement en attente} other {Ricochet : # signalements en attente}}",
       "intro": "{count, plural, one {# contenu signalé attend ta décision. Le plus ancien date du {date}.} other {# contenus signalés attendent ta décision. Le plus ancien date du {date}.}}"
+    },
+    "unsubscribe": "Ne plus recevoir d’email pour ce jeton :",
+    "newPassage": {
+      "subject": "Ton jeton {code} vient d’arriver à {city}",
+      "intro": "Ton jeton {code} a fait un nouveau passage : il vient d’arriver à {city}. Découvre ce qui s’est passé :"
+    },
+    "giverVersion": {
+      "subject": "Une nouvelle version de ton passage",
+      "intro": "La personne qui t’a donné le jeton {code} a raconté sa version de votre passage :"
     }
+  },
+  "push": {
+    "title": "Ricochet",
+    "newPassage": "Ton jeton {code} vient d’arriver à {city}.",
+    "giverVersion": "La personne qui t’a donné le jeton {code} a ajouté sa version."
   },
   "auth": {
     "back": "Retour",

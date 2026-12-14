@@ -93,8 +93,9 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
   it("first claim creates the origin", async () => {
     const t = await newToken();
     const r = await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW);
-    expect(r).toEqual({ ok: true, code: t.code, passageNumber: 1 });
     const [p] = await passagesOf(t.id);
+    // The created passage id: the fan-out plans the alerts from it.
+    expect(r).toEqual({ ok: true, code: t.code, passageNumber: 1, passageId: p.id });
     expect(p.type).toBe("ORIGIN");
     expect(p.giverId).toBeNull();
     expect(p.stories[0].authorRole).toBe("ORIGIN");
@@ -105,7 +106,7 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
     const t = await newToken();
     await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW);
     const r = await claimToken(t.code, input({ pseudonym: "Bob" }), { keyHash: hB, userId: null }, "en", NOW);
-    expect(r).toEqual({ ok: true, code: t.code, passageNumber: 2 });
+    expect(r).toEqual({ ok: true, code: t.code, passageNumber: 2, passageId: expect.any(String) });
     const ps = await passagesOf(t.id);
     expect(ps[1].type).toBe("GOOD_DEED");
     expect(ps[1].giverId).toBe(ps[0].receiverId);
@@ -117,7 +118,7 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
     const t = await newToken();
     const r = await claimToken(t.code.toLowerCase().replaceAll("-", ""), input(), { keyHash: hA, userId: null }, "fr", NOW);
     // The canonical code is returned: callers redirect to it, never to their own input.
-    expect(r).toEqual({ ok: true, code: t.code, passageNumber: 1 });
+    expect(r).toEqual({ ok: true, code: t.code, passageNumber: 1, passageId: expect.any(String) });
     expect(await claimToken(generateTokenCode(), input(), { keyHash: hA, userId: null }, "fr", NOW)).toEqual({
       ok: false,
       reason: "notFound",
@@ -141,7 +142,7 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
     await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW);
     await claimToken(t.code, input(), { keyHash: hB, userId: null }, "fr", NOW);
     const r = await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW);
-    expect(r).toEqual({ ok: true, code: t.code, passageNumber: 3 });
+    expect(r).toEqual({ ok: true, code: t.code, passageNumber: 3, passageId: expect.any(String) });
   });
 
   it("enforces the date rules server-side", async () => {
