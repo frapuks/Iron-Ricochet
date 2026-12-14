@@ -35,6 +35,21 @@ describe("checkStartupConfig", () => {
     expect(errors[0]).toContain("APP_URL");
   });
 
+  it("rejects an APP_URL that is not an http(s) address, without echoing it", () => {
+    for (const bad of ["ricochet.example.org", "ftp://ricochet.example.org", "javascript:alert(1)", "https://"]) {
+      const { errors, warnings } = checkStartupConfig(env({ APP_URL: bad }));
+      expect(errors, bad).toHaveLength(1);
+      expect(errors[0]).toContain("APP_URL");
+      expect([...errors, ...warnings].join("\n")).not.toContain(bad);
+    }
+  });
+
+  it("accepts the APP_URL of .env.example, the e2e run and CI", () => {
+    for (const ok of ["http://localhost:3000", "http://127.0.0.1:3000", " https://ricochet.example.org/ "]) {
+      expect(checkStartupConfig(env({ APP_URL: ok })).errors, ok).toEqual([]);
+    }
+  });
+
   it("warns about a partial VAPID configuration", () => {
     const { errors, warnings } = checkStartupConfig(env({ VAPID_PUBLIC_KEY: "x" }));
     expect(errors).toEqual([]);

@@ -78,7 +78,7 @@ docker compose ps
 
 Le conteneur `app` attend que la base soit prête, applique les migrations, puis démarre. Teste : `curl http://localhost:APP_PORT/api/health` doit répondre `{"status":"ok"}`.
 
-L’appli refuse de démarrer sur une configuration invalide (`SMTP_HOST` sans `SMTP_FROM`, `CONTACT_EMAIL` qui n’est pas une adresse, `APP_URL` absent) : `docker compose logs app` indique la variable fautive, sur une ligne `[config] …`. Les réglages incomplets mais permis (clés VAPID partielles, pas de `SMTP_HOST`) sont seulement signalés par un avertissement `[config]`.
+L’appli refuse de démarrer sur une configuration invalide (`SMTP_HOST` sans `SMTP_FROM`, `CONTACT_EMAIL` qui n’est pas une adresse, `APP_URL` absent ou qui n’est pas une adresse http ou https) : `docker compose logs app` indique la variable fautive, sur une ligne `[config] …`. Les réglages incomplets mais permis (clés VAPID partielles, pas de `SMTP_HOST`) sont seulement signalés par un avertissement `[config]`.
 
 ### Espace admin et impression des jetons
 
