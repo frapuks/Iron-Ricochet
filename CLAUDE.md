@@ -51,8 +51,8 @@ Plan détaillé : section 15 de `docs/conception.md`.
 1. Socle : **code terminé**, en attente du déploiement sur le Pi
 2. Jetons : **code terminé**, à valider par une impression et un scan au téléphone
 3. Réclamation : **terminé** (une chaîne fonctionne sans compte, vérifié par un test e2e)
-4. Comptes : **à démarrer**
-5. Modération
+4. Comptes : **terminé** (un compte se crée, retrouve ses jetons et suit leur voyage, vérifié par un test e2e)
+5. Modération : **à démarrer**
 6. Notifications
 7. Finitions et lancement (textes légaux, jeton du mois, accessibilité)
 
