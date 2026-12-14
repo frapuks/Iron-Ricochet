@@ -59,13 +59,37 @@ export function createMailTransport(env: NodeJS.ProcessEnv): MailTransport {
 
 let transport: MailTransport | undefined;
 
-/** Errors are logged and re-thrown: callers decide what to do with them. */
+const EMAIL_ADDRESS = /[^\s<>()[\]"',;:@]+@[^\s<>()[\]"',;:@]+/g;
+
+/**
+ * A log-safe summary of an error: its code, the SMTP response code and the message with every
+ * email address masked. Never the raw error, whose fields (envelope, rejected, response) can hold
+ * recipients.
+ */
+export function describeMailError(err: unknown): string {
+  if (!(err instanceof Error)) return "unknown error";
+  const { code, responseCode } = err as { code?: unknown; responseCode?: unknown };
+  const prefix = [code, responseCode].filter((x) => typeof x === "string" || typeof x === "number").join(" ");
+  const message = err.message.replace(EMAIL_ADDRESS, "[address]");
+  return prefix ? `${prefix}: ${message}` : message;
+}
+
+/** Thrown by sendMail instead of the transport's error, so callers can log it safely. */
+export class MailSendError extends Error {
+  constructor(summary: string) {
+    super(`Mail not sent: ${summary}`);
+    this.name = "MailSendError";
+  }
+}
+
+/** Errors are logged (without recipients) and re-thrown as MailSendError: callers decide what to do. */
 export async function sendMail(m: MailMessage): Promise<void> {
   transport ??= createMailTransport(process.env);
   try {
     await transport.send(m);
   } catch (err) {
-    console.error("[mail] send failed:", m.subject, err);
-    throw err;
+    const summary = describeMailError(err);
+    console.error("[mail] send failed:", m.subject, summary);
+    throw new MailSendError(summary);
   }
 }

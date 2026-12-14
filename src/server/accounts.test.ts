@@ -17,7 +17,10 @@ import { sendMail } from "./mailer";
 import { hashPassword } from "./password";
 import { createSession } from "./sessions";
 
-vi.mock("./mailer", () => ({ sendMail: vi.fn(async () => {}) }));
+vi.mock("./mailer", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./mailer")>()),
+  sendMail: vi.fn(async () => {}),
+}));
 
 const run = Boolean(process.env.DATABASE_URL);
 const sendMailMock = vi.mocked(sendMail);
@@ -77,7 +80,7 @@ describe.skipIf(!run)("accounts", () => {
       expect(u.passwordHash.startsWith("scrypt$")).toBe(true);
       expect(u.emailVerified).toBe(false);
       expect(u.locale).toBe("en");
-      expect(sendMailMock).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(1));
       expect(sendMailMock.mock.calls[0][0].to).toBe(email("s1"));
     });
 
@@ -108,7 +111,17 @@ describe.skipIf(!run)("accounts", () => {
       const spy = vi.spyOn(console, "error").mockImplementation(() => {});
       const r = await signUp(signupInput(email("s5")), { deviceId: device("s5"), locale: "fr" });
       expect(r.ok).toBe(true);
+      await vi.waitFor(() => expect(spy).toHaveBeenCalled());
       spy.mockRestore();
+    });
+
+    it("does not wait for the verification mail", async () => {
+      let release!: () => void;
+      sendMailMock.mockImplementationOnce(() => new Promise<void>((resolve) => (release = resolve)));
+      const r = await signUp(signupInput(email("s6")), { deviceId: device("s6"), locale: "fr" });
+      expect(r.ok).toBe(true);
+      await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(1));
+      release();
     });
   });
 
@@ -176,7 +189,7 @@ describe.skipIf(!run)("accounts", () => {
       await createSession(u.id);
       await requestPasswordReset(email("r2"));
       const token = lastLink("/reset-password");
-      expect(await resetPassword(token, "new password 2")).toEqual({ ok: true, userId: u.id });
+      expect(await resetPassword(token, "new password 2")).toEqual({ ok: true, userId: u.id, locale: "fr" });
       expect(await logIn({ email: email("r2"), password: "old password 1" }, { deviceId: device("r2") })).toEqual({
         ok: false,
         reason: "invalid",
@@ -187,8 +200,20 @@ describe.skipIf(!run)("accounts", () => {
       expect(await resetPassword(token, "other password 3")).toEqual({ ok: false });
     });
 
+    it("clears the account's failed logins after a reset", async () => {
+      const u = await mkUser("r3", "old password 1");
+      for (let i = 0; i < 3; i++) {
+        await logIn({ email: email("r3"), password: "bad bad bad" }, { deviceId: device(`r3-${i}`) });
+      }
+      expect(await db.authEvent.count({ where: { key: `login:e:${u.email}` } })).toBe(3);
+      await requestPasswordReset(email("r3"));
+      expect(await resetPassword(lastLink("/reset-password"), "new password 2")).toMatchObject({ ok: true, locale: "fr" });
+      expect(await db.authEvent.count({ where: { key: `login:e:${u.email}` } })).toBe(0);
+    });
+
     it("verifies the email once", async () => {
       await signUp(signupInput(email("v1")), { deviceId: device("v1"), locale: "fr" });
+      await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(1));
       const token = lastLink("/verify-email");
       expect(await verifyEmail(token)).toBe(true);
       expect(await verifyEmail(token)).toBe(false);

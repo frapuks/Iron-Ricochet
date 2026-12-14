@@ -8,6 +8,7 @@ export const LOGIN_DEVICE_EMAIL_LIMIT = 10;
 export const LOGIN_EMAIL_LIMIT = 30;
 export const SIGNUP_TAKEN_DEVICE_LIMIT = 10;
 export const MAIL_PER_EMAIL_LIMIT = 3;
+export const EMAIL_CHANGE_PER_USER_LIMIT = 3;
 
 /** True when any rule has at least `limit` events within its sliding window. */
 export async function isThrottled(rules: ThrottleRule[], now: Date = new Date()): Promise<boolean> {

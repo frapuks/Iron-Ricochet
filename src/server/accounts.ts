@@ -14,7 +14,7 @@ import {
 } from "./auth-throttle";
 import { renderEmail } from "./email-templates";
 import { consumeEmailToken, emailLink, issueEmailToken } from "./email-tokens";
-import { sendMail } from "./mailer";
+import { describeMailError, sendMail } from "./mailer";
 import { hashPassword, verifyPassword } from "./password";
 import { deleteUserSessions } from "./sessions";
 
@@ -60,11 +60,10 @@ export async function signUp(
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return taken();
     throw e;
   }
-  try {
-    await sendVerificationEmail(userId, now);
-  } catch (e) {
-    console.error("Could not send the verification email", e);
-  }
+  // In the background, like the other mails: signing up does not wait for the SMTP server.
+  void sendVerificationEmail(userId, now).catch((e) =>
+    console.error("Could not send the verification email:", describeMailError(e)),
+  );
   return { ok: true, userId };
 }
 
@@ -115,7 +114,7 @@ export async function requestPasswordReset(email: string, now: Date = new Date()
     });
     await sendMail({ to: user.email, ...mail });
   } catch (e) {
-    console.error("Could not send the password reset email", e);
+    console.error("Could not send the password reset email:", describeMailError(e));
   }
 }
 
@@ -123,15 +122,18 @@ export async function resetPassword(
   rawToken: string,
   newPassword: string,
   now: Date = new Date(),
-): Promise<{ ok: true; userId: string } | { ok: false }> {
+): Promise<{ ok: true; userId: string; locale: Locale } | { ok: false }> {
   const consumed = await consumeEmailToken(rawToken, "RESET_PASSWORD", now);
   if (!consumed) return { ok: false };
-  await db.user.update({
+  const user = await db.user.update({
     where: { id: consumed.userId },
     data: { passwordHash: await hashPassword(newPassword), emailVerified: true },
+    select: { email: true, locale: true },
   });
   await deleteUserSessions(consumed.userId);
-  return { ok: true, userId: consumed.userId };
+  // The owner proved control of the address: earlier failed logins no longer count against it.
+  await clearAuthEvents([`login:e:${user.email}`]);
+  return { ok: true, userId: consumed.userId, locale: user.locale };
 }
 
 export async function verifyEmail(rawToken: string, now: Date = new Date()): Promise<boolean> {

@@ -5,7 +5,7 @@ import { changePasswordSchema, type ChangePasswordInput } from "@/lib/auth-input
 import { getCurrentUser } from "@/server/current-user";
 import { changePassword } from "@/server/profile";
 
-export async function changePasswordAction(input: ChangePasswordInput): Promise<{ error: "invalid" | "wrongPassword" }> {
+export async function changePasswordAction(input: ChangePasswordInput): Promise<{ error: "invalid" | "wrongPassword" | "throttled" }> {
   const parsed = changePasswordSchema.safeParse(input);
   if (!parsed.success) return { error: "invalid" };
   const user = await getCurrentUser();

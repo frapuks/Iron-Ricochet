@@ -4,10 +4,21 @@ import { db } from "@/lib/db";
 import { generateTokenCode } from "@/lib/token-code";
 import { sendMail } from "./mailer";
 import { hashPassword, verifyPassword } from "./password";
-import { buildAccountExport, changePassword, confirmEmailChange, requestEmailChange, updatePseudonym } from "./profile";
+import { requestPasswordReset, sendVerificationEmail } from "./accounts";
+import {
+  buildAccountExport,
+  changePassword,
+  checkCurrentPassword,
+  confirmEmailChange,
+  requestEmailChange,
+  updatePseudonym,
+} from "./profile";
 import { createSession } from "./sessions";
 
-vi.mock("./mailer", () => ({ sendMail: vi.fn(async () => {}) }));
+vi.mock("./mailer", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./mailer")>()),
+  sendMail: vi.fn(async () => {}),
+}));
 
 const run = Boolean(process.env.DATABASE_URL);
 const sendMailMock = vi.mocked(sendMail);
@@ -64,6 +75,7 @@ describe.skipIf(!run)("profile", () => {
     await db.holder.deleteMany({ where: { id: { in: holderIds } } });
     await db.user.deleteMany({ where: { id: { in: userIds } } });
     await db.authEvent.deleteMany({ where: { key: { contains: `prof-${salt}-` } } });
+    await db.authEvent.deleteMany({ where: { key: { in: userIds.map((id) => `emailchange:${id}`) } } });
   });
 
   it("updatePseudonym changes the user and all their holders only", async () => {
@@ -123,6 +135,59 @@ describe.skipIf(!run)("profile", () => {
       await new Promise((r) => setTimeout(r, 150));
       expect(sendMailMock).not.toHaveBeenCalled();
     });
+
+    it("does not spend the mail quota of an address that already has an account", async () => {
+      const attacker = await mkUser("lk");
+      const victim = await mkUser("lkv");
+      for (let i = 0; i < 3; i++) {
+        expect(await requestEmailChange(attacker.id, victim.email, "old password 1")).toEqual({ ok: true });
+      }
+      expect(await db.authEvent.count({ where: { key: `mail:${victim.email}` } })).toBe(0);
+      await requestPasswordReset(victim.email);
+      expect(sendMailMock).toHaveBeenCalledTimes(1);
+      expect(sendMailMock.mock.calls[0][0].to).toBe(victim.email);
+    });
+
+    it("throttles the requester after 3 requests in an hour, whatever the targets", async () => {
+      const u = await mkUser("lt");
+      const other = await mkUser("lto");
+      for (let i = 0; i < 3; i++) await requestEmailChange(u.id, other.email, "old password 1");
+      expect(await requestEmailChange(u.id, email("lt-free"), "old password 1")).toEqual({ ok: true });
+      await new Promise((r) => setTimeout(r, 150));
+      expect(sendMailMock).not.toHaveBeenCalled();
+      expect(await db.authEvent.count({ where: { key: `mail:${email("lt-free")}` } })).toBe(0);
+    });
+
+    it("burns the unused reset and verification links when the address changes", async () => {
+      const u = await mkUser("lb");
+      await requestPasswordReset(u.email);
+      await sendVerificationEmail(u.id);
+      expect(await db.emailToken.count({ where: { userId: u.id, type: { in: ["RESET_PASSWORD", "VERIFY_EMAIL"] } } })).toBe(2);
+      sendMailMock.mockClear();
+      await requestEmailChange(u.id, email("lb-new"), "old password 1");
+      await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(1));
+      expect(await confirmEmailChange(lastLink())).toEqual({ ok: true });
+      expect(
+        await db.emailToken.count({ where: { userId: u.id, type: { in: ["RESET_PASSWORD", "VERIFY_EMAIL"] }, usedAt: null } }),
+      ).toBe(0);
+    });
+  });
+
+  describe("checkCurrentPassword", () => {
+    it("says throttled, not wrong, once the account's login limit is reached", async () => {
+      const u = await mkUser("th");
+      const now = new Date();
+      expect(await checkCurrentPassword(u, "old password 1", now)).toBe("ok");
+      expect(await checkCurrentPassword(u, "nope nope nope", now)).toBe("wrongPassword");
+      await db.authEvent.createMany({ data: Array.from({ length: 30 }, () => ({ key: `login:e:${u.email}`, createdAt: now })) });
+      expect(await checkCurrentPassword(u, "old password 1", now)).toBe("throttled");
+      expect(await requestEmailChange(u.id, email("th-new"), "old password 1", now)).toEqual({ ok: false, reason: "throttled" });
+      const sess = await createSession(u.id).then(() => db.session.findFirstOrThrow({ where: { userId: u.id } }));
+      expect(await changePassword(u.id, sess.id, "old password 1", "brand new pass 1", now)).toEqual({
+        ok: false,
+        reason: "throttled",
+      });
+    });
   });
 
   describe("changePassword", () => {
@@ -156,7 +221,9 @@ describe.skipIf(!run)("profile", () => {
     const t2 = await mkToken();
     // t1: I received it (origin by a stranger); t2: I gave it to a stranger.
     const p1 = await db.passage.create({ data: passageData(t1.id, mine.id, stranger.id, "GOOD_DEED") });
-    const p2 = await db.passage.create({ data: passageData(t2.id, stranger.id, mine.id, "GOOD_DEED") });
+    const p2 = await db.passage.create({
+      data: { ...passageData(t2.id, stranger.id, mine.id, "GOOD_DEED"), tokenOfTheMonthConsent: true },
+    });
     const story = await db.story.create({
       data: { passageId: p1.id, authorId: mine.id, authorRole: "RECEIVER", text: "Merci", language: "fr" },
     });
@@ -166,8 +233,12 @@ describe.skipIf(!run)("profile", () => {
     const data = await buildAccountExport(u.id, new Date("2026-12-14T10:00:00Z"));
     expect(data.exportedAt).toBe("2026-12-14T10:00:00.000Z");
     expect(data.profile.email).toBe(u.email);
-    expect(data.passages.find((p) => p.token === t1.code)?.role).toBe("receiver");
-    expect(data.passages.find((p) => p.token === t2.code)?.role).toBe("giver");
+    const received = data.passages.find((p) => p.token === t1.code)!;
+    const given = data.passages.find((p) => p.token === t2.code)!;
+    expect(received).toMatchObject({ role: "receiver", pseudonym: "Me", tokenOfTheMonthConsent: false });
+    // As the giver: published under my holder's pseudonym; the consent is the receiver's choice, not mine.
+    expect(given).toMatchObject({ role: "giver", pseudonym: "Me" });
+    expect(given).not.toHaveProperty("tokenOfTheMonthConsent");
     expect(data.stories).toHaveLength(1);
     expect(data.stories[0].token).toBe(t1.code);
     expect(data.stories[0].versions).toHaveLength(1);

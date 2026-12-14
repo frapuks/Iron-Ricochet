@@ -2,7 +2,8 @@ import "dotenv/config";
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { generateTokenCode } from "@/lib/token-code";
-import { deleteAccount } from "./account-deletion";
+import { deleteAccount, deleteAccountWithPassword } from "./account-deletion";
+import { hashPassword } from "./password";
 import { getTokenView } from "./token-view";
 import { getViewer } from "./viewer";
 
@@ -131,6 +132,16 @@ describe.skipIf(!run)("deleteAccount", () => {
     expect(after.isCurrentHolder).toBe(false);
     expect(after.isFormerHolder).toBe(false);
     expect(after.receivedPassageIds).toEqual([]);
+  });
+
+  it("says throttled, not wrong password, once the account's login limit is reached", async () => {
+    const f = await fixture("thr");
+    const user = await db.user.update({ where: { id: f.userId }, data: { passwordHash: await hashPassword("right password 1") } });
+    const now = new Date();
+    await db.authEvent.createMany({ data: Array.from({ length: 30 }, () => ({ key: `login:e:${user.email}`, createdAt: now })) });
+    expect(await deleteAccountWithPassword(f.userId, "right password 1", "erase")).toEqual({ ok: false, reason: "throttled" });
+    expect(await db.user.count({ where: { id: f.userId } })).toBe(1);
+    await db.authEvent.deleteMany({ where: { key: `login:e:${user.email}` } });
   });
 
   it("refuses to delete an admin and changes nothing", async () => {

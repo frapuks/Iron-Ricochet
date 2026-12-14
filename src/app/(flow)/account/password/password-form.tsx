@@ -15,7 +15,7 @@ export function PasswordForm() {
   const locale = useLocale();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [error, setError] = useState<"invalid" | "wrongPassword" | null>(null);
+  const [error, setError] = useState<"invalid" | "wrongPassword" | "throttled" | null>(null);
   const [pending, startTransition] = useTransition();
   const ok = changePasswordSchema.safeParse({ currentPassword, newPassword }).success;
   const missing = changePasswordMissing({

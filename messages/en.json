@@ -89,6 +89,7 @@
     },
     "errors": {
       "wrongPassword": "Wrong password.",
+      "throttled": "Too many attempts. Try again in a few minutes.",
       "sameEmail": "That's already your address.",
       "invalid": "Check the fields and try again.",
       "admin": "An admin account cannot be deleted here."

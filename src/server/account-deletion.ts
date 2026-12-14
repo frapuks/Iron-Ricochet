@@ -24,9 +24,10 @@ export async function deleteAccountWithPassword(
   userId: string,
   password: string,
   mode: DeletionMode,
-): Promise<{ ok: true } | { ok: false; reason: "wrongPassword" | "admin" }> {
+): Promise<{ ok: true } | { ok: false; reason: "wrongPassword" | "throttled" | "admin" }> {
   const user = await db.user.findUnique({ where: { id: userId } });
   if (!user || user.deletedAt) return { ok: false, reason: "wrongPassword" };
-  if (!(await checkCurrentPassword(user, password, new Date()))) return { ok: false, reason: "wrongPassword" };
+  const check = await checkCurrentPassword(user, password, new Date());
+  if (check !== "ok") return { ok: false, reason: check };
   return deleteAccount(userId, mode);
 }

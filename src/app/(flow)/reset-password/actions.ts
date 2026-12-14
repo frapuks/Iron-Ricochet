@@ -1,9 +1,11 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { LOCALE_COOKIE, isLocale } from "@/i18n/config";
 import { passwordSchema } from "@/lib/auth-input";
 import { resetPassword } from "@/server/accounts";
 import { startSession } from "@/server/current-user";
+import { postAuthRedirect } from "@/server/post-auth";
 
 export async function resetAction(token: string, password: string): Promise<{ error: "invalid" | "expired" }> {
   if (typeof token !== "string" || !passwordSchema.safeParse(password).success) return { error: "invalid" };
@@ -13,5 +15,10 @@ export async function resetAction(token: string, password: string): Promise<{ er
     return { error: "expired" };
   }
   await startSession(result.userId);
-  redirect("/tokens");
+  // Same steps as a login: the account's language wins (R15), then the attach offer.
+  if (isLocale(result.locale)) {
+    (await cookies()).set(LOCALE_COOKIE, result.locale, { maxAge: 60 * 60 * 24 * 365, sameSite: "lax", path: "/" });
+  }
+  // redirect() throws: it is called outside any try/catch.
+  return postAuthRedirect("/tokens");
 }

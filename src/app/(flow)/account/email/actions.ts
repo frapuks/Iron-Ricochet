@@ -5,7 +5,7 @@ import { changeEmailSchema, type ChangeEmailInput } from "@/lib/auth-input";
 import { getCurrentUser } from "@/server/current-user";
 import { requestEmailChange } from "@/server/profile";
 
-export type ChangeEmailError = "invalid" | "wrongPassword" | "sameEmail";
+export type ChangeEmailError = "invalid" | "wrongPassword" | "throttled" | "sameEmail";
 
 export async function changeEmailAction(input: ChangeEmailInput): Promise<{ sent: string } | { error: ChangeEmailError }> {
   const parsed = changeEmailSchema.safeParse(input);

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const { createTransport } = vi.hoisted(() => ({ createTransport: vi.fn(() => ({ sendMail: vi.fn() })) }));
 vi.mock("nodemailer", () => ({ default: { createTransport } }));
 
-import { createMailTransport } from "./mailer";
+import { createMailTransport, describeMailError, sendMail } from "./mailer";
 
 const msg = { to: "a@b.test", subject: "Hello", text: "Open https://x.test/?token=SECRET", html: "<p>x</p>" };
 
@@ -43,5 +43,34 @@ describe("mailer", () => {
     await createMailTransport({ NODE_ENV: "production" } as unknown as NodeJS.ProcessEnv).send(msg);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(warn.mock.calls)).not.toContain("SECRET");
+  });
+
+  it("logs and throws SMTP failures without the recipients", async () => {
+    vi.stubEnv("SMTP_HOST", "smtp.x");
+    vi.stubEnv("MAIL_OUTBOX_DIR", "");
+    const smtpError = Object.assign(new Error("Can't send mail - all recipients were rejected: 550 <victim@example.org>"), {
+      code: "EENVELOPE",
+      responseCode: 550,
+      rejected: ["victim@example.org"],
+      response: "550 5.1.1 <victim@example.org>: unknown",
+    });
+    createTransport.mockReturnValueOnce({ sendMail: vi.fn().mockRejectedValue(smtpError) });
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const thrown = await sendMail({ ...msg, to: "victim@example.org" }).catch((e: unknown) => e);
+    vi.unstubAllEnvs();
+    expect(thrown).toBeInstanceOf(Error);
+    expect(thrown).not.toBe(smtpError);
+    expect(String((thrown as Error).message)).toContain("EENVELOPE");
+    expect((thrown as Error).cause).toBeUndefined();
+    expect(error).toHaveBeenCalled();
+    const logged = JSON.stringify(error.mock.calls) + String(thrown) + JSON.stringify(thrown);
+    expect(logged).not.toContain("victim@example.org");
+  });
+
+  it("describes any error without email addresses", () => {
+    expect(describeMailError(Object.assign(new Error("Invalid login for bob@x.test"), { code: "EAUTH", responseCode: 535 }))).toBe(
+      "EAUTH 535: Invalid login for [address]",
+    );
+    expect(describeMailError("boom")).toBe("unknown error");
   });
 });

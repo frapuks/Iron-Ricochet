@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { normalizeEmail } from "@/lib/auth-input";
 import {
   AUTH_WINDOW_MS,
+  EMAIL_CHANGE_PER_USER_LIMIT,
   LOGIN_EMAIL_LIMIT,
   MAIL_PER_EMAIL_LIMIT,
   MAIL_WINDOW_MS,
@@ -11,7 +12,7 @@ import {
 } from "./auth-throttle";
 import { renderEmail } from "./email-templates";
 import { consumeEmailToken, emailLink, issueEmailToken } from "./email-tokens";
-import { sendMail } from "./mailer";
+import { describeMailError, sendMail } from "./mailer";
 import { hashPassword, verifyPassword } from "./password";
 import { deleteUserSessions } from "./sessions";
 
@@ -29,18 +30,23 @@ export async function setUserLocale(userId: string, locale: Locale): Promise<voi
   await db.user.update({ where: { id: userId }, data: { locale } });
 }
 
+export type PasswordCheck = "ok" | "wrongPassword" | "throttled";
+
 /** Checks the current password; a wrong one counts as a failed login for that account. */
 export async function checkCurrentPassword(
   user: { email: string; passwordHash: string },
   password: string,
   now: Date,
-): Promise<boolean> {
+): Promise<PasswordCheck> {
   const key = `login:e:${user.email}`;
   const throttled = await isThrottled([{ key, limit: LOGIN_EMAIL_LIMIT, windowMs: AUTH_WINDOW_MS }], now);
   const ok = await verifyPassword(password, user.passwordHash);
-  if (throttled) return false;
-  if (!ok) await recordAuthEvent([key], now);
-  return ok;
+  if (throttled) return "throttled";
+  if (!ok) {
+    await recordAuthEvent([key], now);
+    return "wrongPassword";
+  }
+  return "ok";
 }
 
 async function sendChangeEmail(user: { id: string; pseudonym: string; locale: Locale }, newEmail: string, now: Date) {
@@ -54,27 +60,39 @@ async function sendChangeEmail(user: { id: string; pseudonym: string; locale: Lo
 
 /**
  * Never reveals whether `newEmail` already has an account: both cases return ok after the same work,
- * and the mail (the slow part) is sent in the background.
+ * and the mail (the slow part) is sent in the background. The requester is limited to 3 requests an
+ * hour; an address's own mail quota is spent only when a mail is actually sent to it, so asking for
+ * someone else's address cannot block their password reset.
  */
 export async function requestEmailChange(
   userId: string,
   newEmail: string,
   currentPassword: string,
   now: Date = new Date(),
-): Promise<{ ok: true } | { ok: false; reason: "wrongPassword" | "sameEmail" }> {
+): Promise<{ ok: true } | { ok: false; reason: "wrongPassword" | "throttled" | "sameEmail" }> {
   const user = await db.user.findUnique({ where: { id: userId } });
   if (!user || user.deletedAt) return { ok: false, reason: "wrongPassword" };
-  if (!(await checkCurrentPassword(user, currentPassword, now))) return { ok: false, reason: "wrongPassword" };
+  const check = await checkCurrentPassword(user, currentPassword, now);
+  if (check !== "ok") return { ok: false, reason: check };
   const target = normalizeEmail(newEmail);
   if (target === user.email) return { ok: false, reason: "sameEmail" };
 
+  const requesterKey = `emailchange:${user.id}`;
+  const requesterThrottled = await isThrottled(
+    [{ key: requesterKey, limit: EMAIL_CHANGE_PER_USER_LIMIT, windowMs: MAIL_WINDOW_MS }],
+    now,
+  );
+  await recordAuthEvent([requesterKey], now);
+  if (requesterThrottled) return { ok: true };
   if (await isThrottled([{ key: `mail:${target}`, limit: MAIL_PER_EMAIL_LIMIT, windowMs: MAIL_WINDOW_MS }], now)) {
     return { ok: true };
   }
-  await recordAuthEvent([`mail:${target}`], now);
   const taken = await db.user.findUnique({ where: { email: target }, select: { id: true } });
   if (!taken) {
-    void sendChangeEmail(user, target, now).catch((e) => console.error("Could not send the email change link", e));
+    await recordAuthEvent([`mail:${target}`], now);
+    void sendChangeEmail(user, target, now).catch((e) =>
+      console.error("Could not send the email change link:", describeMailError(e)),
+    );
   }
   return { ok: true };
 }
@@ -86,10 +104,16 @@ export async function confirmEmailChange(
   const consumed = await consumeEmailToken(rawToken, "CHANGE_EMAIL", now);
   if (!consumed || !consumed.newEmail) return { ok: false, reason: "invalid" };
   try {
-    await db.user.update({
-      where: { id: consumed.userId },
-      data: { email: consumed.newEmail, emailVerified: true },
-    });
+    // Links sent to the old address stop working with it.
+    await db.$transaction([
+      db.user.update({
+        where: { id: consumed.userId },
+        data: { email: consumed.newEmail, emailVerified: true },
+      }),
+      db.emailToken.deleteMany({
+        where: { userId: consumed.userId, type: { in: ["RESET_PASSWORD", "VERIFY_EMAIL"] }, usedAt: null },
+      }),
+    ]);
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
       return { ok: false, reason: "emailTaken" };
@@ -105,10 +129,11 @@ export async function changePassword(
   currentPassword: string,
   newPassword: string,
   now: Date = new Date(),
-): Promise<{ ok: true } | { ok: false; reason: "wrongPassword" }> {
+): Promise<{ ok: true } | { ok: false; reason: "wrongPassword" | "throttled" }> {
   const user = await db.user.findUnique({ where: { id: userId } });
   if (!user || user.deletedAt) return { ok: false, reason: "wrongPassword" };
-  if (!(await checkCurrentPassword(user, currentPassword, now))) return { ok: false, reason: "wrongPassword" };
+  const check = await checkCurrentPassword(user, currentPassword, now);
+  if (check !== "ok") return { ok: false, reason: check };
   await db.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(newPassword) } });
   await deleteUserSessions(userId, sessionId);
   return { ok: true };
@@ -120,13 +145,16 @@ export type AccountExport = {
   passages: {
     token: string;
     role: "receiver" | "giver";
+    /** The pseudonym the passage was published under on the user's side. */
+    pseudonym: string | null;
     type: string;
     date: string;
     locationLabel: string;
     locationPrecision: string;
     lat: number;
     lng: number;
-    tokenOfTheMonthConsent: boolean;
+    /** Only for passages the user received: it is the receiver's choice. */
+    tokenOfTheMonthConsent?: boolean;
   }[];
   stories: {
     token: string;
@@ -147,7 +175,11 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
     db.passage.findMany({
       where: { OR: [{ receiver: { userId } }, { giver: { userId } }] },
       orderBy: [{ date: "asc" }, { createdAt: "asc" }],
-      include: { token: { select: { code: true } }, receiver: { select: { userId: true } } },
+      include: {
+        token: { select: { code: true } },
+        receiver: { select: { userId: true, pseudonym: true } },
+        giver: { select: { pseudonym: true } },
+      },
     }),
     db.story.findMany({
       where: { author: { userId } },
@@ -167,17 +199,21 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
       emailVerified: user.emailVerified,
       createdAt: user.createdAt.toISOString(),
     },
-    passages: passages.map((p) => ({
-      token: p.token.code,
-      role: p.receiver.userId === userId ? "receiver" : "giver",
-      type: p.type,
-      date: p.date.toISOString().slice(0, 10),
-      locationLabel: p.locationLabel,
-      locationPrecision: p.locationPrecision,
-      lat: p.lat,
-      lng: p.lng,
-      tokenOfTheMonthConsent: p.tokenOfTheMonthConsent,
-    })),
+    passages: passages.map((p) => {
+      const received = p.receiver.userId === userId;
+      return {
+        token: p.token.code,
+        role: received ? "receiver" : "giver",
+        pseudonym: (received ? p.receiver.pseudonym : p.giver?.pseudonym) ?? null,
+        type: p.type,
+        date: p.date.toISOString().slice(0, 10),
+        locationLabel: p.locationLabel,
+        locationPrecision: p.locationPrecision,
+        lat: p.lat,
+        lng: p.lng,
+        ...(received ? { tokenOfTheMonthConsent: p.tokenOfTheMonthConsent } : {}),
+      };
+    }),
     stories: stories.map((s) => ({
       token: s.passage.token.code,
       role: s.authorRole,

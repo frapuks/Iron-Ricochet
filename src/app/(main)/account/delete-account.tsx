@@ -18,7 +18,7 @@ export function DeleteAccount() {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode | null>(null);
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<"invalid" | "wrongPassword" | "admin" | null>(null);
+  const [error, setError] = useState<"invalid" | "wrongPassword" | "throttled" | "admin" | null>(null);
   const [pending, startTransition] = useTransition();
   const parsed = deleteAccountSchema.safeParse({ mode, currentPassword: password });
   const missing = deleteAccountMissing({ modeOk: mode !== null, passwordOk: password.length > 0 });

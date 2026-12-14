@@ -7,6 +7,7 @@ import { claimInputSchema } from "@/lib/story-input";
 import { deleteAccountWithPassword } from "@/server/account-deletion";
 import { sendVerificationEmail } from "@/server/accounts";
 import { endSession, getCurrentUser } from "@/server/current-user";
+import { describeMailError } from "@/server/mailer";
 import { updatePseudonym } from "@/server/profile";
 
 export async function logoutAction(): Promise<void> {
@@ -30,12 +31,12 @@ export async function resendVerificationAction(): Promise<{ sent: true }> {
   try {
     await sendVerificationEmail(user.id);
   } catch (e) {
-    console.error("Could not resend the verification email", e);
+    console.error("Could not resend the verification email:", describeMailError(e));
   }
   return { sent: true };
 }
 
-export async function deleteAccountAction(input: DeleteAccountInput): Promise<{ error: "invalid" | "wrongPassword" | "admin" }> {
+export async function deleteAccountAction(input: DeleteAccountInput): Promise<{ error: "invalid" | "wrongPassword" | "throttled" | "admin" }> {
   const parsed = deleteAccountSchema.safeParse(input);
   if (!parsed.success) return { error: "invalid" };
   const user = await getCurrentUser();
