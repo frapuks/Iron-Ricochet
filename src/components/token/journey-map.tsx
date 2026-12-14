@@ -64,7 +64,7 @@ export default function JourneyMap({
   }, [points]);
 
   return (
-    <div className="relative">
+    <div className="relative isolate">
       <div ref={ref} role="img" aria-label={ariaLabel} className="isolate h-[220px] w-full rounded-[28px] bg-[#F0E6E1]" />
       <a
         href="https://www.openstreetmap.org/copyright"
