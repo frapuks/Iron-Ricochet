@@ -104,6 +104,16 @@ Le conteneur `app` embarque un planificateur : il n’y a rien à installer ni �
 - Un redémarrage n’envoie jamais l’email deux fois : chaque exécution est notée dans la table `job_runs`.
 - Au lot 7, le « jeton du mois » sera choisi par le même planificateur, le 1er de chaque mois.
 
+### Notifications push
+
+Les notifications sur le téléphone passent par le Web Push. Sans clés, le site fonctionne : les réglages « Notification » restent cachés et seules les alertes par email partent.
+
+- Le Web Push exige **HTTPS** : il ne marche pas en `http://` simple (sauf sur `localhost`).
+- Génère les clés **une seule fois**, sur ton poste de développement : `npx web-push generate-vapid-keys`.
+- Mets-les dans le `.env` du Pi, sans jamais les versionner : `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` et `VAPID_SUBJECT` (une adresse `mailto:` ou l'adresse du site).
+- Changer les clés désactive tous les appareils déjà inscrits : chaque personne doit réactiver les notifications depuis « Mon compte ».
+- Vérification à faire après chaque déploiement : sur un premier téléphone, active « Notification » pour un jeton. Depuis un deuxième téléphone, réclame ce jeton : le premier téléphone doit sonner.
+
 ## 6. Mettre à jour
 
 C'est la même commande :
