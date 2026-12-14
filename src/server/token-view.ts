@@ -9,6 +9,15 @@ export type { PassageView, StoryView, TokenSummary, TokenView } from "@/lib/toke
 
 type Role = "ORIGIN" | "RECEIVER" | "GIVER";
 
+/** Most recent first, the ORIGIN always last. */
+export function comparePassages(
+  a: { type: string; date: Date; createdAt: Date },
+  b: { type: string; date: Date; createdAt: Date },
+): number {
+  if ((a.type === "ORIGIN") !== (b.type === "ORIGIN")) return a.type === "ORIGIN" ? 1 : -1;
+  return b.date.getTime() - a.date.getTime() || b.createdAt.getTime() - a.createdAt.getTime();
+}
+
 export async function tokenExists(code: string): Promise<boolean> {
   return (await db.token.count({ where: { code } })) > 0;
 }
@@ -71,10 +80,7 @@ export async function getTokenView(code: string): Promise<TokenView | null> {
     };
   };
 
-  const sorted = [...token.passages].sort((a, b) => {
-    if ((a.type === "ORIGIN") !== (b.type === "ORIGIN")) return a.type === "ORIGIN" ? 1 : -1;
-    return b.date.getTime() - a.date.getTime() || b.createdAt.getTime() - a.createdAt.getTime();
-  });
+  const sorted = [...token.passages].sort(comparePassages);
 
   const passages: PassageView[] = sorted.map((p) => ({
     id: p.id,
