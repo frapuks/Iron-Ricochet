@@ -677,7 +677,7 @@
     - `process.env.PUSH_OUTBOX_DIR = path.resolve(process.env.PUSH_OUTBOX_DIR ?? "e2e/.push-outbox")`;
     - when `VAPID_PUBLIC_KEY` is unset, set it, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT = "mailto:e2e@ricochet.test"` from `webpush.generateVAPIDKeys()`.
   - `e2e/global-setup.ts`: empty the push outbox like the mail outbox.
-  - `e2e/fixtures/seed.ts`: token `E2EA-NOTF-8888` (export `NOTIF_CODE`) with no passage.
+  - `e2e/fixtures/seed.ts`: token `E2EA-NTFC-8888` (export `NOTIF_CODE`) with no passage.
   - `.gitignore`: `e2e/.push-outbox`.
   - `docs/deploiement.md`, « Planificateur »: the 04:30 purge (email links, sessions, and notifications after 365 days).
   - `CLAUDE.md`:
@@ -696,13 +696,13 @@
   3. On the thanks page, in « Suivre son voyage », she turns on « Notification sur ce téléphone » and « Email »: both switches have `aria-checked="true"`. `context.serviceWorkers()` holds a worker whose URL ends with `/sw.js`.
   4. **Hugo** (a new context, logged out) claims `NOTIF_CODE` in Strasbourg.
   5. Checks:
-     - `waitForPush(ENDPOINT)` → `body` is « Ton jeton E2EA-NOTF-8888 vient d’arriver à Strasbourg. » and `url` is `/j/E2EA-NOTF-8888`;
-     - `waitForMail(camille, "Ton jeton E2EA-NOTF-8888 vient d’arriver à Strasbourg")` → its text has a `/unsubscribe/` link and no `scan=1`.
+     - `waitForPush(ENDPOINT)` → `body` is « Ton jeton E2EA-NTFC-8888 vient d’arriver à Strasbourg. » and `url` is `/j/E2EA-NTFC-8888`;
+     - `waitForMail(camille, "Ton jeton E2EA-NTFC-8888 vient d’arriver à Strasbourg")` → its text has a `/unsubscribe/` link and no `scan=1`.
   6. Camille opens `/tokens`:
      - the nav link « Notifications » has the accessible name « Notifications, nouvelles notifications »;
      - in the region « Passés entre mes mains », the card `NOTIF_CODE` has « Notification » and « Email » with `aria-pressed="true"`.
-  7. In `/notifications`, the item « Ton jeton E2EA-NOTF-8888 vient d’arriver à Strasbourg. » shows « Non lue ».
-     - A click leads to `/j/E2EA-NOTF-8888`, with no `scan` in the URL and the heading « Ce jeton a continué sa route ».
+  7. In `/notifications`, the item « Ton jeton E2EA-NTFC-8888 vient d’arriver à Strasbourg. » shows « Non lue ».
+     - A click leads to `/j/E2EA-NTFC-8888`, with no `scan` in the URL and the heading « Ce jeton a continué sa route ».
      - Back on `/notifications`: no « Non lue », no « Tout marquer lu », and the nav link is plain « Notifications ».
   8. She opens the unsubscribe link → « Arrêter les emails » → « C’est noté : plus d’email pour ce jeton. ». In `/tokens`, the card's « Email » has `aria-pressed="false"` and « Notification » is still `true`.
   9. Hugo opens `/notifications`: he sees « Connecte-toi pour suivre les nouvelles de tes jetons. »

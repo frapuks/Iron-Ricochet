@@ -58,6 +58,8 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
   const state = tokenPageState({ scanned, hasPassages: view.summary !== null, viewer });
   const showCta = state === "neuf" || state === "scan";
   const marksSeen = identity.user !== null && (state === "actuel" || state === "ancien");
+  // AlertsSection also checks that the account itself received the token.
+  const showAlerts = identity.user !== null && (state === "actuel" || state === "ancien");
 
   return (
     <div className={`flex flex-col gap-7 pt-2 ${showCta ? "pb-28" : ""}`}>
@@ -84,7 +86,7 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
             </div>
           )}
           {state === "actuel" && <TurnReminder />}
-          {marksSeen && <AlertsSection code={view.code} tokenId={tokenId} />}
+          {showAlerts && <AlertsSection code={view.code} tokenId={tokenId} />}
           {state === "actuel" && !loggedIn && <AccountInvite code={view.code} />}
           {state === "ancien" && !loggedIn && <AccountInvite code={view.code} />}
           <JourneyCard passages={view.passages} summary={view.summary} />

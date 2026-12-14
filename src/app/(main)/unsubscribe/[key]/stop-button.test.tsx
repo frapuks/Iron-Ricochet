@@ -36,4 +36,17 @@ describe("StopButton", () => {
     await user.click(screen.getByRole("button", { name: "Arrêter les emails" }));
     expect(await screen.findByText("Ce lien n’est plus valable.")).toBeInTheDocument();
   });
+
+  it("says so and keeps the button when the action throws", async () => {
+    stopEmailAlertsAction.mockRejectedValue(new Error("network"));
+    const user = userEvent.setup();
+    render(
+      <NextIntlClientProvider locale="fr" messages={fr} timeZone="Europe/Paris">
+        <StopButton unsubscribeKey="the-key" />
+      </NextIntlClientProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Arrêter les emails" }));
+    expect(await screen.findByText("Le réglage n’a pas pu être enregistré. Réessaie.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Arrêter les emails" })).toBeEnabled();
+  });
 });
