@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { generateTokenCode } from "@/lib/token-code";
 import {
@@ -107,6 +107,26 @@ describe.skipIf(!run)("notifications store", () => {
     expect(await openNotification(uId, "unknown")).toBe("/notifications");
     expect(await openNotification(uId, row.id)).toBe(`/j/${code}`);
     expect((await db.notification.findUniqueOrThrow({ where: { id: row.id } })).read).toBe(true);
+  });
+
+  it("still answers when the row is purged between reading and marking it", async () => {
+    const row = await db.notification.create({
+      data: { userId: uId, type: "NEW_PASSAGE", targetType: "passage", targetId: p.p1 },
+    });
+    // The 04:30 purge or an account cascade deletes the row right after openNotification read it.
+    const findFirst = db.notification.findFirst.bind(db.notification);
+    const readThenPurge = async (args: Parameters<typeof findFirst>[0]) => {
+      const found = await findFirst(args);
+      await db.notification.delete({ where: { id: row.id } });
+      return found;
+    };
+    // The spy only needs the awaited value, not Prisma's chainable promise type.
+    const spy = vi.spyOn(db.notification, "findFirst").mockImplementationOnce(readThenPurge as never);
+    try {
+      await expect(openNotification(uId, row.id)).resolves.toBe(`/j/${code}`);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("tracks unread and marks all read", async () => {

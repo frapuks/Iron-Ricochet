@@ -45,8 +45,6 @@ const keysSchema = z.object({
 
 const baseSchema = z.object({ endpoint: z.string().max(MAX_ENDPOINT_LENGTH), keys: keysSchema });
 
-export const pushSubscriptionSchema = baseSchema.refine((s) => isAllowedPushEndpoint(s.endpoint, false));
-
 export function parsePushSubscription(input: unknown, anyHost: boolean): DeviceSubscription | null {
   const parsed = baseSchema.safeParse(input);
   if (!parsed.success || !isAllowedPushEndpoint(parsed.data.endpoint, anyHost)) return null;

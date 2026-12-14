@@ -3,6 +3,7 @@ import { mkdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import webpush from "web-push";
 import { db } from "@/lib/db";
+import { isAllowedPushEndpoint } from "@/lib/push-subscription-input";
 
 export type PushPayload = { title: string; body: string; url: string; tag: string };
 export type PushDevice = { id: string; endpoint: string; p256dh: string; auth: string };
@@ -47,6 +48,8 @@ export function createPushTransport(env: NodeJS.ProcessEnv): PushTransport | nul
   const vapidDetails = { subject: config.subject, publicKey: config.publicKey, privateKey: config.privateKey };
   return {
     async send(device, payload) {
+      // Defence in depth (SSRF): a row saved while pushes went to the outbox may hold any host. Never POST to it; prune it.
+      if (!isAllowedPushEndpoint(device.endpoint, false)) return "gone";
       try {
         await webpush.sendNotification(
           { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },

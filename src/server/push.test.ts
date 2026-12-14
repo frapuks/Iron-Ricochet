@@ -83,6 +83,23 @@ describe("push", () => {
     await expect(transport.send(device("d1"), payload)).rejects.toThrow("boom");
   });
 
+  it.each([
+    ["an unknown host saved by the outbox mode", "https://push.e2e.test/x"],
+    ["a plain http endpoint", "http://fcm.googleapis.com/fcm/send/x"],
+    ["an IP literal", "https://127.0.0.1/x"],
+  ])("refuses %s before sending and reports it gone", async (_, endpoint) => {
+    const transport = createPushTransport(env(vapid))!;
+    await expect(transport.send(device("d1", endpoint), payload)).resolves.toBe("gone");
+    expect(sendNotification).not.toHaveBeenCalled();
+  });
+
+  it("sendPushes prunes a refused endpoint through the real transport", async () => {
+    const transport = createPushTransport(env(vapid))!;
+    await sendPushes([{ device: device("stray", "https://push.e2e.test/x"), payload }], transport);
+    expect(sendNotification).not.toHaveBeenCalled();
+    expect(deleteMany).toHaveBeenCalledWith({ where: { id: "stray" } });
+  });
+
   it("sendPushes runs at most 4 sends at a time", async () => {
     let running = 0;
     let max = 0;

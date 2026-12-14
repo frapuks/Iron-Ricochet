@@ -66,7 +66,7 @@ export async function renderEmail(
       `<p style="margin:0 0 16px;font-size:13px;color:#57423D;word-break:break-all">${link}</p>`;
   }
   const unsubscribeBlock = vars.unsubscribeLink
-    ? `<p style="margin:0 0 16px;font-size:13px;color:#57423D"><a href="${escapeHtml(vars.unsubscribeLink)}" style="color:#57423D">${escapeHtml(t("unsubscribe"))}</a></p>`
+    ? `<p style="margin:0 0 16px;font-size:13px;color:#57423D"><a href="${escapeHtml(vars.unsubscribeLink)}" style="color:#57423D">${escapeHtml(t("unsubscribeLink"))}</a></p>`
     : "";
   const html =
     `<div style="font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#1F1B18;background:#FFF8F5;padding:24px;line-height:1.5">` +

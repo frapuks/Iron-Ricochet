@@ -1,9 +1,11 @@
 import "dotenv/config";
+import { createHash } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { generateTokenCode } from "@/lib/token-code";
 
-vi.mock("@/lib/app-url", () => ({ getAppUrl: () => "https://ricochet.test" }));
+const getAppUrl = vi.hoisted(() => vi.fn(() => "https://ricochet.test"));
+vi.mock("@/lib/app-url", () => ({ getAppUrl }));
 
 import { buildPushPayload, planGiverVersion, planNewPassage, type FanoutPlan } from "./notification-fanout";
 
@@ -12,7 +14,8 @@ const VAPID = { VAPID_PUBLIC_KEY: "pub", VAPID_PRIVATE_KEY: "priv", VAPID_SUBJEC
 
 describe.skipIf(!run)("notification fan-out", () => {
   const salt = Math.random().toString(36).slice(2, 10);
-  const key = (c: string) => c.repeat(64);
+  // Salted, like every row of the shared dev database: a sha256 hex, as Holder.browserToken stores.
+  const key = (c: string) => createHash("sha256").update(`${c}-${salt}`).digest("hex");
   const kA = key("a");
   let batchId = "";
   const tokenIds: string[] = [];
@@ -182,6 +185,28 @@ describe.skipIf(!run)("notification fan-out", () => {
     expect(JSON.stringify({ n: plan.notifications, p: plan.pushes })).not.toContain(pseudonyms.A);
     expect(mail.text.split("\n\n")[0]).toBe(`Bonjour ${pseudonyms.A},`);
     expect(mail.text.split(pseudonyms.A)).toHaveLength(2);
+  });
+
+  it("gives a centre row to the giver of the new passage when they have an account (R1)", async () => {
+    // P4: A (holder of P3) gave the token to Nina, who has no account.
+    const plan = await planNewPassage(P.p4);
+    expect(rowsFor(plan, A)).toEqual([{ userId: A, type: "NEW_PASSAGE", targetType: "passage", targetId: P.p4 }]);
+  });
+
+  it("keeps the centre rows and the pushes when an email cannot be built", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    getAppUrl.mockImplementationOnce(() => {
+      throw new Error("APP_URL is not set");
+    });
+    try {
+      const plan = await planNewPassage(P.p5);
+      expect(plan.notifications.map((n) => n.userId).sort()).toEqual([A, B].sort());
+      expect(plan.pushes).toHaveLength(1);
+      expect(plan.mails).toEqual([]);
+      expect(error).toHaveBeenCalledWith("[notify] mail not built:", "APP_URL is not set");
+    } finally {
+      error.mockRestore();
+    }
   });
 
   it("greets without a name when the recipient's pseudonym is masked", async () => {

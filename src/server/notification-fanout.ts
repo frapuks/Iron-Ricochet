@@ -79,14 +79,19 @@ async function planFor(
       for (const device of user.pushSubscriptions) plan.pushes.push({ device, payload });
     }
     if (sub.email && user.emailVerified) {
-      const appUrl = getAppUrl();
-      const mail = await renderEmail(event.kind, user.locale, {
-        pseudonym: user.pseudonymMasked ? null : user.pseudonym,
-        link: `${appUrl}/j/${event.code}`,
-        unsubscribeLink: `${appUrl}/unsubscribe/${sub.unsubscribeKey}`,
-        values,
-      });
-      plan.mails.push({ to: user.email, ...mail });
+      // A mail that cannot be built must not cost the other recipients their rows and pushes.
+      try {
+        const appUrl = getAppUrl();
+        const mail = await renderEmail(event.kind, user.locale, {
+          pseudonym: user.pseudonymMasked ? null : user.pseudonym,
+          link: `${appUrl}/j/${event.code}`,
+          unsubscribeLink: `${appUrl}/unsubscribe/${sub.unsubscribeKey}`,
+          values,
+        });
+        plan.mails.push({ to: user.email, ...mail });
+      } catch (e) {
+        console.error("[notify] mail not built:", describeError(e));
+      }
     }
   }
   return plan;

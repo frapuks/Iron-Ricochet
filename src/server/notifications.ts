@@ -110,7 +110,8 @@ export async function hasUnreadNotifications(userId: string): Promise<boolean> {
 export async function openNotification(userId: string, id: string): Promise<string> {
   const row = await db.notification.findFirst({ where: { id, userId } });
   if (!row) return "/notifications";
-  await db.notification.update({ where: { id }, data: { read: true } });
+  // updateMany: a row purged or cascaded since the read above is not an error.
+  await db.notification.updateMany({ where: { id, userId }, data: { read: true } });
   const [item] = await toItems([row]);
   return item ? notificationHref(item) : "/notifications";
 }

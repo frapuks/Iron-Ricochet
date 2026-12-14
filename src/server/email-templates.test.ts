@@ -76,7 +76,7 @@ describe("renderEmail", () => {
     expect(parts.slice(-2)).toEqual(["Ne plus recevoir d’email pour ce jeton :\nhttps://x.test/unsubscribe/a&b<c>", "Ricochet"]);
     expect(m.html).toContain(`href="https://x.test/unsubscribe/a&amp;b&lt;c&gt;"`);
     expect(m.html).toContain("font-size:13px");
-    expect(m.html).toContain("Ne plus recevoir d’email pour ce jeton :");
+    expect(m.html).toContain(">Ne plus recevoir d’email pour ce jeton</a>");
     expect(m.html).not.toContain("<c>");
   });
 
@@ -85,5 +85,15 @@ describe("renderEmail", () => {
     expect(m.subject).toBe("A new version of your passage");
     expect(m.text).not.toContain("Stop receiving");
     expect(m.html).not.toContain("unsubscribe");
+  });
+
+  it("labels the html unsubscribe link without the trailing colon, in English too", async () => {
+    const m = await renderEmail("giverVersion", "en", {
+      link: "https://x.test/j/C",
+      unsubscribeLink: "https://x.test/unsubscribe/k",
+      values: { code: "C" },
+    });
+    expect(m.text).toContain("Stop receiving emails for this token:\nhttps://x.test/unsubscribe/k");
+    expect(m.html).toContain(">Stop receiving emails for this token</a>");
   });
 });

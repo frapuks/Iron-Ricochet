@@ -570,6 +570,7 @@
       "intro": "{count, plural, one {# contenu signalé attend ta décision. Le plus ancien date du {date}.} other {# contenus signalés attendent ta décision. Le plus ancien date du {date}.}}"
     },
     "unsubscribe": "Ne plus recevoir d’email pour ce jeton :",
+    "unsubscribeLink": "Ne plus recevoir d’email pour ce jeton",
     "newPassage": {
       "subject": "Ton jeton {code} vient d’arriver à {city}",
       "intro": "Ton jeton {code} a fait un nouveau passage : il vient d’arriver à {city}. Découvre ce qui s’est passé :"

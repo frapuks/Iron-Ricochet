@@ -570,6 +570,7 @@
       "intro": "{count, plural, one {# reported item is waiting for your decision. The oldest dates from {date}.} other {# reported items are waiting for your decision. The oldest dates from {date}.}}"
     },
     "unsubscribe": "Stop receiving emails for this token:",
+    "unsubscribeLink": "Stop receiving emails for this token",
     "newPassage": {
       "subject": "Your token {code} just arrived in {city}",
       "intro": "Your token {code} made a new passage: it just arrived in {city}. See what happened:"
