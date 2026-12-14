@@ -32,11 +32,9 @@ export function AdminNav({ count }: { count: number }) {
               >
                 {t(key)}
                 {key === "reports" && count > 0 ? (
-                  <span
-                    aria-label={t("pending", { count })}
-                    className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white"
-                  >
-                    {count}
+                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white">
+                    <span aria-hidden="true">{count}</span>
+                    <span className="sr-only">{t("pending", { count })}</span>
                   </span>
                 ) : null}
               </Link>

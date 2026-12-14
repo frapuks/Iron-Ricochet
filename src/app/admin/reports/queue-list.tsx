@@ -7,11 +7,13 @@ import { queueDate } from "./report-date";
 export async function QueueList({
   items,
   selected,
+  requested,
   now,
   className,
 }: {
   items: QueueItem[];
   selected: string | null;
+  requested: boolean;
   now: Date;
   className?: string;
 }) {
@@ -30,7 +32,7 @@ export async function QueueList({
               <li key={item.key}>
                 <Link
                   href={`/admin/reports?item=${encodeURIComponent(item.key)}`}
-                  aria-current={isSelected ? "true" : undefined}
+                  aria-current={isSelected && requested ? "true" : undefined}
                   className={cn(
                     "flex flex-col gap-1.5 rounded-[24px] border-2 border-card-line bg-white p-4 text-ink",
                     isSelected && "lg:border-primary",

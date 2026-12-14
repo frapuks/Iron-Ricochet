@@ -11,7 +11,9 @@ export function queueDate(format: Formatter, date: Date, now: Date): string {
 }
 
 export function longDate(format: Formatter, date: Date | string): string {
+  // A "YYYY-MM-DD" calendar date is read as UTC midnight: format it in UTC so it never shifts a day.
   return format.dateTime(typeof date === "string" ? new Date(date) : date, {
+    ...(typeof date === "string" ? { timeZone: "UTC" } : {}),
     day: "numeric",
     month: "long",
     year: "numeric",

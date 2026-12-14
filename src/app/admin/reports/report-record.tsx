@@ -40,10 +40,16 @@ export async function ReportRecord({
     code: record.token.code,
   };
   let whereLine = r("wherePassage", where);
-  if (content.kind === "story") {
+  if (record.targetType === "STORY" && content.kind === "story") {
     const key = { ORIGIN: "whereOrigin", RECEIVER: "whereReceiver", GIVER: "whereGiver" }[content.role];
     whereLine = r(key, { ...where, name });
   }
+  const isStory = record.targetType === "STORY";
+  let body: string | null = null;
+  if (isStory) body = content.kind === "story" ? r("text", { text: content.text }) : r("deleted");
+  else if (record.targetType === "PSEUDONYM") {
+    body = author.pseudonym ? r("pseudonymShown", { pseudonym: author.pseudonym }) : r("deleted");
+  } else if (content.kind === "story") body = r("text", { text: content.text });
   const received = author.received;
   const receivedHidden = received.filter((x) => x.action === "HIDE" || x.action === "DELETE").length;
 
@@ -70,17 +76,11 @@ export async function ReportRecord({
 
         <Section title={r("content")}>
           <p className="text-sm text-ink-muted [overflow-wrap:anywhere]">{whereLine}</p>
-          <p className="text-[17px] [overflow-wrap:anywhere]">
-            {record.targetType === "PSEUDONYM" && author.pseudonym
-              ? r("pseudonymShown", { pseudonym: author.pseudonym })
-              : content.kind === "story"
-                ? r("text", { text: content.text })
-                : r("deleted")}
-          </p>
-          {content.kind === "story" && content.editedAt ? (
+          {body ? <p className="text-[17px] [overflow-wrap:anywhere]">{body}</p> : null}
+          {isStory && content.kind === "story" && content.editedAt ? (
             <p className="text-sm text-ink-muted">{r("edited", { date: longDate(format, content.editedAt) })}</p>
           ) : null}
-          {content.kind === "story" && content.versions.length > 0 ? (
+          {isStory && content.kind === "story" && content.versions.length > 0 ? (
             <div className="flex flex-col gap-1">
               <h4 className="text-sm font-semibold">{r("versions")}</h4>
               <ul className="flex flex-col gap-1">
@@ -123,7 +123,9 @@ export async function ReportRecord({
           <div className="flex flex-col gap-1 text-sm [overflow-wrap:anywhere]">
             <strong>
               {author.account
-                ? r("authorAccount", { name: author.pseudonym ?? author.account.email })
+                ? author.pseudonym
+                  ? r("authorAccount", { name: author.pseudonym })
+                  : r("authorAnonymous")
                 : author.pseudonym
                   ? r("authorPseudonym", { name: author.pseudonym })
                   : r("authorAnonymous")}

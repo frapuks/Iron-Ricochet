@@ -19,6 +19,7 @@ export default async function AdminReportsPage({ searchParams }: PageProps<"/adm
       <QueueList
         items={queue}
         selected={selected}
+        requested={requested !== null}
         now={now}
         className={requested ? "hidden lg:flex" : "flex"}
       />
