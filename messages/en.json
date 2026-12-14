@@ -365,7 +365,7 @@
     },
     "storyHidden": {
       "subject": "Your story has been hidden",
-      "intro": "Your story on token {code} was hidden after a report. Your passage stays in the chain.",
+      "intro": "Your story on token {code} was hidden by moderation. Your passage stays in the chain.",
       "outro": "You can find it in My account."
     },
     "storyDeleted": {

@@ -96,14 +96,13 @@ export async function fileReport(
     const deviceId = ctx.deviceId ?? "anonymous";
 
     const since = new Date(now.getTime() - REPORT_WINDOW_MS);
-    const [personCount, deviceCount, duplicate] = await Promise.all([
-      tx.report.count({ where: { reporterKey, createdAt: { gt: since } } }),
-      tx.report.count({ where: { deviceId, createdAt: { gt: since } } }),
-      tx.report.findFirst({
-        where: { reporterKey, targetType: target.targetType, targetId: target.targetId, status: "OPEN" },
-        select: { id: true },
-      }),
-    ]);
+    // Sequential: a transaction holds one connection, which runs one query at a time.
+    const personCount = await tx.report.count({ where: { reporterKey, createdAt: { gt: since } } });
+    const deviceCount = await tx.report.count({ where: { deviceId, createdAt: { gt: since } } });
+    const duplicate = await tx.report.findFirst({
+      where: { reporterKey, targetType: target.targetType, targetId: target.targetId, status: "OPEN" },
+      select: { id: true },
+    });
     if (personCount >= REPORT_PERSON_DAILY_LIMIT || deviceCount >= REPORT_DEVICE_DAILY_LIMIT) {
       return { ok: false, reason: "limit" } as const;
     }

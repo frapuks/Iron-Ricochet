@@ -68,11 +68,26 @@ export async function unmaskPseudonymInTx(tx: Tx, holderId: string): Promise<voi
 
 /** R8: « Supprimer le compte » for a holder without an account: the same browser's unattached holders. */
 async function eraseBrowserHoldersInTx(tx: Tx, holder: { id: string; browserToken: string | null }): Promise<void> {
+  // `userId: null` everywhere: a holder attached to an account meanwhile is left to the account.
   const where: Prisma.HolderWhereInput = holder.browserToken
-    ? { OR: [{ id: holder.id }, { browserToken: holder.browserToken, userId: null }] }
-    : { id: holder.id };
+    ? { userId: null, OR: [{ id: holder.id }, { browserToken: holder.browserToken }] }
+    : { userId: null, id: holder.id };
   await tx.story.deleteMany({ where: { author: where } });
-  await tx.holder.updateMany({ where, data: { pseudonym: null, browserToken: null } });
+  await tx.holder.updateMany({ where, data: { pseudonym: null, browserToken: null, pseudonymMasked: false } });
+}
+
+/**
+ * Locks every story that can be the context of a queue item: the story itself, the passage's stories,
+ * or the stories of the reported holder (each report's story is written by its subject holder).
+ */
+async function lockContextStories(tx: Tx, targetType: QueueTargetType, targetId: string): Promise<void> {
+  if (targetType === "STORY") {
+    await tx.$queryRaw`SELECT id FROM stories WHERE id = ${targetId} FOR UPDATE`;
+  } else if (targetType === "PASSAGE") {
+    await tx.$queryRaw`SELECT id FROM stories WHERE passage_id = ${targetId} ORDER BY id FOR UPDATE`;
+  } else {
+    await tx.$queryRaw`SELECT id FROM stories WHERE author_id = ${targetId} ORDER BY id FOR UPDATE`;
+  }
 }
 
 async function buildMails(pending: PendingMail[], values: Record<string, string>): Promise<MailMessage[]> {
@@ -96,6 +111,9 @@ export async function decideReport(
   const { targetType, targetId } = parsed;
 
   const outcome = await db.$transaction(async (tx) => {
+    // Lock order story → reports, as in fileReport and deleteStory: a report filed on the story
+    // meanwhile is either committed (and locked below) or waits until this decision is done.
+    await lockContextStories(tx, targetType, targetId);
     const locked = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM reports
       WHERE target_type = ${targetType}::report_target_type AND target_id = ${targetId} AND status = 'OPEN'

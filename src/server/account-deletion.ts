@@ -11,7 +11,7 @@ export type DeletionMode = "erase" | "keepAnonymous";
  */
 export async function eraseAccountInTx(tx: Prisma.TransactionClient, userId: string, mode: DeletionMode): Promise<void> {
   if (mode === "erase") await tx.story.deleteMany({ where: { author: { userId } } });
-  await tx.holder.updateMany({ where: { userId }, data: { userId: null, pseudonym: null, browserToken: null } });
+  await tx.holder.updateMany({ where: { userId }, data: { userId: null, pseudonym: null, browserToken: null, pseudonymMasked: false } });
   await tx.user.delete({ where: { id: userId } });
 }
 

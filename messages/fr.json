@@ -365,7 +365,7 @@
     },
     "storyHidden": {
       "subject": "Ton récit a été masqué",
-      "intro": "Ton récit sur le jeton {code} a été masqué après un signalement. Ton passage reste dans la chaîne.",
+      "intro": "Ton récit sur le jeton {code} a été masqué par la modération. Ton passage reste dans la chaîne.",
       "outro": "Tu le retrouves dans Mon compte."
     },
     "storyDeleted": {

@@ -247,13 +247,22 @@ describe.skipIf(!run)("moderation decisions", () => {
 
   it("Supprimer le compte on an account: erases it and logs the pseudonym", async () => {
     const c = await chain("erase-account");
+    await db.user.update({ where: { id: c.leoUser.id }, data: { pseudonymMasked: true } });
+    await db.holder.update({ where: { id: c.leo.holder.id }, data: { pseudonymMasked: true } });
     const r = await report(c.leo.story.id, "OTHER");
     const res = await decideReport(r.key, "DELETE_ACCOUNT", a1);
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     expect(await db.user.count({ where: { id: c.leoUser.id } })).toBe(0);
     expect(await db.story.count({ where: { authorId: c.leo.holder.id } })).toBe(0);
-    expect(await db.holder.findUniqueOrThrow({ where: { id: c.leo.holder.id } })).toMatchObject({ userId: null, pseudonym: null, browserToken: null });
+    expect(await db.holder.findUniqueOrThrow({ where: { id: c.leo.holder.id } })).toMatchObject({
+      userId: null,
+      pseudonym: null,
+      browserToken: null,
+      pseudonymMasked: false,
+    });
+    const view = (await getTokenView(c.code))!;
+    expect(view.passages.find((x) => x.id === c.leo.passage.id)!.receiverName).toBeNull();
     const [row] = await reportsOf(r.key);
     expect(row.status).toBe("ACCEPTED");
     expect(await db.moderationDecision.findUniqueOrThrow({ where: { id: row.decisionId! } })).toMatchObject({
@@ -268,12 +277,15 @@ describe.skipIf(!run)("moderation decisions", () => {
     const t2 = await soloToken({ pseudonym: "Julien", browserToken: c.julienKey });
     const t3 = await soloToken({ pseudonym: "Autre", browserToken: c.julienKey });
     const r = await report(c.julien.story.id, "OTHER");
+    await db.holder.updateMany({ where: { id: { in: [c.julien.holder.id, t2.holder.id] } }, data: { pseudonymMasked: true } });
     const res = await decideReport(r.key, "DELETE_ACCOUNT", a1);
     expect(res.ok).toBe(true);
     const ids = [c.julien.holder.id, t2.holder.id, t3.holder.id];
     expect(await db.story.count({ where: { authorId: { in: ids } } })).toBe(0);
     const holders = await db.holder.findMany({ where: { id: { in: ids } } });
-    expect(holders.every((h) => h.pseudonym === null && h.browserToken === null)).toBe(true);
+    expect(holders.every((h) => h.pseudonym === null && h.browserToken === null && !h.pseudonymMasked)).toBe(true);
+    const view = (await getTokenView(c.code))!;
+    expect(view.passages.find((x) => x.id === c.julien.passage.id)!.receiverName).toBeNull();
     expect(await db.story.count({ where: { id: c.leo.story.id } })).toBe(1);
     expect((await db.holder.findUniqueOrThrow({ where: { id: c.leo.holder.id } })).pseudonym).toBe("Léo");
   });
@@ -308,6 +320,47 @@ describe.skipIf(!run)("moderation decisions", () => {
     expect(new Set(rows.map((x) => x.decisionId)).size).toBe(1);
     expect(await db.moderationDecision.count({ where: { targetType: "STORY", targetId: c.nina.story.id } })).toBe(1);
     expect(await decideReport(r.key, "HIDE", a1)).toEqual({ ok: false, reason: "alreadyHandled" });
+  });
+
+  it("a direct hide and a report decision at once tell the author once", async () => {
+    const c = await chain("race-hide");
+    const r = await report(c.leo.story.id, "OTHER");
+    const results = await Promise.all([
+      decideDirect({ action: "HIDE", targetType: "STORY", targetId: c.leo.story.id }, a1),
+      decideReport(r.key, "HIDE", a2),
+    ]);
+    // Whichever goes second sees the story hidden: the direct hide is then not applicable,
+    // and the report decision only confirms the hiding.
+    expect(results[1].ok).toBe(true);
+    if (!results[0].ok) expect(results[0]).toEqual({ ok: false, reason: "notApplicable" });
+    const mails = results.flatMap((x) => (x.ok ? x.mails : []));
+    expect(mails.filter((m) => m.subject === "Ton récit a été masqué")).toHaveLength(1);
+    expect((await db.story.findUniqueOrThrow({ where: { id: c.leo.story.id } })).hidden).toBe(true);
+  });
+
+  it("mails a reporter with an account at the account's current address and language", async () => {
+    const c = await chain("reporter-account");
+    const user = await mkUser("rep-account", "Rita");
+    const res1 = await fileReport(
+      { storyId: c.nina.story.id, reason: "OTHER", explanation: "Une explication valable" },
+      {
+        identity: { keyHash: `k-rep-${salt}`, user: { id: user.id, pseudonym: "Rita", pseudonymMasked: false } },
+        userEmail: user.email,
+        deviceId: `dev-rep-${salt}`,
+        locale: "fr",
+      },
+    );
+    expect(res1.ok).toBe(true);
+    const row = await db.report.findFirstOrThrow({ where: { reporterUserId: user.id } });
+    expect(row).toMatchObject({ email: user.email, locale: "fr" });
+    const newEmail = `rep-new-${salt}@test.local`;
+    await db.user.update({ where: { id: user.id }, data: { email: newEmail, locale: "en" } });
+    const res = await decideReport(queueKey("STORY", c.nina.story.id), "REJECT", a1);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.mails).toHaveLength(1);
+    expect(res.mails[0]).toMatchObject({ to: newEmail, subject: "Your report has been reviewed" });
+    expect(res.mails[0].text).toContain("Hello Rita,");
   });
 
   it("bad keys are not found", async () => {
@@ -347,6 +400,8 @@ describe.skipIf(!run)("moderation decisions", () => {
       expect((await db.story.findUniqueOrThrow({ where: { id: c.leo.story.id } })).hidden).toBe(true);
       expect(res.mails).toHaveLength(1);
       expect(res.mails[0]).toMatchObject({ to: c.leoUser.email, subject: "Ton récit a été masqué" });
+      expect(res.mails[0].text).toContain("a été masqué par la modération");
+      expect(res.mails[0].text).not.toContain("signalement");
       expect((await reportsOf(r.key)).map((x) => x.status)).toEqual(["OPEN"]);
       expect(await decideDirect({ action: "HIDE", targetType: "STORY", targetId: c.leo.story.id }, a1)).toEqual({
         ok: false,
