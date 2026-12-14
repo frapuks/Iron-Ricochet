@@ -41,4 +41,39 @@ describe.skipIf(!process.env.DATABASE_URL)("runJobOnce", () => {
     spy.mockRestore();
     expect(await runJobOnce(make(async () => {}), "k3", now)).toBe("ran");
   });
+
+  it("reclaims a stale unfinished run", async () => {
+    await db.jobRun.create({ data: { job: name, runKey: "k4", startedAt: new Date(now.getTime() - 31 * 60_000) } });
+    const run = vi.fn(async () => {});
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      expect(await runJobOnce(make(run), "k4", now)).toBe("ran");
+    } finally {
+      log.mockRestore();
+    }
+    expect(run).toHaveBeenCalledTimes(1);
+    const row = await db.jobRun.findFirst({ where: { job: name, runKey: "k4" } });
+    expect(row?.finishedAt).not.toBeNull();
+  });
+
+  it("skips a recent unfinished run", async () => {
+    await db.jobRun.create({ data: { job: name, runKey: "k5", startedAt: new Date(now.getTime() - 5 * 60_000) } });
+    const run = vi.fn(async () => {});
+    expect(await runJobOnce(make(run), "k5", now)).toBe("skipped");
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it("keeps the run when it cannot be marked finished", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const update = vi.spyOn(db.jobRun, "update").mockRejectedValueOnce(new Error("db down"));
+    try {
+      expect(await runJobOnce(make(async () => {}), "k6", now)).toBe("ran");
+      expect(errors.mock.calls.some((c) => String(c[0]).includes("could not mark the run finished"))).toBe(true);
+    } finally {
+      update.mockRestore();
+      errors.mockRestore();
+    }
+    expect(await db.jobRun.count({ where: { job: name, runKey: "k6" } })).toBe(1);
+    expect(await runJobOnce(make(async () => {}), "k6", now)).toBe("skipped");
+  });
 });

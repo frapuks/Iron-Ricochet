@@ -58,3 +58,13 @@ export function slotKey(at: Date, slot: Slot): string {
   const day = todayInParis(at);
   return slot.dayOfMonth === undefined ? day : day.slice(0, 7);
 }
+
+/** Rejects a slot that would never fire (or fire on the wrong day): dayOfMonth stops at 28 so every month has it. */
+export function assertValidSlot(slot: Slot): void {
+  const inRange = (n: number, min: number, max: number) => Number.isInteger(n) && n >= min && n <= max;
+  if (!inRange(slot.hour, 0, 23)) throw new RangeError(`Invalid slot hour: ${slot.hour}`);
+  if (!inRange(slot.minute, 0, 59)) throw new RangeError(`Invalid slot minute: ${slot.minute}`);
+  if (slot.dayOfMonth !== undefined && !inRange(slot.dayOfMonth, 1, 28)) {
+    throw new RangeError(`Invalid slot day of month: ${slot.dayOfMonth}`);
+  }
+}

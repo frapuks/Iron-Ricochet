@@ -1,6 +1,6 @@
 import { JOBS, type ScheduledJob } from "./jobs";
 import { runJobOnce } from "./run";
-import { nextRunAt, previousRunAt, slotKey } from "./time";
+import { assertValidSlot, nextRunAt, previousRunAt, slotKey } from "./time";
 
 /** setTimeout cannot hold long delays reliably: wake up at least this often and re-check. */
 export const MAX_TIMER_MS = 6 * 3_600_000;
@@ -11,6 +11,8 @@ export function startScheduler(
   jobs: ScheduledJob[] = JOBS,
   clock: Clock = { now: () => new Date(), setTimeout },
 ): () => void {
+  for (const job of jobs) assertValidSlot(job.slot);
+
   const timers = new Set<ReturnType<typeof setTimeout>>();
   let stopped = false;
 

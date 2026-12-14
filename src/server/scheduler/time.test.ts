@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextRunAt, previousRunAt, slotKey } from "./time";
+import { assertValidSlot, nextRunAt, previousRunAt, slotKey } from "./time";
 
 const daily = { hour: 8, minute: 0 };
 const iso = (d: Date) => d.toISOString();
@@ -43,5 +43,20 @@ describe("previousRunAt", () => {
 describe("slotKey", () => {
   it("uses the Paris date for a daily slot", () => {
     expect(slotKey(new Date("2026-12-14T23:30:00Z"), daily)).toBe("2026-12-15");
+  });
+});
+
+describe("assertValidSlot", () => {
+  it("accepts a valid slot", () => {
+    expect(() => assertValidSlot({ hour: 8, minute: 0, dayOfMonth: 28 })).not.toThrow();
+  });
+  it.each([
+    { hour: 8, minute: 0, dayOfMonth: 29 },
+    { hour: 8, minute: 0, dayOfMonth: 0 },
+    { hour: 24, minute: 0 },
+    { hour: 8, minute: 60 },
+    { hour: 8.5, minute: 0 },
+  ])("rejects %j", (slot) => {
+    expect(() => assertValidSlot(slot)).toThrow(RangeError);
   });
 });
