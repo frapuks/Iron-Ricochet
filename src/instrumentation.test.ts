@@ -5,7 +5,7 @@ vi.mock("./server/scheduler/start", () => ({ startScheduler }));
 
 import { register } from "./instrumentation";
 
-const KEYS = ["NEXT_RUNTIME", "SCHEDULER_DISABLED", "NEXT_PHASE", "SMTP_HOST", "SMTP_FROM"] as const;
+const KEYS = ["NODE_ENV", "APP_URL", "NEXT_RUNTIME", "SCHEDULER_DISABLED", "NEXT_PHASE", "SMTP_HOST", "SMTP_FROM"] as const;
 const saved: Record<string, string | undefined> = {};
 
 beforeEach(() => {
@@ -19,7 +19,7 @@ beforeEach(() => {
 afterEach(() => {
   for (const k of KEYS) {
     if (saved[k] === undefined) delete process.env[k];
-    else process.env[k] = saved[k];
+    else (process.env as Record<string, string>)[k] = saved[k];
   }
 });
 
@@ -54,6 +54,18 @@ describe("register", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     await expect(register()).rejects.toThrow("Invalid configuration");
     expect(error).toHaveBeenCalledWith(expect.stringContaining("[config] SMTP_FROM"));
+    error.mockRestore();
+  });
+  it("exits with code 1 in production on an invalid configuration", async () => {
+    process.env.NEXT_RUNTIME = "nodejs";
+    (process.env as Record<string, string>).NODE_ENV = "production";
+    process.env.APP_URL = "https://r.fr";
+    process.env.SMTP_HOST = "smtp.invalid";
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const exit = vi.spyOn(globalThis.process, "exit").mockImplementation((() => undefined) as never);
+    await expect(register()).rejects.toThrow("Invalid configuration");
+    expect(exit).toHaveBeenCalledWith(1);
+    exit.mockRestore();
     error.mockRestore();
   });
 });
