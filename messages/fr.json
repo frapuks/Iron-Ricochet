@@ -26,7 +26,16 @@
     "title": "Mes jetons",
     "loggedOut": "Connecte-toi pour retrouver les jetons passés entre tes mains.",
     "login": "Me connecter",
-    "signup": "Créer un compte"
+    "signup": "Créer un compte",
+    "heldSince": "{days, plural, =0 {Chez toi depuis aujourd’hui} one {Chez toi depuis # jour} other {Chez toi depuis # jours}}",
+    "nowIn": "Maintenant à {city}",
+    "stats": "{passages, plural, one {# passage} other {# passages}} · {cities, plural, one {# ville} other {# villes}}",
+    "newPassages": "{count, plural, one {# nouveau passage} other {# nouveaux passages}}",
+    "currentHeading": "En ce moment",
+    "pastHeading": "Passés entre mes mains",
+    "empty": "Aucun jeton pour l’instant. Scanne un jeton reçu pour le retrouver ici.",
+    "attachBanner": "{count, plural, one {Ce navigateur garde un passage fait avec un pseudo.} other {Ce navigateur garde # passages faits avec un pseudo.}}",
+    "attachLink": "Les rattacher"
   },
   "scan": {
     "title": "Scanner un jeton"

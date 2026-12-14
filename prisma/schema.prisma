@@ -131,6 +131,7 @@ model Token {
   passages      Passage[]
   subscriptions TokenSubscription[]
   ofTheMonth    TokenOfTheMonth[]
+  lastSeen      TokenLastSeen[]
 
   @@map("tokens")
 }
@@ -153,8 +154,22 @@ model User {
   moderationDecisions ModerationDecision[]
   sessions            Session[]
   emailTokens         EmailToken[]
+  tokenLastSeen       TokenLastSeen[]
 
   @@map("users")
+}
+
+model TokenLastSeen {
+  id      String   @id @default(cuid())
+  userId  String   @map("user_id")
+  tokenId String   @map("token_id")
+  seenAt  DateTime @map("seen_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tokenId])
+  @@map("token_last_seen")
 }
 
 model Session {

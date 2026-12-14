@@ -13,6 +13,7 @@ import { TokenSummary } from "@/components/token/token-summary";
 import { TurnReminder } from "@/components/token/turn-reminder";
 import { Button } from "@/components/ui/button";
 import { tokenPageState } from "@/lib/token-page-state";
+import { markTokenSeen } from "@/server/my-tokens";
 import { resolveTokenVisit } from "@/server/token-access";
 import { getTokenView } from "@/server/token-view";
 import { getViewer } from "@/server/viewer";
@@ -55,6 +56,9 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
 
   const state = tokenPageState({ scanned, hasPassages: view.summary !== null, viewer });
   const showCta = state === "neuf" || state === "scan";
+  if (identity.user && (state === "actuel" || state === "ancien")) {
+    await markTokenSeen(identity.user.id, tokenId);
+  }
 
   return (
     <div className={`flex flex-col gap-7 pt-2 ${showCta ? "pb-28" : ""}`}>

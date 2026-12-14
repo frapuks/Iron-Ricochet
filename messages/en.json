@@ -26,7 +26,16 @@
     "title": "My tokens",
     "loggedOut": "Log in to find the tokens that passed through your hands.",
     "login": "Log in",
-    "signup": "Create an account"
+    "signup": "Create an account",
+    "heldSince": "{days, plural, =0 {With you since today} one {With you for # day} other {With you for # days}}",
+    "nowIn": "Now in {city}",
+    "stats": "{passages, plural, one {# passage} other {# passages}} · {cities, plural, one {# city} other {# cities}}",
+    "newPassages": "{count, plural, one {# new passage} other {# new passages}}",
+    "currentHeading": "Right now",
+    "pastHeading": "Passed through my hands",
+    "empty": "No tokens yet. Scan a token you received to find it here.",
+    "attachBanner": "{count, plural, one {This browser keeps a passage made under a nickname.} other {This browser keeps # passages made under a nickname.}}",
+    "attachLink": "Attach them"
   },
   "scan": {
     "title": "Scan a token"
