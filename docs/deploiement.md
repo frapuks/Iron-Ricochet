@@ -44,7 +44,7 @@ Crée un dossier, par exemple `~/ricochet`, et copie dedans **uniquement** :
 
 Ne copie **jamais** `docker-compose.override.yml` : c'est un fichier pour le développement, il ouvre le port de la base sur le réseau. Docker Compose le charge tout seul s'il est présent à côté.
 
-Crée ensuite le fichier `.env` à partir de `.env.example` (`cp .env.example .env`). Sur le Pi, `DB_PORT` et `DATABASE_URL` ne servent pas : Docker Compose construit lui-même l'adresse de la base pour l'app. Il te faut : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_PORT`, `APP_URL`, `IMAGE_TAG` les variables `SMTP_*` et les variables `BACKUP_*`.
+Crée ensuite le fichier `.env` à partir de `.env.example` (`cp .env.example .env`). Sur le Pi, `DB_PORT` et `DATABASE_URL` ne servent pas : Docker Compose construit lui-même l'adresse de la base pour l'app. Il te faut : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_PORT`, `APP_URL`, `IMAGE_TAG`, les variables `SMTP_*` et les variables `BACKUP_*`.
 
 
 ```bash
@@ -80,11 +80,16 @@ Le conteneur `app` attend que la base soit prête, applique les migrations, puis
 
 ### Espace admin et impression des jetons
 
-L’admin est réservé aux comptes qui ont le rôle ADMIN. Pour t’en donner un :
+L’admin est réservé aux comptes qui ont le rôle ADMIN. Pour t’en donner un, crée d’abord ton compte sur le site, comme n’importe qui. Puis, au choix :
 
-1. Crée ton compte sur le site, comme n’importe qui.
-2. Depuis une machine qui peut joindre la base : `npm run admin:promote -- toi@exemple.fr`.
-3. Sur le Pi : `docker compose exec db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "UPDATE users SET role='ADMIN' WHERE email='toi@exemple.fr';"`
+- depuis une machine qui peut joindre la base : `npm run admin:promote -- toi@exemple.fr` ;
+- ou, sur le Pi, depuis le dossier de `docker-compose.yml` (les variables sont lues dans le conteneur `db`, pas dans ton shell) :
+
+  ```bash
+  echo "UPDATE users SET role='ADMIN' WHERE email='toi@exemple.fr';" | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+  ```
+
+  La commande doit répondre `UPDATE 1`.
 
 Ensuite, connecte-toi et ouvre `<APP_URL>/admin` (un compte sans le rôle ADMIN reçoit une page introuvable). Dans « Jetons », crée un lot puis télécharge son PDF.
 
@@ -131,9 +136,9 @@ Si le fichier est sur un autre support, récupère-le d'abord avec `rclone copy 
 
 ## 9. Limiter les requêtes par IP (recommandé)
 
-L'appli limite à 10 identifiants introuvables par heure et par appareil, mais un client qui refuse les cookies (curl, robot) est vu comme un nouvel appareil à chaque requête. Pour freiner ces clients, limite le débit par adresse IP dans le reverse proxy placé devant le Pi. L'appli elle-même ne stocke aucune adresse IP.
+L'appli limite par appareil les identifiants introuvables (10 par heure) et les essais de connexion (`/login`), mais un client qui refuse les cookies (curl, robot) est vu comme un nouvel appareil à chaque requête. Pour freiner ces clients, limite le débit par adresse IP dans le reverse proxy placé devant le Pi, en particulier sur `/login` (connexion, inscription) et `/login/forgot` (mot de passe oublié). L'appli elle-même ne stocke aucune adresse IP.
 
-Exemple nginx (à adapter à ta configuration). Les actions serveur de Next.js sont des requêtes POST ; une clé vide n'est pas limitée, donc seuls les POST comptent dans la seconde zone :
+Exemple nginx (à adapter à ta configuration). Les actions serveur de Next.js sont des requêtes POST ; une clé vide n'est pas limitée, donc seuls les POST comptent dans les zones `ricochet_post` et `ricochet_auth` :
 
 ```nginx
 # dans le bloc http { }
@@ -143,10 +148,17 @@ map $request_method $post_limit_key {
 }
 limit_req_zone $binary_remote_addr zone=ricochet_pages:10m rate=30r/m;
 limit_req_zone $post_limit_key     zone=ricochet_post:10m  rate=10r/m;
+limit_req_zone $post_limit_key     zone=ricochet_auth:10m  rate=5r/m;
 
 # dans le bloc server { }
 location /j/ {
     limit_req zone=ricochet_pages burst=10 nodelay;
+    proxy_pass http://127.0.0.1:APP_PORT;
+}
+
+# /login et /login/forgot : connexion, inscription et mot de passe oublié
+location /login {
+    limit_req zone=ricochet_auth burst=5 nodelay;
     proxy_pass http://127.0.0.1:APP_PORT;
 }
 

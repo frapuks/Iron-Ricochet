@@ -170,7 +170,7 @@ async function clean(client: Client): Promise<void> {
   await client.query("DELETE FROM holders WHERE browser_token LIKE $1", [`${HOLDER_PREFIX}%`]);
   // Holders attached to an e2e account (journey claims) would block the user delete.
   await client.query("DELETE FROM holders WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@e2e.ricochet.test')");
-  // After the holders: a holder keeps its user (RESTRICT).
+  // After the holders: deleting a user only unlinks its holders (SET NULL), which would leave them behind.
   await client.query("DELETE FROM users WHERE email LIKE '%@e2e.ricochet.test'");
   await client.query(`DELETE FROM tokens WHERE id IN (${tokenIds})`, [BATCH_NAME]);
   await client.query("DELETE FROM batches WHERE name = $1", [BATCH_NAME]);
