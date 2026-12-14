@@ -256,6 +256,7 @@
       "date": "choisis une date"
     },
     "serverErrors": {
+      "tooMany": "Trop d'enregistrements pour le moment. Réessaie plus tard.",
       "currentHolder": "Ce jeton est déjà entre tes mains.",
       "dateInFuture": "La date ne peut pas être dans le futur.",
       "dateBeforePrevious": "La date ne peut pas être avant le passage précédent.",
@@ -416,6 +417,7 @@
     "title": "Conditions d'utilisation"
   },
   "storyEdit": {
+    "hiddenNote": "Ce récit est masqué par la modération. Il le restera après tes modifications.",
     "back": "Retour",
     "title": "Modifier mon récit",
     "submit": "Enregistrer",

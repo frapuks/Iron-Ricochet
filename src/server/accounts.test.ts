@@ -263,6 +263,36 @@ describe.skipIf(!run)("accounts", () => {
     });
   });
 
+  describe("attach filter", () => {
+    it("leaves a holder without received passage unattached and matches the listed set", async () => {
+      batchId ||= (await db.batch.create({ data: { name: `acc-${salt}`, quantity: 3 } })).id;
+      const X = "p".repeat(64) + salt;
+      const me = await mkUser("flt-me");
+      const empty = await db.holder.create({ data: { pseudonym: "Empty", browserToken: X } });
+      const full = await db.holder.create({ data: { pseudonym: "Full", browserToken: X } });
+      holderIds.push(empty.id, full.id);
+      const t = await db.token.create({ data: { code: generateTokenCode(), batchId } });
+      tokenIds.push(t.id);
+      await db.passage.create({
+        data: {
+          tokenId: t.id,
+          receiverId: full.id,
+          type: "ORIGIN",
+          date: new Date("2026-06-01"),
+          lat: 48.85,
+          lng: 2.35,
+          locationPrecision: "EXACT",
+          locationLabel: "Paris",
+        },
+      });
+      const listed = (await listAttachableHolders(X)).length;
+      expect(await attachBrowserHolders(me.id, X)).toBe(listed);
+      expect(listed).toBe(1);
+      expect((await db.holder.findUniqueOrThrow({ where: { id: empty.id } })).userId).toBeNull();
+      expect((await db.holder.findUniqueOrThrow({ where: { id: full.id } })).userId).toBe(me.id);
+    });
+  });
+
   describe("masked holders", () => {
     it("lists a masked holder without its original pseudonym and keeps the mask when attaching", async () => {
       batchId ||= (await db.batch.create({ data: { name: `acc-${salt}`, quantity: 3 } })).id;

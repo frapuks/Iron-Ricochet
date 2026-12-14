@@ -114,7 +114,19 @@ describe.skipIf(!run)("stories", () => {
       code: code2,
       date: "2026-02-01",
       locationLabel: "Lyon",
+      hidden: false,
     });
+    const h = await mkStory(code2, u, "2026-02-02", "masked", true);
+    expect(await getEditableStory(h.id, u)).toMatchObject({ hidden: true });
+  });
+
+  it("serializes concurrent edits: no lost version", async () => {
+    const s = await mkStory(code1, u, "2026-02-03", "original");
+    await Promise.all([editStory(s.id, u, "Texte A"), editStory(s.id, u, "Texte B")]);
+    const row = await db.story.findUniqueOrThrow({ where: { id: s.id }, include: { versions: true } });
+    expect(row.versions).toHaveLength(2);
+    expect([...row.versions.map((v) => v.text), row.text].sort()).toEqual(["Texte A", "Texte B", "original"]);
+    expect(row.versions.map((v) => v.text)).toContain("original");
   });
 
   it("lists only the user's stories, newest passage first", async () => {

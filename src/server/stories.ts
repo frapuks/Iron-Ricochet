@@ -26,6 +26,8 @@ export async function editStory(
 ): Promise<{ ok: true; code: string } | Failure> {
   const newText = text.trim();
   return db.$transaction(async (tx) => {
+    // Serialize concurrent edits of the same story so no version is lost.
+    await tx.$queryRaw`SELECT id FROM stories WHERE id = ${storyId} FOR UPDATE`;
     const story = await tx.story.findUnique({
       where: { id: storyId },
       select: {
@@ -59,10 +61,10 @@ export async function deleteStory(storyId: string, userId: string): Promise<{ ok
 export async function getEditableStory(
   storyId: string,
   userId: string,
-): Promise<{ id: string; text: string; code: string; date: string; locationLabel: string } | null> {
+): Promise<{ id: string; text: string; code: string; date: string; locationLabel: string; hidden: boolean } | null> {
   const story = await db.story.findFirst({
     where: { id: storyId, author: { userId } },
-    select: { id: true, text: true, passage: { select: passageSelect } },
+    select: { id: true, text: true, hidden: true, passage: { select: passageSelect } },
   });
   if (!story) return null;
   return {
@@ -71,6 +73,7 @@ export async function getEditableStory(
     code: story.passage.token.code,
     date: story.passage.date.toISOString().slice(0, 10),
     locationLabel: story.passage.locationLabel,
+    hidden: story.hidden,
   };
 }
 

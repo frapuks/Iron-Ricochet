@@ -35,6 +35,11 @@ beforeEach(() => {
 });
 
 describe("claimAction", () => {
+  it("maps a tooMany refusal to its error", async () => {
+    h.claimToken.mockResolvedValue({ ok: false, reason: "tooMany" });
+    expect(await claimAction("4F7K-2QXM-H8TB", input)).toEqual({ error: "tooMany" });
+  });
+
   it("redirects to the canonical code returned by the claim, not the client's input", async () => {
     h.claimToken.mockResolvedValue({ ok: true, code: "4F7K-2QXM-H8TB", passageNumber: 1 });
     await expect(claimAction("4f7k2qxmh8tb", input)).rejects.toThrow(/^REDIRECT \/j\/4F7K-2QXM-H8TB\/thanks$/);

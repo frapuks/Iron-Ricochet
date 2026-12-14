@@ -10,7 +10,11 @@ type Locale = "fr" | "en";
 
 export type ClaimResult =
   | { ok: true; code: string; passageNumber: number }
-  | { ok: false; reason: "notFound" | "currentHolder" | "dateInFuture" | "dateBeforePrevious" };
+  | { ok: false; reason: "notFound" | "currentHolder" | "dateInFuture" | "dateBeforePrevious" | "tooMany" };
+
+export const CLAIM_TOKEN_HOUR_LIMIT = 10;
+export const CLAIM_TOKEN_DAY_LIMIT = 30;
+export const CLAIM_IDENTITY_DAY_LIMIT = 5;
 
 const KEY_HASH = /^[0-9a-f]{64}$/;
 function assertKeyHash(h: string) {
@@ -54,6 +58,27 @@ export async function claimToken(
 
       if (last && isHolderOf(last.receiver, { keyHash, user: userId == null ? null : { id: userId } })) {
         return { ok: false, reason: "currentHolder" };
+      }
+      // Volume limits, read under the token lock and before any write.
+      const nowMs = Date.now();
+      const hourAgo = new Date(nowMs - 3_600_000);
+      const dayAgo = new Date(nowMs - 86_400_000);
+      const [tokenHour, tokenDay, identityDay] = await Promise.all([
+        tx.passage.count({ where: { tokenId, createdAt: { gt: hourAgo } } }),
+        tx.passage.count({ where: { tokenId, createdAt: { gt: dayAgo } } }),
+        tx.passage.count({
+          where: {
+            createdAt: { gt: dayAgo },
+            receiver: { OR: [{ browserToken: keyHash }, ...(userId ? [{ userId }] : [])] },
+          },
+        }),
+      ]);
+      if (
+        tokenHour >= CLAIM_TOKEN_HOUR_LIMIT ||
+        tokenDay >= CLAIM_TOKEN_DAY_LIMIT ||
+        identityDay >= CLAIM_IDENTITY_DAY_LIMIT
+      ) {
+        return { ok: false, reason: "tooMany" };
       }
       if (data.date > todayInParis(now)) return { ok: false, reason: "dateInFuture" };
       if (last && data.date < isoDay(last.date)) {

@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { generateTokenCode } from "@/lib/token-code";
 import type { ClaimInput } from "@/lib/story-input";
@@ -56,6 +56,11 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
 
   beforeAll(async () => {
     batchId = (await db.batch.create({ data: { name: `claim-${salt}`, quantity: 5 } })).id;
+  });
+
+  // The shared keys would otherwise hit the per-device daily limit: age earlier passages out of the window.
+  beforeEach(async () => {
+    await db.$executeRaw`UPDATE passages SET created_at = created_at - interval '2 days' WHERE token_id = ANY(${tokenIds}) AND created_at > now() - interval '1 day'`;
   });
 
   afterAll(async () => {
@@ -208,6 +213,75 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
     expect(latest.giverId).toBe(holder.id);
     expect(latest.createdAt.getTime()).toBeGreaterThan(future.getTime());
     expect((await getViewer(t.id, { keyHash: hB, user: null })).isCurrentHolder).toBe(true);
+  });
+
+  describe("limits", () => {
+    const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000);
+    async function seedPassages(tokenId: string, n: number, createdAt: Date, holderData: { browserToken?: string; userId?: string }) {
+      for (let i = 0; i < n; i++) {
+        const h = await db.holder.create({ data: { pseudonym: "Seed", ...holderData } });
+        await db.passage.create({
+          data: {
+            tokenId,
+            receiverId: h.id,
+            type: "GOOD_DEED",
+            date: new Date("2026-06-01T00:00:00.000Z"),
+            lat: 48.85,
+            lng: 2.35,
+            locationPrecision: "CITY",
+            locationLabel: "Paris",
+            createdAt,
+          },
+        });
+      }
+    }
+
+    it("refuses a token that already got 10 passages in the last hour", async () => {
+      const t = await newToken();
+      await seedPassages(t.id, 10, new Date(Date.now() - 59 * 60_000), { browserToken: "9".repeat(64) });
+      const r = await claimToken(t.code, input(), { keyHash: "d".repeat(64), userId: null }, "fr", NOW);
+      expect(r).toEqual({ ok: false, reason: "tooMany" });
+      expect(await passagesOf(t.id)).toHaveLength(10);
+    });
+
+    it("accepts the same token when those 10 passages are older than an hour", async () => {
+      const t = await newToken();
+      await seedPassages(t.id, 10, new Date(Date.now() - 61 * 60_000), { browserToken: "9".repeat(64) });
+      const r = await claimToken(t.code, input(), { keyHash: "d".repeat(64), userId: null }, "fr", NOW);
+      expect(r.ok).toBe(true);
+    });
+
+    it("refuses a token with 30 passages in the last 24 hours", async () => {
+      const t = await newToken();
+      await seedPassages(t.id, 30, hoursAgo(5), { browserToken: "9".repeat(64) });
+      const r = await claimToken(t.code, input(), { keyHash: "d".repeat(64), userId: null }, "fr", NOW);
+      expect(r).toEqual({ ok: false, reason: "tooMany" });
+    });
+
+    it("refuses a browser key that received 5 passages in 24 hours, not another key", async () => {
+      const K = "e".repeat(64);
+      for (let i = 0; i < 5; i++) {
+        const o = await newToken();
+        await seedPassages(o.id, 1, hoursAgo(23), { browserToken: K });
+      }
+      const t = await newToken();
+      expect(await claimToken(t.code, input(), { keyHash: K, userId: null }, "fr", NOW)).toEqual({ ok: false, reason: "tooMany" });
+      expect(await passagesOf(t.id)).toHaveLength(0);
+      expect((await claimToken(t.code, input(), { keyHash: "f".repeat(64), userId: null }, "fr", NOW)).ok).toBe(true);
+    });
+
+    it("counts an account's passages across other browser keys", async () => {
+      const u = await mkUser("lim", "Limite");
+      for (let i = 0; i < 5; i++) {
+        const o = await newToken();
+        await seedPassages(o.id, 1, hoursAgo(2), { browserToken: `${i}`.repeat(64), userId: u.id });
+      }
+      const t = await newToken();
+      expect(await claimToken(t.code, input(), { keyHash: "1".repeat(63) + "a", userId: u.id }, "fr", NOW)).toEqual({
+        ok: false,
+        reason: "tooMany",
+      });
+    });
   });
 
   describe("with an account", () => {

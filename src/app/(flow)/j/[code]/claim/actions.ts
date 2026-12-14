@@ -14,7 +14,8 @@ export type ClaimActionError =
   | "notFound"
   | "currentHolder"
   | "dateInFuture"
-  | "dateBeforePrevious";
+  | "dateBeforePrevious"
+  | "tooMany";
 
 export async function claimAction(
   code: string,

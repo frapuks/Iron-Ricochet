@@ -188,7 +188,8 @@ export async function listAttachableHolders(keyHash: string): Promise<Attachable
 
 export async function attachBrowserHolders(userId: string, keyHash: string): Promise<number> {
   const { count } = await db.holder.updateMany({
-    where: { browserToken: keyHash, userId: null },
+    // Same set as listAttachableHolders: a pseudonym and at least one received passage.
+    where: { browserToken: keyHash, userId: null, pseudonym: { not: null }, receivedPassages: { some: {} } },
     data: { userId },
   });
   return count;

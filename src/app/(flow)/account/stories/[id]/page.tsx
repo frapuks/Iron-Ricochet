@@ -38,6 +38,7 @@ export default async function EditStoryPage({
       next={next}
       meta={`${date} · ${story.locationLabel} · ${story.code}`}
       backLabel={t("back")}
+      hiddenNote={story.hidden ? t("hiddenNote") : null}
     />
   );
 }

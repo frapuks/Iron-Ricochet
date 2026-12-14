@@ -22,12 +22,14 @@ export function StoryEditForm({
   next,
   meta,
   backLabel,
+  hiddenNote,
 }: {
   storyId: string;
   initialText: string;
   next: string;
   meta: string;
   backLabel: string;
+  hiddenNote: string | null;
 }) {
   const t = useTranslations("storyEdit");
   const [serverError, setServerError] = useState<StoryEditError | null>(null);
@@ -59,6 +61,7 @@ export function StoryEditForm({
             <p className="font-serif text-sm italic text-ink-muted">{meta}</p>
           </div>
           <div className="flex flex-col gap-2">
+            {hiddenNote && <p className="rounded-2xl bg-soft px-4 py-3 text-sm text-ink-muted">{hiddenNote}</p>}
             <Label htmlFor="text" className="sr-only">
               {t("label")}
             </Label>

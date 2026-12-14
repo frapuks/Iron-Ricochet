@@ -256,6 +256,7 @@
       "date": "choose a date"
     },
     "serverErrors": {
+      "tooMany": "Too many entries right now. Try again later.",
       "currentHolder": "This token is already in your hands.",
       "dateInFuture": "The date can't be in the future.",
       "dateBeforePrevious": "The date can't be before the previous passage.",
@@ -416,6 +417,7 @@
     "title": "Terms of use"
   },
   "storyEdit": {
+    "hiddenNote": "This story is hidden by moderation. It will stay hidden after your changes.",
     "back": "Back",
     "title": "Edit my story",
     "submit": "Save",
