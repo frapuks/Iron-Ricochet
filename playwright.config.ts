@@ -4,6 +4,7 @@ import { defineConfig } from "@playwright/test";
 
 // Absolute: the standalone server runs from .next/standalone and inherits this variable.
 process.env.MAIL_OUTBOX_DIR = path.resolve(process.env.MAIL_OUTBOX_DIR ?? "e2e/.outbox");
+process.env.SCHEDULER_DISABLED ??= "1";
 
 export default defineConfig({
   testDir: "e2e",

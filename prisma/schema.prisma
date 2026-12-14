@@ -426,3 +426,14 @@ model AuthEvent {
   @@index([createdAt])
   @@map("auth_events")
 }
+
+model JobRun {
+  id         String    @id @default(cuid())
+  job        String
+  runKey     String    @map("run_key")
+  startedAt  DateTime  @default(now()) @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+
+  @@unique([job, runKey])
+  @@map("job_runs")
+}
