@@ -47,6 +47,25 @@ describe("legal documents", () => {
     expect(flat(legalDoc("privacy", "fr", facts))).toContain("journal de modération");
   });
 
+  it("privacy says anti-abuse counters can hold the typed email address", () => {
+    expect(flat(legalDoc("privacy", "fr", facts))).toContain("adresse email saisie");
+    expect(flat(legalDoc("privacy", "en", facts))).toContain("email address you typed");
+  });
+
+  it("privacy visibility names the admins before saying nobody else has access", () => {
+    for (const [locale, admins] of [["fr", "les admins du site"], ["en", "the site’s admins"]] as const) {
+      const visibility = legalDoc("privacy", locale, facts).sections.find((s) => s.id === "visibility")!;
+      const text = visibility.blocks.flatMap((b) => ("p" in b ? [b.p] : b.list)).join("\n");
+      expect(text).toContain(admins);
+      expect(text).not.toMatch(/^(personne d’autre|nobody else)/m);
+    }
+  });
+
+  it("privacy gives the Nominatim rounding from the code", () => {
+    expect(flat(legalDoc("privacy", "fr", facts))).toContain("arrondi à 3 décimales");
+    expect(flat(legalDoc("privacy", "en", facts))).toContain("rounded to 3 decimals");
+  });
+
   it("the legal notice shows placeholders, the 72 h target and the licence", () => {
     const fr = flat(legalDoc("legal", "fr", facts));
     expect(fr).toContain("[à compléter]");

@@ -10,6 +10,8 @@ const MAX_WAITING = 4;
 const TIMEOUT_MS = 5000;
 const CACHE_SIZE = 500;
 const MAX_LABEL = 120;
+/** Decimals kept on a position sent to Nominatim (about 100 m). */
+export const REVERSE_DECIMALS = 3;
 
 export class PlacesBusyError extends Error {
   constructor() {
@@ -266,8 +268,8 @@ export function searchPlaces(query: string, locale: PlaceLocale, signal?: AbortS
 
 export function reversePlace(lat: number, lng: number, locale: PlaceLocale, signal?: AbortSignal): Promise<Place | null> {
   // Rounded to about 100 m: the same precision for the cache key and for what leaves the server.
-  const rlat = lat.toFixed(3);
-  const rlng = lng.toFixed(3);
+  const rlat = lat.toFixed(REVERSE_DECIMALS);
+  const rlng = lng.toFixed(REVERSE_DECIMALS);
   const key = `reverse:${locale}:${rlat},${rlng}`;
   return cached<Place | null>(
     key,

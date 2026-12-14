@@ -71,13 +71,13 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           { p: "Ricochet keeps only what it needs to trace the journey of the tokens:" },
           {
             list: [
-              "if you create an account: your email, your password (stored only in hashed form, nobody can read it back), your pseudonym, your language, whether your email is confirmed, and the date of your last visit to each of your tokens;",
-              "without an account: the pseudonym you choose, and a key stored in your browser (a cookie) that recognises you as a holder;",
+              "if you create an account: your email, your password (stored only in hashed form, nobody can read it back), your nickname, your language, whether your email is confirmed, the date of your last visit to each of your tokens, your login sessions (a fingerprint of their key and the date of your last visit) and, during an email change, the new address waiting for confirmation;",
+              "without an account: the nickname you choose, and a key stored in your browser (a cookie) that recognises you as a holder;",
               "for each passage: the date, the place (an exact point or just the city; you can move the point to stay discreet) and whether you agreed to the token of the month;",
               "your stories, and their earlier versions when you edit them;",
               "when you report something: your email, your explanation, your link with the token and your device’s anonymous identifier;",
               "if you have an account: your notifications, your alert settings token by token, and the push subscriptions of the devices where you turned them on;",
-              "anti-abuse counters, tied to your device’s anonymous identifier: token identifiers that were not found, login attempts and emails sent;",
+              "anti-abuse counters, tied to your device’s anonymous identifier or to the email address you typed: token searches that found nothing, login attempts and emails sent;",
               "the moderation log: every admin decision (action, date, content concerned). It keeps the name shown at the time of the decision, even if the account is deleted later.",
             ],
           },
@@ -103,9 +103,10 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
         blocks: [
           {
             list: [
-              "the current and former holders of a token see its whole history: pseudonyms, dates, places and stories;",
+              "the current and former holders of a token see its whole history: nicknames, dates, places and stories;",
               "someone who scans the token, or types its identifier, sees it too, at the time of the scan;",
-              "nobody else has access, except for the token of the month.",
+              "the site’s admins, for moderation: they can look at a token’s history, reported content, earlier versions of stories and accounts (email included);",
+              "apart from them, nobody else has access, except for the token of the month.",
             ],
           },
           { p: "On the 1st of each month, a token is drawn at random and its page becomes public: this is the token of the month. It shows only the passages whose author agreed. The others only appear as “a good deed in <city>”, with the date. The giver’s note is never published there, and the places on the map are rounded to about 1 km." },
@@ -135,7 +136,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           {
             list: [
               "the OpenStreetMap tile servers (OpenStreetMap Foundation, OSMF): your browser asks them directly for the map images, so they receive your IP address;",
-              "Nominatim (OpenStreetMap Foundation): when you search for a place, the searched text and your position rounded to about 100 m go through Ricochet’s server. Nominatim never receives your IP address;",
+              `Nominatim (OpenStreetMap Foundation): when you search for a city, it receives only the text you typed. When you place or move the point (your own position included), it receives that point rounded to ${F.nominatimDecimals} decimals (about 100 m), to find the city. Everything goes through Ricochet’s server: Nominatim never receives your IP address;`,
               `the email delivery service: ${TO_FILL.en}. It receives your email address and the content of the emails;`,
               "if you turn on push notifications, your browser’s push service: Google (Chrome, Android), Mozilla (Firefox), Microsoft (Edge, Windows) or Apple (Safari, iPhone). It receives an encrypted notification and your device’s subscription address. Some of these services are located outside the European Union;",
               `the site’s host: ${fill(f.host)}.`,
@@ -171,8 +172,8 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           { p: "You can access your data, correct it, erase it, object to its use, restrict its use and get it back (portability):" },
           {
             list: [
-              "from My account: “Download my data” gives you a copy of your data, and you can edit your pseudonym, your email and your stories;",
-              "“Delete my account” gives you two choices: erase everything (your stories disappear, only your passages stay, under the name “An anonymous holder”), or leave your stories anonymously;",
+              "from My account: “Download my data” gives you a copy of your data, and you can edit your nickname, your email and your stories;",
+              "“Delete my account” gives you two choices: erase everything (your stories disappear, only your passages stay, under the name “An anonymous holder”), or leave your stories anonymously. Either way, the reports you filed keep the email you gave, and the moderation log keeps the name shown at the time of each decision;",
               "on a story about you, “Report”, then “This story is about me”, hides it at once;",
               `without an account, write to: ${fill(f.contactEmail)}.`,
             ],
@@ -185,7 +186,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
         id: "minors",
         heading: "Minimum age",
         blocks: [
-          { p: `Ricochet is open from ${F.minAge} years old, or younger with a parent’s consent. You are asked to confirm this when you create an account, and each time you record a passage with just a pseudonym.` },
+          { p: `Ricochet is open from ${F.minAge} years old, or younger with a parent’s consent. You are asked to confirm this when you create an account, and each time you record a passage with just a nickname.` },
         ],
       },
       {
@@ -214,14 +215,14 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
         id: "access",
         heading: "Who can use it",
         blocks: [
-          { p: `Ricochet is open from ${F.minAge} years old, or younger with a parent’s consent. You can record a passage without an account, with just a pseudonym.` },
+          { p: `Ricochet is open from ${F.minAge} years old, or younger with a parent’s consent. You can record a passage without an account, with just a nickname.` },
         ],
       },
       {
         id: "accounts",
         heading: "Your account",
         blocks: [
-          { p: "One account per person. Keep your password to yourself. Your pseudonym is just a display name: it is not reserved, two people can have the same one." },
+          { p: "One account per person. Keep your password to yourself. Your nickname is just a display name: it is not reserved, two people can have the same one." },
         ],
       },
       {
@@ -243,7 +244,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
         id: "token-of-the-month",
         heading: "Token of the month",
         blocks: [
-          { p: "On the 1st of each month, a token is drawn at random and its page becomes public for the month. Only the passages whose author agreed show their pseudonym and story there. The others only appear as “a good deed in <city>”, with the date. Content hidden by moderation stays hidden there." },
+          { p: "On the 1st of each month, a token is drawn at random and its page becomes public for the month. Only the passages whose author agreed show their nickname and story there. The others only appear as “a good deed in <city>”, with the date. Content hidden by moderation stays hidden there." },
         ],
       },
       {
@@ -256,7 +257,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
               `${F.reportsPerDay} reports at most per person and per day;`,
               "“This story is about me” hides the story at once, even before it is checked;",
               `content reported as inappropriate by ${F.autoHideReports} different people is hidden automatically;`,
-              `the admins review every report, aiming for ${hours(F.moderationHours)}. They can dismiss the report, hide or delete the content, mark a passage as disputed, replace a pseudonym with “Pseudonym hidden”, or delete an account after repeated abuse.`,
+              `the admins review every report, aiming for ${hours(F.moderationHours)}. They can dismiss the report, hide or delete the content, mark a passage as disputed, replace a nickname with a “hidden” mention, or delete an account after repeated abuse.`,
             ],
           },
         ],
@@ -287,7 +288,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
         id: "deletion",
         heading: "Deleting your account",
         blocks: [
-          { p: "You can delete your account at any time from My account, as you choose: erase everything (your stories disappear, your passages stay under the name “An anonymous holder”), or leave your stories anonymously, so as not to impoverish the chain." },
+          { p: "You can delete your account at any time from My account, as you choose: erase everything (your stories disappear, your passages stay under the name “An anonymous holder”), or leave your stories anonymously, so as not to impoverish the chain. Either way, the reports you filed keep the email you gave, and the moderation log keeps the name shown at the time of each decision." },
         ],
       },
       {

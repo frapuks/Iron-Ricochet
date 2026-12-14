@@ -5,10 +5,13 @@ import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale } from "@/i18n/config
 import { MAIL_WINDOW_MS } from "@/server/auth-throttle";
 import { EMAIL_TOKEN_TTL_MS } from "@/server/email-tokens";
 import { LOOKUP_WINDOW_MS } from "@/server/lookup-limit";
+import { REVERSE_DECIMALS } from "@/server/places";
 import { NOTIFICATION_RETENTION_DAYS, USED_EMAIL_TOKEN_GRACE_MS } from "@/server/purge";
 import { AUTO_HIDE_DISTINCT_PEOPLE, REPORT_PERSON_DAILY_LIMIT } from "@/server/reports";
 
-// Kept apart from index.ts so the locale modules can use them without an import cycle.
+// SERVER-ONLY: this module imports server modules (and through them the Prisma client), and so do
+// fr.ts, en.ts and index.ts. Never import any of them from a client component.
+// Kept apart from index.ts so the locale modules can use these values without an import cycle.
 
 export const TO_FILL: Record<Locale, string> = { fr: "[à compléter]", en: "[to be completed]" };
 export const LEGAL_UPDATED = "2026-12-14";
@@ -33,6 +36,8 @@ export const FIGURES = {
   changeEmailLinkHours: EMAIL_TOKEN_TTL_MS.CHANGE_EMAIL / HOUR_MS,
   usedLinkHours: USED_EMAIL_TOKEN_GRACE_MS / HOUR_MS,
   antiAbuseHours: Math.max(LOOKUP_WINDOW_MS, MAIL_WINDOW_MS) / HOUR_MS,
+  /** Decimals kept on a position sent to Nominatim. */
+  nominatimDecimals: REVERSE_DECIMALS,
   autoHideReports: AUTO_HIDE_DISTINCT_PEOPLE,
   reportsPerDay: REPORT_PERSON_DAILY_LIMIT,
   /** Target set by the spec (6.5), not enforced by code. */

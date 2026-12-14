@@ -71,13 +71,13 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           { p: "Ricochet garde seulement ce qu’il faut pour retracer le voyage des jetons :" },
           {
             list: [
-              "si tu crées un compte : ton email, ton mot de passe (enregistré seulement sous forme hachée, personne ne peut le relire), ton pseudo, ta langue, le fait que ton email soit confirmé ou non, et la date de ta dernière visite de chacun de tes jetons ;",
+              "si tu crées un compte : ton email, ton mot de passe (enregistré seulement sous forme hachée, personne ne peut le relire), ton pseudo, ta langue, le fait que ton email soit confirmé ou non, la date de ta dernière visite de chacun de tes jetons, tes sessions de connexion (une empreinte de leur clé et la date de ta dernière visite) et, pendant un changement d’email, la nouvelle adresse en attente de confirmation ;",
               "sans compte : le pseudo que tu choisis, et une clé enregistrée dans ton navigateur (un cookie) qui permet de te reconnaître comme détenteur ;",
               "pour chaque passage : la date, le lieu (un point précis ou seulement la ville ; tu peux déplacer le point pour rester discret) et ton accord, ou non, pour le jeton du mois ;",
               "tes récits, et leurs versions précédentes quand tu les modifies ;",
               "quand tu signales un contenu : ton email, ton explication, ton lien avec le jeton et l’identifiant anonyme de ton appareil ;",
               "si tu as un compte : tes notifications, tes réglages d’alertes jeton par jeton, et les abonnements aux notifications push des appareils où tu les as activées ;",
-              "des compteurs anti-abus, liés à l’identifiant anonyme de ton appareil : les identifiants de jeton introuvables, les tentatives de connexion et les envois d’emails ;",
+              "des compteurs anti-abus, liés à l’identifiant anonyme de ton appareil ou à l’adresse email saisie : les recherches de jeton qui n’ont rien trouvé, les tentatives de connexion et les envois d’emails ;",
               "le journal de modération : chaque décision des admins (action, date, contenu concerné). Il garde le nom affiché au moment de la décision, même si le compte est supprimé ensuite.",
             ],
           },
@@ -105,7 +105,8 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
             list: [
               "les détenteurs actuels et anciens d’un jeton voient tout son historique : pseudos, dates, lieux et récits ;",
               "une personne qui scanne le jeton, ou saisit son identifiant, le voit aussi, au moment du scan ;",
-              "personne d’autre n’y a accès, sauf pour le jeton du mois.",
+              "les admins du site, pour la modération : ils peuvent consulter l’historique d’un jeton, les contenus signalés, les versions précédentes des récits et les comptes (email compris) ;",
+              "à part eux, personne d’autre n’y a accès, sauf pour le jeton du mois.",
             ],
           },
           { p: "Le 1er de chaque mois, un jeton est tiré au hasard et sa page devient publique : c’est le jeton du mois. Elle montre seulement les passages dont l’auteur a donné son accord. Les autres n’y apparaissent que sous la forme « une bonne action à <ville> », avec la date. Le mot du donneur n’y est jamais publié, et les lieux de la carte sont arrondis à environ 1 km." },
@@ -135,7 +136,7 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           {
             list: [
               "les serveurs de cartes d’OpenStreetMap (fondation OpenStreetMap, OSMF) : ton navigateur leur demande directement les images des cartes, ils reçoivent donc ton adresse IP ;",
-              "Nominatim (fondation OpenStreetMap) : quand tu cherches un lieu, le texte cherché et ta position arrondie à environ 100 m passent par le serveur de Ricochet. Nominatim ne reçoit jamais ton adresse IP ;",
+              `Nominatim (fondation OpenStreetMap) : quand tu cherches une ville, il reçoit seulement le texte saisi. Quand tu places ou déplaces le point (ta position y compris), il reçoit ce point arrondi à ${F.nominatimDecimals} décimales (environ 100 m), pour trouver la ville. Tout passe par le serveur de Ricochet : Nominatim ne reçoit jamais ton adresse IP ;`,
               `le service d’envoi des emails : ${TO_FILL.fr}. Il reçoit ton adresse email et le contenu des emails ;`,
               "si tu actives les notifications push, le service de ton navigateur : Google (Chrome, Android), Mozilla (Firefox), Microsoft (Edge, Windows) ou Apple (Safari, iPhone). Il reçoit une notification chiffrée et l’adresse d’abonnement de ton appareil. Certains de ces services sont situés hors de l’Union européenne ;",
               `l’hébergeur du site : ${fill(f.host)}.`,
@@ -172,7 +173,7 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           {
             list: [
               "depuis Mon compte : « Télécharger mes données » te donne une copie de tes données, et tu peux modifier ton pseudo, ton email et tes récits ;",
-              "« Supprimer mon compte » te laisse deux choix : tout effacer (tes récits disparaissent, seuls tes passages restent, au nom d’« Un détenteur anonyme »), ou laisser tes récits de façon anonyme ;",
+              "« Supprimer mon compte » te laisse deux choix : tout effacer (tes récits disparaissent, seuls tes passages restent, au nom d’« Un détenteur anonyme »), ou laisser tes récits de façon anonyme. Dans les deux cas, les signalements que tu as faits gardent l’email que tu avais donné, et le journal de modération garde le nom affiché au moment de chaque décision ;",
               "sur un récit qui parle de toi, « Signaler », puis « Ce récit me concerne », le masque tout de suite ;",
               `sans compte, écris à : ${fill(f.contactEmail)}.`,
             ],
@@ -287,7 +288,7 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
         id: "deletion",
         heading: "Supprimer ton compte",
         blocks: [
-          { p: "Tu peux supprimer ton compte à tout moment depuis Mon compte, au choix : tout effacer (tes récits disparaissent, tes passages restent au nom d’« Un détenteur anonyme »), ou laisser tes récits de façon anonyme, pour ne pas appauvrir la chaîne." },
+          { p: "Tu peux supprimer ton compte à tout moment depuis Mon compte, au choix : tout effacer (tes récits disparaissent, tes passages restent au nom d’« Un détenteur anonyme »), ou laisser tes récits de façon anonyme, pour ne pas appauvrir la chaîne. Dans les deux cas, les signalements que tu as faits gardent l’email que tu avais donné, et le journal de modération garde le nom affiché au moment de chaque décision." },
         ],
       },
       {
