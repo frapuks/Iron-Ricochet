@@ -6,6 +6,7 @@ import { canAddGiverVersion } from "@/lib/can-add-giver-version";
 import { splitHistory } from "@/lib/history-split";
 import type { PassageView, StoryView } from "@/lib/token-view-types";
 import { HistoryCollapse } from "./history-collapse";
+import { ReportButton } from "./report-sheet";
 
 /** Display name of a holder; null (anonymous) is handled by the callers that need other grammar. */
 function useNameLabel() {
@@ -43,12 +44,14 @@ function PassageCard({
   addVersionHref,
   mine,
   editableStoryIds,
+  report,
 }: {
   passage: PassageView;
   code: string;
   addVersionHref?: string;
   mine?: boolean;
   editableStoryIds: string[];
+  report?: { loggedIn: boolean };
 }) {
   const ta = useTranslations("token.addVersion");
   const t = useTranslations("token.history");
@@ -62,6 +65,11 @@ function PassageCard({
     timeZone: "UTC",
   });
   const story = isOrigin ? passage.originStory : passage.receiverStory;
+  const reportable = (st: StoryView | null | undefined) =>
+    report && !passage.disputed && st && !st.hidden ? st : null;
+  const ownReportable = reportable(story);
+  const giverReportable = reportable(passage.giverStory);
+  const editable = story && !story.hidden && editableStoryIds.includes(story.id);
   const onlyMasked = passage.disputed || (story?.hidden === true && !passage.giverStory);
   const tone = isOrigin
     ? "border border-[#CFE0D6] bg-[#EDF3F0]"
@@ -94,7 +102,21 @@ function PassageCard({
         <div className="flex flex-col items-start gap-1">
           <StoryText story={story} className="text-[15px] leading-6" />
           <EditedNote story={story} />
-          <EditLink story={story} code={code} editableStoryIds={editableStoryIds} />
+          {(editable || ownReportable) && (
+            <div className="flex w-full items-center justify-between gap-2">
+              <EditLink story={story} code={code} editableStoryIds={editableStoryIds} />
+              {ownReportable && report && (
+                <span className="ml-auto">
+                  <ReportButton
+                    storyId={ownReportable.id}
+                    authorRole={isOrigin ? "ORIGIN" : "RECEIVER"}
+                    loggedIn={report.loggedIn}
+                    tone={isOrigin ? "origin" : "default"}
+                  />
+                </span>
+              )}
+            </div>
+          )}
         </div>
       )}
       {!passage.disputed && passage.giverStory && (
@@ -106,7 +128,14 @@ function PassageCard({
             <StoryText story={passage.giverStory} className="font-serif text-[15px] leading-[23px] italic" />
             <EditedNote story={passage.giverStory} />
           </div>
-          <EditLink story={passage.giverStory} code={code} editableStoryIds={editableStoryIds} />
+          <div className="flex items-center justify-between gap-2">
+            <EditLink story={passage.giverStory} code={code} editableStoryIds={editableStoryIds} />
+            {giverReportable && report && (
+              <span className="ml-auto">
+                <ReportButton storyId={giverReportable.id} authorRole="GIVER" loggedIn={report.loggedIn} />
+              </span>
+            )}
+          </div>
         </div>
       )}
       {addVersionHref && (
@@ -130,6 +159,7 @@ function TimelineItem({
   addVersionHref,
   mine,
   editableStoryIds,
+  report,
 }: {
   passage: PassageView;
   code: string;
@@ -137,6 +167,7 @@ function TimelineItem({
   addVersionHref?: string;
   mine?: boolean;
   editableStoryIds: string[];
+  report?: { loggedIn: boolean };
 }) {
   const isOrigin = passage.type === "ORIGIN";
   return (
@@ -156,6 +187,7 @@ function TimelineItem({
           addVersionHref={addVersionHref}
           mine={mine}
           editableStoryIds={editableStoryIds}
+          report={report}
         />
       </div>
     </div>
@@ -168,6 +200,7 @@ export function History({
   givenPassageIds = [],
   receivedPassageIds = [],
   editableStoryIds = [],
+  report,
 }: {
   passages: PassageView[];
   code: string;
@@ -177,6 +210,8 @@ export function History({
   receivedPassageIds?: string[];
   /** Stories written by the logged-in account: they get a « Modifier mon récit » link. */
   editableStoryIds?: string[];
+  /** Set when anyone who sees a story may report it (« Signaler »). */
+  report?: { loggedIn: boolean };
 }) {
   const t = useTranslations("token.history");
   const versionHref = (p: PassageView) =>
@@ -184,7 +219,7 @@ export function History({
       ? `/j/${code}/version/${p.id}`
       : undefined;
   const mine = (p: PassageView) => receivedPassageIds.includes(p.id);
-  const shared = (p: PassageView) => ({ code, addVersionHref: versionHref(p), mine: mine(p), editableStoryIds });
+  const shared = (p: PassageView) => ({ code, addVersionHref: versionHref(p), mine: mine(p), editableStoryIds, report });
   const { recent, older, origin } = splitHistory(passages);
   return (
     <section className="flex flex-col gap-1.5">

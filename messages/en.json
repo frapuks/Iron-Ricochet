@@ -458,5 +458,37 @@
       "notFound": "This story could not be found.",
       "notAuthor": "You can only edit your own stories."
     }
+  },
+  "report": {
+    "title": "Report this content",
+    "open": "Report",
+    "close": "Close",
+    "why": "Why?",
+    "reasons": {
+      "CONCERNS_ME": "This story is about me",
+      "INAPPROPRIATE": "Inappropriate content",
+      "PSEUDONYM_INAPPROPRIATE": "Inappropriate nickname",
+      "ABUSIVE_CLAIM": "Abusive claim (token registered without having received it)",
+      "OTHER": "Other"
+    },
+    "explanation": "Explain why you are reporting this",
+    "email": "Your email",
+    "emailPlaceholder": "you@email.com",
+    "send": "Send",
+    "sending": "Sending…",
+    "hint": "To send: {items}.",
+    "missing": {
+      "reason": "pick a reason",
+      "explanation": "explain in a few words",
+      "email": "enter your email"
+    },
+    "thanks": "Thank you, we will review this report.",
+    "thanksHidden": "This content is hidden until we have checked it.",
+    "errors": {
+      "limit": "You have reached the limit of 5 reports per day. Try again tomorrow.",
+      "already": "You have already reported this content.",
+      "notFound": "This content is no longer visible.",
+      "other": "The report could not be sent. Check the form."
+    }
   }
 }

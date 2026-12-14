@@ -93,6 +93,7 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
             givenPassageIds={state === "ancien" ? viewer.givenPassageIds : []}
             receivedPassageIds={viewer.receivedPassageIds}
             editableStoryIds={state === "actuel" || state === "ancien" ? viewer.editableStoryIds : []}
+            report={{ loggedIn }}
           />
         </>
       ) : (

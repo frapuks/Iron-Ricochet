@@ -458,5 +458,37 @@
       "notFound": "Ce récit est introuvable.",
       "notAuthor": "Tu ne peux modifier que tes propres récits."
     }
+  },
+  "report": {
+    "title": "Signaler ce contenu",
+    "open": "Signaler",
+    "close": "Fermer",
+    "why": "Pourquoi ?",
+    "reasons": {
+      "CONCERNS_ME": "Ce récit me concerne",
+      "INAPPROPRIATE": "Contenu inapproprié",
+      "PSEUDONYM_INAPPROPRIATE": "Pseudo inapproprié",
+      "ABUSIVE_CLAIM": "Réclamation abusive (jeton enregistré sans l'avoir reçu)",
+      "OTHER": "Autre"
+    },
+    "explanation": "Explique pourquoi tu signales",
+    "email": "Ton email",
+    "emailPlaceholder": "ton@email.fr",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "hint": "Pour envoyer : {items}.",
+    "missing": {
+      "reason": "choisis un motif",
+      "explanation": "explique en quelques mots",
+      "email": "indique ton email"
+    },
+    "thanks": "Merci, nous allons examiner ce signalement.",
+    "thanksHidden": "Ce contenu est masqué en attendant notre vérification.",
+    "errors": {
+      "limit": "Tu as atteint la limite de 5 signalements par jour. Réessaie demain.",
+      "already": "Tu as déjà signalé ce contenu.",
+      "notFound": "Ce contenu n'est plus visible.",
+      "other": "Le signalement n'a pas pu être envoyé. Vérifie le formulaire."
+    }
   }
 }
