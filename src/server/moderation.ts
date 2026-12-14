@@ -281,8 +281,13 @@ export async function decideReport(
     const account = r.reporterUserId ? accounts.get(r.reporterUserId) : undefined;
     return { kind: reporterKind, to: account ? recipientOf(account) : { email: r.email, locale: r.locale, pseudonym: null } };
   });
-  const mails = await buildMails([...reporterMails, ...outcome.pending], { code: outcome.tokenCode, decision: action });
-  return { ok: true, mails };
+  // R8: a reporter may be a stranger (the token of the month page has a report button), so their mail
+  // never carries the token code. The authors' mails do: they already know it.
+  const [toReporters, toAuthors] = await Promise.all([
+    buildMails(reporterMails, { decision: action }),
+    buildMails(outcome.pending, { code: outcome.tokenCode, decision: action }),
+  ]);
+  return { ok: true, mails: [...toReporters, ...toAuthors] };
 }
 
 /**

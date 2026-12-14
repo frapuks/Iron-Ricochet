@@ -560,11 +560,11 @@
     "helloNoName": "Hello,",
     "reportAccepted": {
       "subject": "Your report has been handled",
-      "intro": "Thank you for reporting content on token {code}. We reviewed it and took action: {decision, select, HIDE {the content is hidden} DELETE {the content is deleted} MARK_DISPUTED {the passage is marked as disputed} REPLACE_PSEUDONYM {the pseudonym is replaced} DELETE_ACCOUNT {its author's account is deleted} other {the content is hidden}}."
+      "intro": "Thank you for your report. We reviewed the content you reported and took action: {decision, select, HIDE {the content is hidden} DELETE {the content is deleted} MARK_DISPUTED {the passage is marked as disputed} REPLACE_PSEUDONYM {the pseudonym is replaced} DELETE_ACCOUNT {its author's account is deleted} other {the content is hidden}}."
     },
     "reportRejected": {
       "subject": "Your report has been reviewed",
-      "intro": "Thank you for reporting content on token {code}. We reviewed it and it stays visible: it does not seem to go against Ricochet's rules."
+      "intro": "Thank you for your report. We reviewed the content you reported and it stays visible: it does not seem to go against Ricochet's rules."
     },
     "storyHidden": {
       "subject": "Your story has been hidden",

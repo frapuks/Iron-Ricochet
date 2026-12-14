@@ -25,7 +25,7 @@ describe("renderEmail", () => {
 
   it("greets without a name and renders no link block when there is no link", async () => {
     const m = await renderEmail("reportAccepted", "fr", {
-      values: { code: "4F7K-2QXM-H8TB", decision: "MARK_DISPUTED" },
+      values: { decision: "MARK_DISPUTED" },
     });
     expect(m.subject).toBe("Ton signalement a été traité");
     expect(m.text.startsWith("Bonjour,")).toBe(true);
@@ -45,8 +45,18 @@ describe("renderEmail", () => {
   });
 
   it("renders the English rejected subject", async () => {
-    const m = await renderEmail("reportRejected", "en", { values: { code: "X" } });
+    const m = await renderEmail("reportRejected", "en", { values: {} });
     expect(m.subject).toBe("Your report has been reviewed");
+  });
+
+  it("never puts the token code in a reporter mail, even when one is passed (R8)", async () => {
+    const code = "4F7K-2QXM-H8TB";
+    for (const kind of ["reportAccepted", "reportRejected"] as const) {
+      for (const locale of ["fr", "en"] as const) {
+        const m = await renderEmail(kind, locale, { values: { code, decision: "HIDE" } });
+        for (const part of [m.subject, m.text, m.html]) expect(part).not.toContain(code);
+      }
+    }
   });
 
   it("renders the outro only when the kind has one", async () => {

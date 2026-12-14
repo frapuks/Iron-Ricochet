@@ -16,7 +16,7 @@ describe("moderationMail", () => {
   });
 
   it("has no link without a path", async () => {
-    const m = await moderationMail("reportRejected", { email: "a@x.fr", locale: "en", pseudonym: null }, { code: "C" });
+    const m = await moderationMail("reportRejected", { email: "a@x.fr", locale: "en", pseudonym: null }, {});
     expect(m.text).not.toContain("http");
     expect(m.text.startsWith("Hello,")).toBe(true);
   });

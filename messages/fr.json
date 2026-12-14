@@ -560,11 +560,11 @@
     "helloNoName": "Bonjour,",
     "reportAccepted": {
       "subject": "Ton signalement a été traité",
-      "intro": "Merci d'avoir signalé un contenu sur le jeton {code}. Nous l'avons examiné et nous avons agi : {decision, select, HIDE {le contenu est masqué} DELETE {le contenu est supprimé} MARK_DISPUTED {le passage est marqué comme contesté} REPLACE_PSEUDONYM {le pseudo est remplacé} DELETE_ACCOUNT {le compte de son auteur est supprimé} other {le contenu est masqué}}."
+      "intro": "Merci pour ton signalement. Nous avons examiné le contenu que tu as signalé et nous avons agi : {decision, select, HIDE {le contenu est masqué} DELETE {le contenu est supprimé} MARK_DISPUTED {le passage est marqué comme contesté} REPLACE_PSEUDONYM {le pseudo est remplacé} DELETE_ACCOUNT {le compte de son auteur est supprimé} other {le contenu est masqué}}."
     },
     "reportRejected": {
       "subject": "Ton signalement a été examiné",
-      "intro": "Merci d'avoir signalé un contenu sur le jeton {code}. Nous l'avons examiné et il reste visible : il ne nous semble pas contraire aux règles de Ricochet."
+      "intro": "Merci pour ton signalement. Nous avons examiné le contenu que tu as signalé et il reste visible : il ne nous semble pas contraire aux règles de Ricochet."
     },
     "storyHidden": {
       "subject": "Ton récit a été masqué",

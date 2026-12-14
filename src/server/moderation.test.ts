@@ -137,6 +137,8 @@ describe.skipIf(!run)("moderation decisions", () => {
     expect(res.mails).toHaveLength(1);
     expect(res.mails[0].to).toBe(ra.email);
     expect(res.mails[0].subject).toBe("Your report has been reviewed");
+    // R8: the reporter may be a stranger (token of the month page): the mail never hands out the code.
+    for (const part of [res.mails[0].subject, res.mails[0].text, res.mails[0].html]) expect(part).not.toContain(c.code);
   });
 
   it("Masquer on an auto-hidden story: keeps it hidden, mails only the reporter", async () => {
@@ -150,7 +152,7 @@ describe.skipIf(!run)("moderation decisions", () => {
     expect(res.mails).toHaveLength(1);
     expect(res.mails[0]).toMatchObject({ to: r.email, subject: "Ton signalement a été traité" });
     expect(res.mails[0].text).toContain("le contenu est masqué");
-    expect(res.mails[0].text).toContain(c.code);
+    for (const part of [res.mails[0].subject, res.mails[0].text, res.mails[0].html]) expect(part).not.toContain(c.code);
   });
 
   it("Masquer on a visible story: hides it, mails both reporters and the account author", async () => {
