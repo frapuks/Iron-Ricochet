@@ -3,13 +3,24 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { tooltipContent } from "./tooltip-content";
 
 export type MapPoint = { lat: number; lng: number; label: string };
 
 const START_COLOR = "#396850";
 const LATEST_COLOR = "#A13923";
 const STEP_COLOR = "#C25138";
+
+/** The map is a picture: nothing in it takes focus, pans or zooms. */
+export const STATIC_MAP_OPTIONS: L.MapOptions = {
+  dragging: false,
+  touchZoom: false,
+  doubleClickZoom: false,
+  scrollWheelZoom: false,
+  boxZoom: false,
+  keyboard: false,
+  zoomControl: false,
+  attributionControl: false,
+};
 
 /** `points` are in chronological order (first = starting point, last = latest). */
 export default function JourneyMap({
@@ -26,21 +37,12 @@ export default function JourneyMap({
   useEffect(() => {
     const el = ref.current;
     if (!el || points.length === 0) return;
-    const map = L.map(el, {
-      scrollWheelZoom: false,
-      dragging: !L.Browser.mobile,
-      zoomControl: true,
-      attributionControl: true,
-    });
-    map.attributionControl.setPrefix(false);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: `© <a href="https://www.openstreetmap.org/copyright">${attribution}</a>`,
-      maxZoom: 19,
-    }).addTo(map);
+    const map = L.map(el, STATIC_MAP_OPTIONS);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
 
     const latlngs = points.map((p) => L.latLng(p.lat, p.lng));
     if (latlngs.length > 1) {
-      L.polyline(latlngs, { color: LATEST_COLOR, weight: 2.5, dashArray: "5 6" }).addTo(map);
+      L.polyline(latlngs, { color: LATEST_COLOR, weight: 2.5, dashArray: "5 6", interactive: false }).addTo(map);
     }
     points.forEach((p, i) => {
       const isStart = i === 0;
@@ -52,15 +54,24 @@ export default function JourneyMap({
         weight: 2,
         fillColor: color,
         fillOpacity: 1,
-      })
-        .bindTooltip(tooltipContent(p.label))
-        .addTo(map);
+        interactive: false,
+      }).addTo(map);
     });
     map.fitBounds(L.latLngBounds(latlngs), { padding: [28, 28], maxZoom: 12 });
     return () => {
       map.remove();
     };
-  }, [points, attribution]);
+  }, [points]);
 
-  return <div ref={ref} role="img" aria-label={ariaLabel} className="isolate h-[220px] w-full rounded-[28px] bg-[#F0E6E1]" />;
+  return (
+    <div className="relative">
+      <div ref={ref} role="img" aria-label={ariaLabel} className="isolate h-[220px] w-full rounded-[28px] bg-[#F0E6E1]" />
+      <a
+        href="https://www.openstreetmap.org/copyright"
+        className="absolute right-3 bottom-3 z-[1000] rounded-lg bg-[rgba(255,255,255,0.85)] px-1.5 py-0.5 text-[11px] text-[#57423D]"
+      >
+        © {attribution}
+      </a>
+    </div>
+  );
 }

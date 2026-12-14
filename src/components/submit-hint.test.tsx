@@ -13,3 +13,8 @@ it("keeps an empty live region mounted when nothing is missing", () => {
   expect(live).toBeInTheDocument();
   expect(live).toHaveTextContent("");
 });
+
+it("puts the id on the paragraph so a field can point at it", () => {
+  const { container } = render(<SubmitHint id="x">Il manque un nom.</SubmitHint>);
+  expect(container.querySelector("p")).toHaveAttribute("id", "x");
+});

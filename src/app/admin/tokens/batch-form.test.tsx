@@ -48,6 +48,12 @@ describe("BatchForm", () => {
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(fr.admin.batch.error));
   });
 
+  it("describes both inputs by the hint while the form is incomplete", () => {
+    setup();
+    expect(screen.getByLabelText(fr.admin.batch.name)).toHaveAccessibleDescription(fr.admin.batch.nameRequired);
+    expect(screen.getByLabelText(fr.admin.batch.quantity)).toHaveAccessibleDescription(fr.admin.batch.nameRequired);
+  });
+
   it("shows the error message when the action rejects", async () => {
     createBatchAction.mockRejectedValue(new Error("db down"));
     const user = setup();

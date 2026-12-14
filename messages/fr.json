@@ -341,6 +341,7 @@
     "newBadge": "JETON TOUT NEUF",
     "titleNew": "Ce jeton n'a pas encore voyagé",
     "titleJourney": "Un jeton en voyage",
+    "plainTitle": "Jeton {code}",
     "scanPrompt": "Scanne ce jeton pour voir son voyage.",
     "scanCta": "Scanner un jeton",
     "summary": "{goodDeeds, plural, one {# bonne action} other {# bonnes actions}} · {cities, plural, one {# ville} other {# villes}} · depuis {since}",

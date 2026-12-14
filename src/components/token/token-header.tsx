@@ -33,7 +33,9 @@ export function TokenHeader({
         </span>
       )}
       <CodePill code={code} />
-      {variant !== "plain" && (
+      {variant === "plain" ? (
+        <h1 className="sr-only">{t("plainTitle", { code })}</h1>
+      ) : (
         <h1 className="mt-1 font-serif text-[32px] leading-10 font-normal">
           {title ?? (variant === "new" ? t("titleNew") : t("titleJourney"))}
         </h1>

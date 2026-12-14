@@ -19,14 +19,14 @@ export default async function Page({ params }: PageProps<"/unsubscribe/[key]">) 
   return (
     <div className="flex flex-col gap-4 pt-5">
       {found === null ? (
-        <p className="text-base leading-[25px]">{t("invalid")}</p>
+        <h1 className="font-serif text-[28px] leading-9 font-normal">{t("invalid")}</h1>
       ) : found.email ? (
         <>
           <h1 className="font-serif text-[28px] leading-9 font-normal">{t("title", { code: found.code })}</h1>
           <StopButton unsubscribeKey={key} />
         </>
       ) : (
-        <p className="text-base leading-[25px]">{t("done")}</p>
+        <h1 className="font-serif text-[28px] leading-9 font-normal">{t("done")}</h1>
       )}
       <Link href="/tokens" className={cn(buttonVariants({ variant: "soft", size: "lg" }), "text-ink")}>
         {t("tokens")}

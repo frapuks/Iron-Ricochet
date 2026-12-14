@@ -44,12 +44,13 @@ export function SearchForm({
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
+          aria-describedby="token-search-hint"
         />
         <Button type="submit" disabled={!complete}>
           {submit}
         </Button>
       </div>
-      <SubmitHint>{complete ? null : hint}</SubmitHint>
+      <SubmitHint id="token-search-hint">{complete ? null : hint}</SubmitHint>
     </form>
   );
 }

@@ -341,6 +341,7 @@
     "newBadge": "BRAND NEW TOKEN",
     "titleNew": "This token hasn't traveled yet",
     "titleJourney": "A token on the move",
+    "plainTitle": "Token {code}",
     "scanPrompt": "Scan this token to see its journey.",
     "scanCta": "Scan a token",
     "summary": "{goodDeeds, plural, one {# good deed} other {# good deeds}} · {cities, plural, one {# city} other {# cities}} · since {since}",

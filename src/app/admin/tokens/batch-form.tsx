@@ -58,7 +58,7 @@ export function BatchForm() {
         <h2 className="font-serif text-[26px] font-normal">{t("admin.batch.formTitle")}</h2>
         <div className="flex flex-col gap-2">
           <Label htmlFor="batch-name">{t("admin.batch.name")}</Label>
-          <Input id="batch-name" autoComplete="off" maxLength={80} aria-invalid={Boolean(errors.name)} {...register("name", { onChange: clearStatus })} />
+          <Input id="batch-name" autoComplete="off" maxLength={80} aria-invalid={Boolean(errors.name)} aria-describedby="batch-hint" {...register("name", { onChange: clearStatus })} />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="batch-quantity">{t("admin.batch.quantity")}</Label>
@@ -69,13 +69,14 @@ export function BatchForm() {
             min={1}
             max={1000}
             aria-invalid={Boolean(errors.quantity)}
+            aria-describedby="batch-hint"
             {...register("quantity", { onChange: clearStatus })}
           />
         </div>
         <Button type="submit" disabled={!isValid || pending}>
           {pending ? t("admin.batch.submitting") : t("admin.batch.submit")}
         </Button>
-        <SubmitHint>{hint}</SubmitHint>
+        <SubmitHint id="batch-hint">{hint}</SubmitHint>
         <p role="status" className="min-h-5 text-center text-sm text-ink-muted">
           {status === "created" ? t("admin.batch.created") : status === "error" ? t("admin.batch.error") : ""}
         </p>
