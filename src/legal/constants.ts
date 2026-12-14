@@ -2,11 +2,9 @@ import { DEVICE_COOKIE, DEVICE_COOKIE_MAX_AGE } from "@/lib/device-cookie";
 import { HOLDER_COOKIE, HOLDER_COOKIE_MAX_AGE } from "@/lib/holder-key";
 import { SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session-cookie";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale } from "@/i18n/config";
-import { MAIL_WINDOW_MS } from "@/server/auth-throttle";
 import { EMAIL_TOKEN_TTL_MS } from "@/server/email-tokens";
-import { LOOKUP_WINDOW_MS } from "@/server/lookup-limit";
 import { REVERSE_DECIMALS } from "@/server/places";
-import { NOTIFICATION_RETENTION_DAYS, USED_EMAIL_TOKEN_GRACE_MS } from "@/server/purge";
+import { ANTI_ABUSE_RETENTION_MS, NOTIFICATION_RETENTION_DAYS, USED_EMAIL_TOKEN_GRACE_MS } from "@/server/purge";
 import { AUTO_HIDE_DISTINCT_PEOPLE, REPORT_PERSON_DAILY_LIMIT } from "@/server/reports";
 
 // SERVER-ONLY: this module imports server modules (and through them the Prisma client), and so do
@@ -35,7 +33,7 @@ export const FIGURES = {
   verifyLinkDays: EMAIL_TOKEN_TTL_MS.VERIFY_EMAIL / DAY_MS,
   changeEmailLinkHours: EMAIL_TOKEN_TTL_MS.CHANGE_EMAIL / HOUR_MS,
   usedLinkHours: USED_EMAIL_TOKEN_GRACE_MS / HOUR_MS,
-  antiAbuseHours: Math.max(LOOKUP_WINDOW_MS, MAIL_WINDOW_MS) / HOUR_MS,
+  antiAbuseHours: ANTI_ABUSE_RETENTION_MS / HOUR_MS,
   /** Decimals kept on a position sent to Nominatim. */
   nominatimDecimals: REVERSE_DECIMALS,
   autoHideReports: AUTO_HIDE_DISTINCT_PEOPLE,

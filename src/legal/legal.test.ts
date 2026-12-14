@@ -52,6 +52,11 @@ describe("legal documents", () => {
     expect(flat(legalDoc("privacy", "en", facts))).toContain("email address you typed");
   });
 
+  it("privacy states the anti-abuse counters are kept one hour at most and purged nightly", () => {
+    expect(flat(legalDoc("privacy", "fr", facts))).toContain("gardés 1 heure au plus, et effacés chaque nuit");
+    expect(flat(legalDoc("privacy", "en", facts))).toContain("kept for 1 hour at most, and deleted every night");
+  });
+
   it("privacy visibility names the admins before saying nobody else has access", () => {
     for (const [locale, admins] of [["fr", "les admins du site"], ["en", "the site’s admins"]] as const) {
       const visibility = legalDoc("privacy", locale, facts).sections.find((s) => s.id === "visibility")!;

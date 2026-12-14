@@ -78,6 +78,8 @@ docker compose ps
 
 Le conteneur `app` attend que la base soit prête, applique les migrations, puis démarre. Teste : `curl http://localhost:APP_PORT/api/health` doit répondre `{"status":"ok"}`.
 
+L’appli refuse de démarrer sur une configuration invalide (`SMTP_HOST` sans `SMTP_FROM`, `CONTACT_EMAIL` qui n’est pas une adresse, `APP_URL` absent) : `docker compose logs app` indique la variable fautive, sur une ligne `[config] …`. Les réglages incomplets mais permis (clés VAPID partielles, pas de `SMTP_HOST`) sont seulement signalés par un avertissement `[config]`.
+
 ### Espace admin et impression des jetons
 
 L’admin est réservé aux comptes qui ont le rôle ADMIN. Pour t’en donner un, crée d’abord ton compte sur le site, comme n’importe qui. Puis, au choix :
@@ -169,7 +171,7 @@ Si le fichier est sur un autre support, récupère-le d'abord avec `rclone copy 
 
 ## 9. Limiter les requêtes par IP (recommandé)
 
-L'appli limite par appareil les identifiants introuvables (10 par heure) et les essais de connexion (`/login`), mais un client qui refuse les cookies (curl, robot) est vu comme un nouvel appareil à chaque requête. Pour freiner ces clients, limite le débit par adresse IP dans le reverse proxy placé devant le Pi, en particulier sur `/login` (connexion, inscription) et `/login/forgot` (mot de passe oublié). L'appli elle-même ne stocke aucune adresse IP.
+L'appli limite par appareil les identifiants introuvables (10 par heure) et les essais de connexion (`/login`), mais un client qui refuse les cookies (curl, robot) est vu comme un nouvel appareil à chaque requête. Pour freiner ces clients, limite le débit par adresse IP dans le reverse proxy placé devant le Pi, en particulier sur `/login` (connexion, inscription) et `/login/forgot` (mot de passe oublié). L'appli elle-même ne stocke aucune adresse IP. Elle limite aussi par appareil les recherches de lieux (`/api/places/*` : 30 requêtes par minute, puis réponse 429).
 
 Exemple nginx (à adapter à ta configuration). Les actions serveur de Next.js sont des requêtes POST ; une clé vide n'est pas limitée, donc seuls les POST comptent dans les zones `ricochet_post` et `ricochet_auth` :
 

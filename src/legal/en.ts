@@ -155,7 +155,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
               `links sent by email: ${hours(F.resetLinkHours)} to change your password, ${F.verifyLinkDays} days to confirm your address, ${hours(F.changeEmailLinkHours)} to change your email. They are deleted when they expire, or ${hours(F.usedLinkHours)} after being used;`,
               `notifications: ${F.notificationDays} days;`,
               "push subscriptions: until you turn them off on the device, the push service reports them as expired, or you delete your account;",
-              `anti-abuse counters: they only count over ${hours(F.antiAbuseHours)}, and the oldest are deleted each time a new one is recorded;`,
+              `anti-abuse counters: they are kept for ${hours(F.antiAbuseHours)} at most, and deleted every night;`,
               "cookies: see the list above;",
               `reports: ${TO_FILL.en};`,
               `the moderation log, with the name shown at the time of each decision: ${TO_FILL.en};`,

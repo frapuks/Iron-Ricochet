@@ -155,7 +155,7 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
               `les liens envoyés par email : ${heures(F.resetLinkHours)} pour changer de mot de passe, ${F.verifyLinkDays} jours pour confirmer ton adresse, ${heures(F.changeEmailLinkHours)} pour changer d’email. Ils sont effacés quand ils expirent, ou ${heures(F.usedLinkHours)} après avoir servi ;`,
               `les notifications : ${F.notificationDays} jours ;`,
               "les abonnements aux notifications push : jusqu’à ce que tu les coupes sur l’appareil, que le service push les déclare périmés, ou que tu supprimes ton compte ;",
-              `les compteurs anti-abus : ils ne comptent que sur ${heures(F.antiAbuseHours)}, et les plus anciens sont effacés à chaque nouvel enregistrement ;`,
+              `les compteurs anti-abus : ils sont gardés ${heures(F.antiAbuseHours)} au plus, et effacés chaque nuit ;`,
               "les cookies : voir la liste plus haut ;",
               `les signalements : ${TO_FILL.fr} ;`,
               `le journal de modération, avec le nom affiché au moment de chaque décision : ${TO_FILL.fr} ;`,

@@ -7,6 +7,8 @@ import webpush from "web-push";
 process.env.MAIL_OUTBOX_DIR = path.resolve(process.env.MAIL_OUTBOX_DIR ?? "e2e/.outbox");
 process.env.PUSH_OUTBOX_DIR = path.resolve(process.env.PUSH_OUTBOX_DIR ?? "e2e/.push-outbox");
 process.env.SCHEDULER_DISABLED ??= "1";
+// The production startup check requires it; the standalone server inherits it.
+process.env.APP_URL ??= "http://127.0.0.1:3000";
 
 // Throwaway test keys, generated on every run and never stored.
 if (!process.env.VAPID_PUBLIC_KEY) {

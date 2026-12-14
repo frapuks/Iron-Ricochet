@@ -1,4 +1,6 @@
+import { getDeviceId } from "@/lib/device";
 import { getLocale } from "next-intl/server";
+import { takePlacesSlot } from "@/server/places-limit";
 import { PlacesAbortedError, PlacesBusyError, PlacesUnavailableError, reversePlace } from "@/server/places";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +19,9 @@ export async function GET(request: Request) {
   const lng = parse(params.get("lng"), -180, 180);
   if (lat === null || lng === null) {
     return Response.json({ error: "invalid_coordinates" }, { status: 400, headers });
+  }
+  if (!takePlacesSlot(await getDeviceId())) {
+    return Response.json({ error: "rate_limited" }, { status: 429, headers: { ...headers, "Retry-After": "60" } });
   }
   try {
     const locale = (await getLocale()) === "en" ? "en" : "fr";
