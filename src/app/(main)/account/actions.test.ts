@@ -124,6 +124,13 @@ describe("logoutAction", () => {
     await expect(logoutAction("https://fcm.googleapis.com/x")).rejects.toThrow(/^REDIRECT \/$/);
     await expect(logoutAction(new FormData())).rejects.toThrow(/^REDIRECT \/$/);
     expect(order).toEqual(["end", "forget", "end", "forget"]);
+    expect(h.forgetBrowserKeyAtLogout).toHaveBeenCalledWith("U");
+  });
+
+  it("forgets the browser without an account when nobody is logged in", async () => {
+    h.getCurrentUser.mockResolvedValue(null);
+    await expect(logoutAction()).rejects.toThrow(/^REDIRECT \/$/);
+    expect(h.forgetBrowserKeyAtLogout).toHaveBeenCalledWith(null);
   });
 
   it("still logs out, and logs why, when the holder cookie check fails", async () => {
@@ -135,9 +142,9 @@ describe("logoutAction", () => {
     error.mockRestore();
   });
 
-  it("only ends the session when the no-JavaScript form posts its FormData", async () => {
+  it("removes no push device when the no-JavaScript form posts its FormData", async () => {
     await expect(logoutAction(new FormData())).rejects.toThrow(/^REDIRECT \/$/);
-    expect(h.getCurrentUser).not.toHaveBeenCalled();
+    expect(h.removePushDevice).not.toHaveBeenCalled();
     expect(h.endSession).toHaveBeenCalledOnce();
   });
 });

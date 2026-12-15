@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Nightly PostgreSQL backup for Ricochet. Meant to be run by cron on the Pi.
-# Exit codes: 0 = dump done and copied off the Pi, 2 = dump done but no off-Pi copy configured.
+# Exit codes: 0 = dump done and copied off the Pi, 2 = dump done but no off-Pi copy configured,
+# 3 = dump done and copied, but the old off-Pi copies could not be deleted (they pile up).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -49,6 +50,7 @@ mv "$TMP" "$FILE"
 echo "backup-db: wrote $FILE"
 
 COPIED=0
+REMOTE_PRUNED=1
 if [ -n "$BACKUP_RCLONE_REMOTE" ]; then
   rclone copy "$FILE" "$BACKUP_RCLONE_REMOTE"
   echo "backup-db: copied to $BACKUP_RCLONE_REMOTE"
@@ -58,6 +60,7 @@ if [ -n "$BACKUP_RCLONE_REMOTE" ]; then
   # --b2-hard-delete: on Backblaze B2 a plain delete only hides the file and keeps it; other remotes ignore it.
   if ! rclone delete "$BACKUP_RCLONE_REMOTE" --b2-hard-delete --include 'ricochet-*.dump' --min-age "$((10#$BACKUP_KEEP_DAYS * 24 - 12))h"; then
     echo "backup-db: WARNING old copies were not deleted from $BACKUP_RCLONE_REMOTE" >&2
+    REMOTE_PRUNED=0
   fi
 fi
 
@@ -67,4 +70,7 @@ find "$BACKUP_DIR" -maxdepth 1 -name 'ricochet-*.dump' -mtime "+$((10#$BACKUP_KE
 if [ "$COPIED" -eq 0 ]; then
   echo "backup-db: WARNING no off-Pi copy (BACKUP_RCLONE_REMOTE is not set), the backup only exists on the Pi" >&2
   exit 2
+fi
+if [ "$REMOTE_PRUNED" -eq 0 ]; then
+  exit 3
 fi

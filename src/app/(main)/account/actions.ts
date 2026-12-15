@@ -15,13 +15,20 @@ import { removePushDevice } from "@/server/push-devices";
 
 /**
  * `endpoint` is this browser's push subscription: a shared device must stop receiving the account's alerts.
- * Without JavaScript the form posts its FormData instead, and only the session ends.
+ * Without JavaScript the form posts its FormData instead, and no push device is removed.
+ * Either way, this browser stops being recognised as the account's holder.
  */
 export async function logoutAction(endpoint?: unknown): Promise<void> {
-  if (typeof endpoint === "string" && endpoint.length > 0 && endpoint.length <= 2048) {
+  let userId: string | null = null;
+  try {
+    userId = (await getCurrentUser())?.id ?? null;
+  } catch (e) {
+    // Logging out must never fail because the account cannot be read: the session still ends.
+    console.error("[logout] current user not read:", e instanceof Error ? e.message : e);
+  }
+  if (userId && typeof endpoint === "string" && endpoint.length > 0 && endpoint.length <= 2048) {
     try {
-      const user = await getCurrentUser();
-      if (user) await removePushDevice(user.id, endpoint);
+      await removePushDevice(userId, endpoint);
     } catch (e) {
       // Logging out must never fail because of a push device.
       console.error("[logout] push device not removed:", e instanceof Error ? e.message : e);
@@ -29,7 +36,7 @@ export async function logoutAction(endpoint?: unknown): Promise<void> {
   }
   await endSession();
   try {
-    await forgetBrowserKeyAtLogout();
+    await forgetBrowserKeyAtLogout(userId);
   } catch (e) {
     // Logging out must never fail because of the holder cookie.
     console.error("[logout] holder cookie not checked:", e instanceof Error ? e.message : e);

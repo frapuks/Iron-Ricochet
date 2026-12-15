@@ -99,7 +99,7 @@ Avant d’imprimer un grand lot, imprime une seule feuille du PDF et scanne un Q
 Le conteneur `app` embarque un planificateur : il n’y a rien à installer ni à configurer en plus.
 
 - Tous les jours à 8 h (heure de Paris), chaque admin reçoit un email quand des signalements attendent une décision. Sans signalement en attente, aucun email n’est envoyé.
-- Tous les jours à 4 h 30, le planificateur efface ce qui a expiré : les liens d’email, les sessions, les compteurs anti-abus, les notifications de plus de 365 jours, les signalements décidés depuis plus d’un an et les décisions du journal de modération de plus de 3 ans. Ce sont les durées annoncées par la politique de confidentialité : pour en changer une, change la constante dans `src/server/purge.ts`, le texte suit tout seul.
+- Tous les jours à 4 h 30, le planificateur efface ce qui a expiré : les liens d’email, les sessions, les compteurs anti-abus, les notifications de plus de 365 jours, les signalements décidés depuis plus d’un an et les décisions du journal de modération de plus de 3 ans. Ce sont les durées annoncées par la politique de confidentialité : pour en changer une, change la constante dans `src/server/purge.ts` : le texte suit tout seul, tant que la durée reste un nombre entier d'années (sinon, adapte aussi `src/legal/constants.ts`).
 - Pour l’éteindre, mets `SCHEDULER_DISABLED=1` dans le `.env`.
 - Un redémarrage n’envoie jamais l’email deux fois : chaque exécution est notée dans la table `job_runs`.
 - Tous les jours à 0 h 05, le planificateur choisit le « jeton du mois » dès que le mois en cours n’en a pas et qu’un jeton éligible existe (un passage avec consentement). Relancé le même jour, il ne choisit rien de plus.
@@ -164,7 +164,7 @@ La copie hors du Pi va chez **Backblaze B2**, dans sa région Union européenne 
 3. Dans « Application Keys », crée une clé limitée à ce bucket, en lecture et écriture. Note le `keyID` et l’`applicationKey` (affichée une seule fois).
 4. Sur le Pi : `sudo apt install rclone`, puis `rclone config` : nouveau remote nommé `b2`, type `b2`, `account` = le keyID, `key` = l’applicationKey, `hard_delete` = `true`. Les clés restent dans la configuration rclone du Pi, jamais dans le dépôt.
 5. Dans `.env` : `BACKUP_RCLONE_REMOTE=b2:ricochet-backups-<…>` (le nom de ton bucket).
-6. Teste à la main : `~/ricochet/scripts/backup-db.sh; echo $?`. Code `0` : tout va bien. Code `2` : la sauvegarde existe sur le Pi mais il n'y a pas de copie hors du Pi (`BACKUP_RCLONE_REMOTE` vide).
+6. Teste à la main : `~/ricochet/scripts/backup-db.sh; echo $?`. Code `0` : tout va bien. Code `2` : la sauvegarde existe sur le Pi mais il n'y a pas de copie hors du Pi (`BACKUP_RCLONE_REMOTE` vide). Code `3` : la copie est faite, mais les anciennes n'ont pas pu être effacées chez Backblaze (souvent une clé sans le droit de supprimer) : elles s'accumulent, et la promesse des 14 jours n'est plus tenue. Regarde le journal de temps en temps.
 7. Ajoute la ligne cron (`crontab -e`) :
 
 ```cron

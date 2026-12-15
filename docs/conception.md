@@ -171,7 +171,7 @@ Un donneur sans compte qui a changé de téléphone ou de navigateur **ne peut p
 
 ### 6.4 Jeton du mois
 
-- Le 1er de chaque mois, un jeton est tiré au hasard et son historique devient public.
+- Chaque mois, un jeton est tiré au hasard et son historique devient public (tirage par une tâche quotidienne à 00:05, dès que le mois n'en a pas encore : en général le 1er).
 - Le tirage et la publication sont **entièrement automatiques**, sans validation admin. Seuls les jetons ayant au moins un passage avec consentement peuvent être tirés.
 - Les contenus masqués par la modération restent masqués sur le jeton du mois.
 - La page est mise à jour en direct pendant le mois ; il n'y a pas d'archives des mois précédents.
@@ -985,7 +985,7 @@ La V1 est découpée en 7 lots. Chaque lot se termine par quelque chose qu'on pe
 
 ### Lot 7 : Finitions et lancement (M)
 
-- Jeton du mois : tirage automatique le 1er du mois, page publique en direct, bloc sur l'accueil.
+- Jeton du mois : tirage automatique chaque mois (tâche quotidienne, dès que le mois n'en a pas), page publique en direct, bloc sur l'accueil.
 - Pages légales : mentions légales, confidentialité, CGU.
 - Accessibilité (contrastes, navigation au clavier, lecteurs d'écran) et performances sur mobile.
 - Tests avec quelques vrais jetons dans l'entourage avant l'ouverture.
