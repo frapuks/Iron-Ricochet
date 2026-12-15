@@ -53,6 +53,12 @@ if [ -n "$BACKUP_RCLONE_REMOTE" ]; then
   rclone copy "$FILE" "$BACKUP_RCLONE_REMOTE"
   echo "backup-db: copied to $BACKUP_RCLONE_REMOTE"
   COPIED=1
+  # Same retention off the Pi (the privacy policy states it): keep BACKUP_KEEP_DAYS daily dumps.
+  # The 12 hour margin spares tonight's copy even with BACKUP_KEEP_DAYS=1.
+  # --b2-hard-delete: on Backblaze B2 a plain delete only hides the file and keeps it; other remotes ignore it.
+  if ! rclone delete "$BACKUP_RCLONE_REMOTE" --b2-hard-delete --include 'ricochet-*.dump' --min-age "$((10#$BACKUP_KEEP_DAYS * 24 - 12))h"; then
+    echo "backup-db: WARNING old copies were not deleted from $BACKUP_RCLONE_REMOTE" >&2
+  fi
 fi
 
 # Prune after the off-Pi copy so a retention problem cannot skip it.

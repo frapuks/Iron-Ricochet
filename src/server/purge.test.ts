@@ -83,4 +83,64 @@ describe.skipIf(!process.env.DATABASE_URL)("purgeExpiredData", () => {
     const events = await db.authEvent.findMany({ where: { key: { startsWith: salt } } });
     expect(events.map((e) => e.key)).toEqual([`${salt}-recent`]);
   });
+
+  it("drops reports a year after their decision and moderation decisions after three years", async () => {
+    const batch = await db.batch.create({ data: { name: `purge-${salt}`, quantity: 1 } });
+    const token = await db.token.create({ data: { code: `PRG${salt}`.toUpperCase().slice(0, 12), batchId: batch.id } });
+    const holder = await db.holder.create({ data: { pseudonym: `purge-${salt}` } });
+    const passage = await db.passage.create({
+      data: {
+        tokenId: token.id,
+        receiverId: holder.id,
+        type: "ORIGIN",
+        date: new Date("2025-01-01"),
+        lat: 48.85,
+        lng: 2.35,
+        locationPrecision: "CITY",
+        locationLabel: "Paris",
+      },
+    });
+    const decision = (name: string, createdAt: Date) =>
+      db.moderationDecision.create({ data: { adminId: userId, action: "REJECT", comment: `${salt}-${name}`, createdAt } });
+    const report = (name: string, status: "OPEN" | "REJECTED", createdAt: Date, resolvedAt: Date | null) =>
+      db.report.create({
+        data: {
+          targetType: "PASSAGE",
+          targetId: passage.id,
+          passageId: passage.id,
+          subjectHolderId: holder.id,
+          reporterKey: `${salt}-${name}`,
+          deviceId: `${salt}-${name}`,
+          locale: "fr",
+          email: `purge-${salt}@test.invalid`,
+          relation: "SCAN",
+          reason: "OTHER",
+          explanation: "Une explication valable",
+          status,
+          createdAt,
+          resolvedAt,
+        },
+      });
+    try {
+      await decision("old", realAgo(3 * 365 * day + day));
+      await decision("recent", realAgo(3 * 365 * day - day));
+      await report("decided-old", "REJECTED", realAgo(400 * day), realAgo(366 * day));
+      await report("decided-recent", "REJECTED", realAgo(400 * day), realAgo(364 * day));
+      await report("open-old", "OPEN", realAgo(400 * day), null);
+
+      await purgeExpiredData(realNow);
+
+      const reports = await db.report.findMany({ where: { passageId: passage.id } });
+      expect(reports.map((r) => r.reporterKey.slice(salt.length + 1)).sort()).toEqual(["decided-recent", "open-old"]);
+      const decisions = await db.moderationDecision.findMany({ where: { adminId: userId } });
+      expect(decisions.map((d) => d.comment)).toEqual([`${salt}-recent`]);
+    } finally {
+      await db.report.deleteMany({ where: { passageId: passage.id } });
+      await db.moderationDecision.deleteMany({ where: { adminId: userId } });
+      await db.passage.delete({ where: { id: passage.id } });
+      await db.holder.delete({ where: { id: holder.id } });
+      await db.token.delete({ where: { id: token.id } });
+      await db.batch.delete({ where: { id: batch.id } });
+    }
+  });
 });

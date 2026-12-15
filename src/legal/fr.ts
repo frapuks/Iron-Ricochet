@@ -4,6 +4,7 @@ import type { LegalDoc, LegalFacts, LegalKind } from "./types";
 const fill = (value: string | null) => value ?? TO_FILL.fr;
 const c = F.cookies;
 const heures = (n: number) => (n === 1 ? "1 heure" : `${n} heures`);
+const ans = (n: number) => (n === 1 ? "1 an" : `${n} ans`);
 
 export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
   legal: (f) => ({
@@ -81,7 +82,7 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
               "le journal de modération : chaque décision des admins (action, date, contenu concerné). Il garde le nom affiché au moment de la décision, même si le compte est supprimé ensuite.",
             ],
           },
-          { p: `L’application n’enregistre jamais ton adresse IP. Le serveur placé devant elle (le reverse proxy) peut tenir des journaux techniques : ${TO_FILL.fr}.` },
+          { p: `L’application n’enregistre jamais ton adresse IP. Le serveur placé devant elle (le reverse proxy) tient des journaux techniques (adresse IP, page demandée, date et navigateur), gardés ${F.proxyLogDays} jours, pour diagnostiquer les pannes et les attaques.` },
         ],
       },
       {
@@ -109,7 +110,7 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
               "à part eux, personne d’autre n’y a accès, sauf pour le jeton du mois.",
             ],
           },
-          { p: "Le 1er de chaque mois, un jeton est tiré au hasard et sa page devient publique : c’est le jeton du mois. Elle montre seulement les passages dont l’auteur a donné son accord. Les autres n’y apparaissent que sous la forme « une bonne action à <ville> », avec la date. Le mot du donneur n’y est jamais publié, et les lieux de la carte sont arrondis à environ 1 km." },
+          { p: "Chaque mois, un jeton est tiré au hasard et sa page devient publique : c’est le jeton du mois. Elle montre seulement les passages dont l’auteur a donné son accord. Les autres n’y apparaissent que sous la forme « une bonne action à <ville> », avec la date. Le mot du donneur n’y est jamais publié, et les lieux de la carte sont arrondis à environ 1 km." },
         ],
       },
       {
@@ -120,7 +121,7 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           {
             list: [
               `${c.device.name} : un identifiant anonyme de ton appareil, pour limiter les abus. ${c.device.days} jours.`,
-              `${c.holder.name} : une clé qui retient les passages enregistrés depuis ce navigateur, pour te reconnaître comme détenteur et te proposer de les rattacher à un compte. ${c.holder.days} jours, renouvelés à chaque enregistrement.`,
+              `${c.holder.name} : une clé qui retient les passages enregistrés depuis ce navigateur, pour te reconnaître comme détenteur et te proposer de les rattacher à un compte. ${c.holder.days} jours, renouvelés à chaque enregistrement. Effacée quand tu te déconnectes, sauf si elle garde des passages pas encore rattachés à un compte.`,
               `${c.session.name} : te garde connecté à ton compte. ${c.session.days} jours, renouvelés à chaque visite.`,
               `${c.locale.name} : la langue que tu as choisie. ${c.locale.days} jours.`,
             ],
@@ -137,7 +138,8 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
             list: [
               "les serveurs de cartes d’OpenStreetMap (fondation OpenStreetMap, OSMF) : ton navigateur leur demande directement les images des cartes, ils reçoivent donc ton adresse IP ;",
               `Nominatim (fondation OpenStreetMap) : quand tu cherches une ville, il reçoit seulement le texte saisi. Quand tu places ou déplaces le point (ta position y compris), il reçoit ce point arrondi à ${F.nominatimDecimals} décimales (environ 100 m), pour trouver la ville. Tout passe par le serveur de Ricochet : Nominatim ne reçoit jamais ton adresse IP ;`,
-              `le service d’envoi des emails : ${TO_FILL.fr}. Il reçoit ton adresse email et le contenu des emails ;`,
+              "le service d’envoi des emails : Brevo, une société française dont les serveurs sont dans l’Union européenne. Il reçoit ton adresse email et le contenu des emails ;",
+              "le stockage des sauvegardes : Backblaze, dans sa région Union européenne. Il garde une copie chiffrée de la base de données ;",
               "si tu actives les notifications push, le service de ton navigateur : Google (Chrome, Android), Mozilla (Firefox), Microsoft (Edge, Windows) ou Apple (Safari, iPhone). Il reçoit une notification chiffrée et l’adresse d’abonnement de ton appareil. Certains de ces services sont situés hors de l’Union européenne ;",
               `l’hébergeur du site : ${fill(f.host)}.`,
             ],
@@ -157,9 +159,9 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
               "les abonnements aux notifications push : jusqu’à ce que tu les coupes sur l’appareil, que le service push les déclare périmés, ou que tu supprimes ton compte ;",
               `les compteurs anti-abus : ils ne comptent que sur ${heures(F.antiAbuseHours)}, et sont effacés au plus tard le lendemain ;`,
               "les cookies : voir la liste plus haut ;",
-              `les signalements : ${TO_FILL.fr} ;`,
-              `le journal de modération, avec le nom affiché au moment de chaque décision : ${TO_FILL.fr} ;`,
-              `les sauvegardes de la base : ${TO_FILL.fr} ;`,
+              `les signalements : jusqu’à la décision des admins, puis ${ans(F.reportYears)} ;`,
+              `le journal de modération, avec le nom affiché au moment de chaque décision : ${ans(F.moderationLogYears)} ;`,
+              `les sauvegardes de la base : ${F.backupDays} jours. Une donnée effacée disparaît donc aussi des sauvegardes au bout de ${F.backupDays} jours ;`,
               "les passages restent dans la chaîne, pour ne pas la casser. Si tu supprimes ton compte, ils apparaissent au nom d’« Un détenteur anonyme ».",
             ],
           },
@@ -244,7 +246,7 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
         id: "token-of-the-month",
         heading: "Jeton du mois",
         blocks: [
-          { p: "Le 1er de chaque mois, un jeton est tiré au hasard et sa page devient publique pendant le mois. Seuls les passages dont l’auteur a donné son accord y montrent leur pseudo et leur récit. Les autres n’y apparaissent que sous la forme « une bonne action à <ville> », avec la date. Les contenus masqués par la modération y restent masqués." },
+          { p: "Chaque mois, un jeton est tiré au hasard et sa page devient publique jusqu’à la fin du mois. Seuls les passages dont l’auteur a donné son accord y montrent leur pseudo et leur récit. Les autres n’y apparaissent que sous la forme « une bonne action à <ville> », avec la date. Les contenus masqués par la modération y restent masqués." },
         ],
       },
       {

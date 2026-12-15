@@ -4,6 +4,7 @@ import type { LegalDoc, LegalFacts, LegalKind } from "./types";
 const fill = (value: string | null) => value ?? TO_FILL.en;
 const c = F.cookies;
 const hours = (n: number) => (n === 1 ? "1 hour" : `${n} hours`);
+const years = (n: number) => (n === 1 ? "1 year" : `${n} years`);
 
 export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
   legal: (f) => ({
@@ -81,7 +82,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
               "the moderation log: every admin decision (action, date, content concerned). It keeps the name shown at the time of the decision, even if the account is deleted later.",
             ],
           },
-          { p: `The app never stores your IP address. The server in front of it (the reverse proxy) may keep technical logs: ${TO_FILL.en}.` },
+          { p: `The app never stores your IP address. The server in front of it (the reverse proxy) keeps technical logs (IP address, page requested, date and browser) for ${F.proxyLogDays} days, to diagnose outages and attacks.` },
         ],
       },
       {
@@ -109,7 +110,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
               "apart from them, nobody else has access, except for the token of the month.",
             ],
           },
-          { p: "On the 1st of each month, a token is drawn at random and its page becomes public: this is the token of the month. It shows only the passages whose author agreed. The others only appear as “a good deed in <city>”, with the date. The giver’s note is never published there, and the places on the map are rounded to about 1 km." },
+          { p: "Each month, a token is drawn at random and its page becomes public: this is the token of the month. It shows only the passages whose author agreed. The others only appear as “a good deed in <city>”, with the date. The giver’s note is never published there, and the places on the map are rounded to about 1 km." },
         ],
       },
       {
@@ -120,7 +121,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           {
             list: [
               `${c.device.name}: an anonymous identifier of your device, to limit abuse. ${c.device.days} days.`,
-              `${c.holder.name}: a key that remembers the passages recorded from this browser, to recognise you as a holder and offer to attach them to an account. ${c.holder.days} days, renewed at each recording.`,
+              `${c.holder.name}: a key that remembers the passages recorded from this browser, to recognise you as a holder and offer to attach them to an account. ${c.holder.days} days, renewed at each recording. Deleted when you log out, unless it still holds passages not yet attached to an account.`,
               `${c.session.name}: keeps you logged in to your account. ${c.session.days} days, renewed at each visit.`,
               `${c.locale.name}: the language you chose. ${c.locale.days} days.`,
             ],
@@ -137,7 +138,8 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
             list: [
               "the OpenStreetMap tile servers (OpenStreetMap Foundation, OSMF): your browser asks them directly for the map images, so they receive your IP address;",
               `Nominatim (OpenStreetMap Foundation): when you search for a city, it receives only the text you typed. When you place or move the point (your own position included), it receives that point rounded to ${F.nominatimDecimals} decimals (about 100 m), to find the city. Everything goes through Ricochet’s server: Nominatim never receives your IP address;`,
-              `the email delivery service: ${TO_FILL.en}. It receives your email address and the content of the emails;`,
+              "the email delivery service: Brevo, a French company whose servers are in the European Union. It receives your email address and the content of the emails;",
+              "the backup storage: Backblaze, in its European Union region. It keeps an encrypted copy of the database;",
               "if you turn on push notifications, your browser’s push service: Google (Chrome, Android), Mozilla (Firefox), Microsoft (Edge, Windows) or Apple (Safari, iPhone). It receives an encrypted notification and your device’s subscription address. Some of these services are located outside the European Union;",
               `the site’s host: ${fill(f.host)}.`,
             ],
@@ -157,9 +159,9 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
               "push subscriptions: until you turn them off on the device, the push service reports them as expired, or you delete your account;",
               `anti-abuse counters: they only count over ${hours(F.antiAbuseHours)}, and are deleted by the next day at the latest;`,
               "cookies: see the list above;",
-              `reports: ${TO_FILL.en};`,
-              `the moderation log, with the name shown at the time of each decision: ${TO_FILL.en};`,
-              `database backups: ${TO_FILL.en};`,
+              `reports: until the admins decide, then ${years(F.reportYears)};`,
+              `the moderation log, with the name shown at the time of each decision: ${years(F.moderationLogYears)};`,
+              `database backups: ${F.backupDays} days. Deleted data therefore also leaves the backups after ${F.backupDays} days;`,
               "passages stay in the chain, so as not to break it. If you delete your account, they appear under the name “An anonymous holder”.",
             ],
           },
@@ -244,7 +246,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
         id: "token-of-the-month",
         heading: "Token of the month",
         blocks: [
-          { p: "On the 1st of each month, a token is drawn at random and its page becomes public for the month. Only the passages whose author agreed show their nickname and story there. The others only appear as “a good deed in <city>”, with the date. Content hidden by moderation stays hidden there." },
+          { p: "Each month, a token is drawn at random and its page becomes public until the end of the month. Only the passages whose author agreed show their nickname and story there. The others only appear as “a good deed in <city>”, with the date. Content hidden by moderation stays hidden there." },
         ],
       },
       {

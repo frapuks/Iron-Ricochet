@@ -37,9 +37,28 @@ describe("legal documents", () => {
       for (const needle of [
         "ricochet_device", "ricochet_holder", "ricochet_session", "NEXT_LOCALE",
         "365", "400", "90", "OpenStreetMap", "Nominatim", "Google", "Mozilla", "Microsoft", "Apple", "15",
+        "Brevo", "Backblaze",
       ]) {
         expect(text, `${locale} privacy should contain ${needle}`).toContain(needle);
       }
+    }
+  });
+
+  it("privacy states the retention the nightly purge and the backups apply", () => {
+    const fr = flat(legalDoc("privacy", "fr", facts));
+    expect(fr).toContain("les signalements : jusqu’à la décision des admins, puis 1 an");
+    expect(fr).toContain("au moment de chaque décision : 3 ans");
+    expect(fr).toContain("les sauvegardes de la base : 14 jours");
+    expect(fr).toContain("gardés 14 jours");
+    const en = flat(legalDoc("privacy", "en", facts));
+    expect(en).toContain("reports: until the admins decide, then 1 year");
+    expect(en).toContain("at the time of each decision: 3 years");
+    expect(en).toContain("database backups: 14 days");
+  });
+
+  it("only the identity facts can still be left to fill in", () => {
+    for (const locale of LOCALES) {
+      expect(flat(legalDoc("privacy", locale, { publisher: "Camille", address: "Lyon", host: "Chez moi", contactEmail: "bonjour@ricochet.test" }))).not.toMatch(/\[(à compléter|to be completed)\]/);
     }
   });
 

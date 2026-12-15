@@ -4,7 +4,13 @@ import { SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session-cookie";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale } from "@/i18n/config";
 import { EMAIL_TOKEN_TTL_MS } from "@/server/email-tokens";
 import { REVERSE_DECIMALS } from "@/server/places";
-import { ANTI_ABUSE_RETENTION_MS, NOTIFICATION_RETENTION_DAYS, USED_EMAIL_TOKEN_GRACE_MS } from "@/server/purge";
+import {
+  ANTI_ABUSE_RETENTION_MS,
+  MODERATION_LOG_RETENTION_DAYS,
+  NOTIFICATION_RETENTION_DAYS,
+  REPORT_RETENTION_DAYS,
+  USED_EMAIL_TOKEN_GRACE_MS,
+} from "@/server/purge";
 import { AUTO_HIDE_DISTINCT_PEOPLE, REPORT_PERSON_DAILY_LIMIT } from "@/server/reports";
 
 // SERVER-ONLY: this module imports server modules (and through them the Prisma client), and so do
@@ -12,7 +18,7 @@ import { AUTO_HIDE_DISTINCT_PEOPLE, REPORT_PERSON_DAILY_LIMIT } from "@/server/r
 // Kept apart from index.ts so the locale modules can use these values without an import cycle.
 
 export const TO_FILL: Record<Locale, string> = { fr: "[à compléter]", en: "[to be completed]" };
-export const LEGAL_UPDATED = "2026-12-14";
+export const LEGAL_UPDATED = "2026-12-15";
 export const REPO_URL = "https://github.com/frapuks/Iron-Ricochet";
 
 const DAY_S = 86_400;
@@ -29,6 +35,12 @@ export const FIGURES = {
   },
   sessionDays: SESSION_MAX_AGE / DAY_S,
   notificationDays: NOTIFICATION_RETENTION_DAYS,
+  reportYears: REPORT_RETENTION_DAYS / 365,
+  moderationLogYears: MODERATION_LOG_RETENTION_DAYS / 365,
+  /** Matches BACKUP_KEEP_DAYS in .env.example: change both together. */
+  backupDays: 14,
+  /** Matches the reverse proxy log rotation described in docs/deploiement.md, not enforced by this code. */
+  proxyLogDays: 14,
   resetLinkHours: EMAIL_TOKEN_TTL_MS.RESET_PASSWORD / HOUR_MS,
   verifyLinkDays: EMAIL_TOKEN_TTL_MS.VERIFY_EMAIL / DAY_MS,
   changeEmailLinkHours: EMAIL_TOKEN_TTL_MS.CHANGE_EMAIL / HOUR_MS,
