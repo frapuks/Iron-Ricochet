@@ -21,18 +21,9 @@ docker compose version
 
 Conseil : fais tourner la base sur un SSD (USB ou NVMe) plutôt que sur la carte SD, qui s'use vite avec les écritures de PostgreSQL.
 
-## 3. Se connecter à GHCR
+## 3. L'image Docker
 
-Tant que le dépôt est privé, l'image aussi : il faut un jeton GitHub pour la télécharger.
-
-1. Sur GitHub : Settings > Developer settings > Personal access tokens, crée un jeton (classic) avec **uniquement** la permission `read:packages`.
-2. Sur le Pi :
-
-```bash
-echo "TON_JETON" | docker login ghcr.io -u frapuks --password-stdin
-```
-
-Quand le dépôt sera public, cette étape ne sera plus nécessaire.
+L'image `ghcr.io/frapuks/iron-ricochet` est publique : le Pi la télécharge sans se connecter à GitHub. Il n'y a rien à faire.
 
 ## 4. Copier les fichiers sur le Pi
 
@@ -57,9 +48,15 @@ nano .env
 - `POSTGRES_USER`, `POSTGRES_DB` : tu peux garder `ricochet`.
 - `POSTGRES_PASSWORD` : un mot de passe fort, avec **seulement des lettres et des chiffres** (il est placé dans une URL). Par exemple : `openssl rand -hex 24`.
 - `APP_PORT` : le port choisi pour le site sur le Pi.
-- `APP_URL` : l’adresse publique du site en https, **sans barre oblique à la fin** (par exemple `https://ricochet.exemple.fr`). Elle sert à fabriquer les QR codes imprimés : si elle est fausse, les jetons renvoient vers la mauvaise adresse.
+- `APP_URL` : l’adresse publique du site en https, **sans barre oblique à la fin** (par exemple `https://ricochet.ton-domaine.fr`, le sous-domaine choisi). Elle sert à fabriquer les QR codes imprimés : si elle est fausse, les jetons renvoient vers la mauvaise adresse. Une fois des jetons imprimés, elle ne doit plus changer : garde ce sous-domaine (et le domaine) aussi longtemps que des jetons circulent.
 - `NOMINATIM_URL` : facultatif. Adresse du service de recherche de lieux (par défaut `https://nominatim.openstreetmap.org`, limité à 1 requête par seconde). Laisse vide pour garder la valeur par défaut.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` : le serveur d’envoi des emails (confirmation d’adresse, mot de passe oublié, changement d’email). Brevo ou un autre fournisseur SMTP convient : `SMTP_PORT=587` (STARTTLS) ou `465` (TLS direct), `SMTP_USER` et `SMTP_PASSWORD` fournis par le service, `SMTP_FROM` une adresse que le fournisseur t’autorise à utiliser. Sans SMTP, aucun email ne part : l’app l’écrit seulement dans les logs, sans le lien. Les personnes ne peuvent alors ni confirmer leur adresse ni réinitialiser leur mot de passe : en production, renseigne-les.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` : le serveur d’envoi des emails (confirmation d’adresse, mot de passe oublié, changement d’email, alertes). Le fournisseur choisi est **Brevo** (c’est lui que nomme la politique de confidentialité) :
+  1. Crée un compte gratuit sur brevo.com.
+  2. Dans « Expéditeurs, domaines et IP dédiées », authentifie ton domaine : Brevo donne des enregistrements DNS (code Brevo, DKIM, DMARC) à ajouter chez ton registraire. Sans eux, les emails finissent dans les indésirables.
+  3. Dans « SMTP & API », onglet SMTP, crée une clé SMTP.
+  4. Dans `.env` : `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`, `SMTP_USER` = l’identifiant affiché dans cet onglet (une adresse en `@smtp-brevo.com`), `SMTP_PASSWORD` = la clé SMTP, `SMTP_FROM` = une adresse de ton domaine **où tu reçois vraiment les emails** (l’email « email changé » dit « réponds à cet email »), par exemple `SMTP_FROM="Ricochet <ricochet@ton-domaine.fr>"`.
+
+  Sans SMTP, aucun email ne part : l’app l’écrit seulement dans les logs, sans le lien. Les personnes ne peuvent alors ni confirmer leur adresse ni réinitialiser leur mot de passe : en production, renseigne-les.
 - `BACKUP_DIR`, `BACKUP_KEEP_DAYS`, `BACKUP_RCLONE_REMOTE` : voir la section sauvegarde.
 
 Le site doit être servi derrière ton reverse proxy HTTPS existant. Ce proxy doit transmettre les en-têtes `Host` et `X-Forwarded-Host` (les actions serveur de Next.js comparent l'origine de la requête à l'hôte, et le HTTPS sera nécessaire pour les notifications Web Push). Si le proxy tourne sur le Pi lui-même, mets `APP_BIND=127.0.0.1` dans `.env` : le port de l'app n'est alors plus joignable depuis le réseau, seulement depuis le Pi.
@@ -102,7 +99,7 @@ Avant d’imprimer un grand lot, imprime une seule feuille du PDF et scanne un Q
 Le conteneur `app` embarque un planificateur : il n’y a rien à installer ni à configurer en plus.
 
 - Tous les jours à 8 h (heure de Paris), chaque admin reçoit un email quand des signalements attendent une décision. Sans signalement en attente, aucun email n’est envoyé.
-- Tous les jours à 4 h 30, le planificateur efface ce qui a expiré : les liens d’email, les sessions, et les notifications de plus de 365 jours.
+- Tous les jours à 4 h 30, le planificateur efface ce qui a expiré : les liens d’email, les sessions, les compteurs anti-abus, les notifications de plus de 365 jours, les signalements décidés depuis plus d’un an et les décisions du journal de modération de plus de 3 ans. Ce sont les durées annoncées par la politique de confidentialité : pour en changer une, change la constante dans `src/server/purge.ts`, le texte suit tout seul.
 - Pour l’éteindre, mets `SCHEDULER_DISABLED=1` dans le `.env`.
 - Un redémarrage n’envoie jamais l’email deux fois : chaque exécution est notée dans la table `job_runs`.
 - Tous les jours à 0 h 05, le planificateur choisit le « jeton du mois » dès que le mois en cours n’en a pas et qu’un jeton éligible existe (un passage avec consentement). Relancé le même jour, il ne choisit rien de plus.
@@ -128,23 +125,22 @@ Les mentions légales (`/legal`), la politique de confidentialité (`/privacy`) 
 
 Mets entre guillemets une valeur qui contient des espaces ou un `#` (par exemple `LEGAL_ADDRESS="12 rue X, 68000 Colmar"`). Une variable vide affiche « [à compléter] » sur les pages légales.
 
-Les autres trous sont dans le code, à remplir dans `src/legal/fr.ts` et `src/legal/en.ts` (recherche `TO_FILL`) : le nom du fournisseur d’emails, les journaux du reverse proxy, et les durées de conservation des signalements, du journal de modération et des sauvegardes. Change aussi `LEGAL_UPDATED` dans `src/legal/constants.ts` à chaque modification du texte.
+Le reste du texte est complet. Il nomme Brevo (emails) et Backblaze B2, région Union européenne (sauvegardes), et annonce 14 jours pour les sauvegardes et pour les journaux du reverse proxy (sections 7 et 9) : si tu changes de fournisseur ou de durée, change le texte dans `src/legal/fr.ts`, `src/legal/en.ts` et `src/legal/constants.ts`, et mets à jour `LEGAL_UPDATED`.
 
 ## Avant l’ouverture
 
 Dans cet ordre :
 
-1. Déploie sur le Pi, avec HTTPS.
-2. Renseigne `APP_URL`, puis `SMTP_*`, avec un `SMTP_FROM` qui **accepte les réponses** (l’email « email changé » dit « réponds à cet email »).
-3. Renseigne `CONTACT_EMAIL`, `LEGAL_PUBLISHER`, `LEGAL_ADDRESS` et `LEGAL_HOST`.
-4. Remplace les `[à compléter]` restants dans `src/legal/fr.ts` et `src/legal/en.ts` : durées de conservation des signalements, du journal de modération et des sauvegardes, et nom du fournisseur d’emails.
-5. Génère les clés VAPID et teste une vraie notification push.
-6. Imprime une feuille et scanne un QR code avec un téléphone.
-7. Promeus un admin.
-8. Choisis la destination de la sauvegarde (`BACKUP_RCLONE_REMOTE`).
-9. Mets en place le `limit_req` de nginx.
-10. **Teste quelques vrais jetons avec des proches avant d’ouvrir** (conception, section 15).
-11. Le jeton du mois n’apparaît qu’une fois qu’un passage avec consentement existe (au prochain passage de 0 h 05).
+1. Choisis le sous-domaine, puis déploie sur le Pi, avec HTTPS.
+2. Renseigne `APP_URL`, puis `SMTP_*` avec Brevo (section 4), avec un `SMTP_FROM` qui **accepte les réponses** (l’email « email changé » dit « réponds à cet email »).
+3. Renseigne `CONTACT_EMAIL`, `LEGAL_PUBLISHER`, `LEGAL_ADDRESS` et `LEGAL_HOST` : les pages légales ne doivent plus afficher aucun « [à compléter] ».
+4. Génère les clés VAPID et teste une vraie notification push.
+5. Imprime une feuille et scanne un QR code avec un téléphone.
+6. Promeus un admin.
+7. Configure la sauvegarde vers Backblaze B2 (section 7) et vérifie que le script répond `0`.
+8. Vérifie que les journaux du reverse proxy sont gardés 14 jours, et mets en place son `limit_req` (section 9).
+9. **Teste quelques vrais jetons avec des proches avant d’ouvrir** (conception, section 15).
+10. Le jeton du mois n’apparaît qu’une fois qu’un passage avec consentement existe (au prochain passage de 0 h 05).
 
 ## 6. Mettre à jour
 
@@ -159,18 +155,21 @@ Chaque version fusionnée sur `main` (une fois la CI verte) produit une nouvelle
 
 ## 7. Sauvegarde nocturne
 
-Le script `scripts/backup-db.sh` fait un `pg_dump` dans `BACKUP_DIR`, garde `BACKUP_KEEP_DAYS` jours de sauvegardes, puis copie le fichier hors du Pi avec `rclone`.
+Le script `scripts/backup-db.sh` fait un `pg_dump` dans `BACKUP_DIR`, copie le fichier hors du Pi avec `rclone`, puis garde `BACKUP_KEEP_DAYS` jours de sauvegardes (14 par défaut) **sur le Pi comme sur la copie** : il efface lui-même les plus anciennes des deux côtés. La politique de confidentialité annonce ces 14 jours.
 
-1. Installe et configure rclone : `sudo apt install rclone && rclone config` (crée un remote, par exemple `monremote`).
-2. Dans `.env`, mets par exemple `BACKUP_RCLONE_REMOTE=monremote:ricochet-backups`.
-3. Teste à la main : `~/ricochet/scripts/backup-db.sh; echo $?`. Code `0` : tout va bien. Code `2` : la sauvegarde existe sur le Pi mais il n'y a pas de copie hors du Pi (`BACKUP_RCLONE_REMOTE` vide).
-4. Ajoute la ligne cron (`crontab -e`) :
+La copie hors du Pi va chez **Backblaze B2**, dans sa région Union européenne (gratuit sous 10 Go) :
+
+1. Crée un compte sur backblaze.com et choisis la région **EU Central** à l’inscription : la région est fixée par compte, on ne peut pas la changer ensuite.
+2. Crée un bucket **privé** (par exemple `ricochet-backups-<quelque chose d’unique>`), avec « Default Encryption » **activé** : la politique de confidentialité dit que la copie est chiffrée. Dans « Lifecycle Settings », choisis « Keep only the last version of the file ».
+3. Dans « Application Keys », crée une clé limitée à ce bucket, en lecture et écriture. Note le `keyID` et l’`applicationKey` (affichée une seule fois).
+4. Sur le Pi : `sudo apt install rclone`, puis `rclone config` : nouveau remote nommé `b2`, type `b2`, `account` = le keyID, `key` = l’applicationKey, `hard_delete` = `true`. Les clés restent dans la configuration rclone du Pi, jamais dans le dépôt.
+5. Dans `.env` : `BACKUP_RCLONE_REMOTE=b2:ricochet-backups-<…>` (le nom de ton bucket).
+6. Teste à la main : `~/ricochet/scripts/backup-db.sh; echo $?`. Code `0` : tout va bien. Code `2` : la sauvegarde existe sur le Pi mais il n'y a pas de copie hors du Pi (`BACKUP_RCLONE_REMOTE` vide).
+7. Ajoute la ligne cron (`crontab -e`) :
 
 ```cron
 30 3 * * * /home/pi/ricochet/scripts/backup-db.sh >> /var/log/ricochet-backup.log 2>&1
 ```
-
-Le script ne supprime pas les anciennes copies sur le remote : fais le ménage toi-même de temps en temps (ou configure une règle de conservation chez le fournisseur).
 
 Adapte le chemin. Si `/var/log/ricochet-backup.log` n'est pas modifiable par ton utilisateur, crée-le d'abord avec `sudo touch` puis `sudo chown $USER`.
 
@@ -183,9 +182,22 @@ docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB
 docker compose up -d
 ```
 
-Si le fichier est sur un autre support, récupère-le d'abord avec `rclone copy monremote:ricochet-backups/ricochet-AAAA-MM-JJ.dump backups/`.
+Si le fichier est sur un autre support, récupère-le d'abord avec `rclone copy b2:ricochet-backups-<…>/ricochet-AAAA-MM-JJ.dump backups/`.
 
-## 9. Limiter les requêtes par IP (recommandé)
+## 9. Le reverse proxy : journaux et limites par IP
+
+### Journaux d’accès : 14 jours
+
+La politique de confidentialité annonce que le reverse proxy garde ses journaux techniques (adresse IP, page demandée, date et navigateur) **14 jours**. Vérifie que c’est vrai. Avec nginx sur Raspberry Pi OS :
+
+```bash
+grep -rn "access_log" /etc/nginx/        # où vont les journaux (souvent /var/log/nginx/access.log)
+cat /etc/logrotate.d/nginx               # la rotation
+```
+
+Dans `/etc/logrotate.d/nginx`, il faut `daily` et `rotate 14` (c’est le réglage par défaut de Debian). Si tu vois autre chose, par exemple `weekly` et `rotate 52`, corrige ces deux lignes avec `sudo nano /etc/logrotate.d/nginx`. Si ton proxy n’est pas nginx (Caddy, Traefik…), règle l’équivalent, ou change la durée dans `src/legal/constants.ts` (`proxyLogDays`).
+
+### Limiter les requêtes par IP (recommandé)
 
 L'appli limite par appareil les identifiants introuvables (10 par heure) et les essais de connexion (`/login`), mais un client qui refuse les cookies (curl, robot) est vu comme un nouvel appareil à chaque requête. Pour freiner ces clients, limite le débit par adresse IP dans le reverse proxy placé devant le Pi, en particulier sur `/login` (connexion, inscription) et `/login/forgot` (mot de passe oublié). L'appli elle-même ne stocke aucune adresse IP. Elle limite aussi par appareil les recherches de lieux (`/api/places/*` : 30 requêtes par minute, puis réponse 429).
 

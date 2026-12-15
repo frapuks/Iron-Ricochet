@@ -530,6 +530,8 @@ Choix d'accessibilité : la couleur principale retenue est `#A13923` et non `#D9
 - V2 (photos) : rappel d'obtenir l'accord des personnes photographiées, floutage des visages proposé, suppression des métadonnées GPS, vigilance sur les photos d'enfants.
 - Toute personne concernée peut faire masquer un contenu immédiatement via « Signaler ».
 - Comptes à partir de 15 ans, ou accord d'un parent.
+- Durées de conservation : notifications 365 jours ; signalements jusqu'à la décision, puis 1 an ; journal de modération 3 ans ; sauvegardes 14 jours (sur le Pi et hors du Pi) ; journaux du reverse proxy 14 jours. L'application n'enregistre jamais d'adresse IP.
+- Sous-traitants : Brevo (emails, UE) et Backblaze B2 (sauvegardes chiffrées, région UE), en plus d'OpenStreetMap (cartes, Nominatim) et des services push des navigateurs.
 
 ---
 

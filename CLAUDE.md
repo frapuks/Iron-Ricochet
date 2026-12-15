@@ -61,13 +61,15 @@ Mettre à jour cette liste à la fin de chaque lot.
 ## Décisions prises
 
 - Licence : **AGPL-3.0** (fichier `LICENSE`). Le dépôt GitHub est public.
-- Emails : SMTP générique (Brevo ou autre fournisseur branché au déploiement, par variables d'environnement).
+- Emails : **Brevo**, en SMTP (variables `SMTP_*`), avec un `SMTP_FROM` qui reçoit les réponses.
 - Lieux : recherche de ville et nom du lieu via Nominatim (OpenStreetMap), avec attribution et au plus 1 requête par seconde.
-- Adresse publique du site : variable `APP_URL` (sert aux QR codes et aux emails) tant que le domaine n'est pas choisi.
-- Pages légales : rédigées avec des emplacements `[à compléter]` (identité de l'éditeur, hébergeur, durées de conservation) que le porteur du projet remplit.
+- Adresse publique du site : un **sous-domaine** d’un domaine du porteur du projet, dans `APP_URL` (sert aux QR codes et aux emails). Elle ne doit plus changer une fois des jetons imprimés.
+- Pages légales : texte complet ; seule l’identité (éditeur, adresse, hébergeur, contact) vient de variables d’environnement et affiche `[à compléter]` tant qu’elle manque.
+- Durées de conservation : notifications 365 jours, signalements 1 an après la décision, journal de modération 3 ans (effacés par le nettoyage de nuit, constantes dans `src/server/purge.ts`) ; sauvegardes 14 jours, sur le Pi comme hors du Pi ; journaux du reverse proxy 14 jours (réglés côté proxy).
+- Sauvegarde hors du Pi : **Backblaze B2**, région UE, bucket privé chiffré, via rclone (`BACKUP_RCLONE_REMOTE`).
+- Déconnexion : elle oublie aussi le navigateur comme détenteur, sauf s’il garde des passages pas encore rattachés à un compte (le cookie est alors leur seul lien).
 - Jeton du mois : choisi par une tâche quotidienne dès que le mois n’en a pas ; son code n’apparaît jamais publiquement ; l’identité légale vient de variables d’environnement.
 
 ## Décisions en attente
 
-- Nom de domaine, fournisseur d'emails définitif, durées de conservation des données (dont celle des notifications : 365 jours par défaut, et celles des signalements et du journal de modération).
-- Destination de la sauvegarde hors du Pi (remote rclone : quel service, quel compte).
+- Aucune avant le déploiement. Le nom exact du sous-domaine est choisi au déploiement.
