@@ -6,12 +6,14 @@ const h = vi.hoisted(() => ({
   deleteAccountWithPassword: vi.fn(),
   updatePseudonym: vi.fn(),
   removePushDevice: vi.fn(),
+  forgetBrowserKeyAtLogout: vi.fn(),
 }));
 vi.mock("@/server/push-devices", () => ({ removePushDevice: h.removePushDevice }));
 vi.mock("@/server/current-user", () => ({ getCurrentUser: h.getCurrentUser, endSession: h.endSession }));
 vi.mock("@/server/account-deletion", () => ({ deleteAccountWithPassword: h.deleteAccountWithPassword }));
 vi.mock("@/server/accounts", () => ({ sendVerificationEmail: vi.fn() }));
 vi.mock("@/server/profile", () => ({ updatePseudonym: h.updatePseudonym }));
+vi.mock("@/server/holder-session", () => ({ forgetBrowserKeyAtLogout: h.forgetBrowserKeyAtLogout }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
@@ -112,6 +114,24 @@ describe("logoutAction", () => {
     await expect(logoutAction("https://fcm.googleapis.com/x")).rejects.toThrow(/^REDIRECT \/$/);
     expect(h.endSession).toHaveBeenCalledOnce();
     expect(error).toHaveBeenCalledOnce();
+    error.mockRestore();
+  });
+
+  it("forgets this browser as a holder after ending the session, with or without JavaScript", async () => {
+    const order: string[] = [];
+    h.endSession.mockImplementation(async () => void order.push("end"));
+    h.forgetBrowserKeyAtLogout.mockImplementation(async () => void order.push("forget"));
+    await expect(logoutAction("https://fcm.googleapis.com/x")).rejects.toThrow(/^REDIRECT \/$/);
+    await expect(logoutAction(new FormData())).rejects.toThrow(/^REDIRECT \/$/);
+    expect(order).toEqual(["end", "forget", "end", "forget"]);
+  });
+
+  it("still logs out, and logs why, when the holder cookie check fails", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    h.forgetBrowserKeyAtLogout.mockRejectedValue(new Error("db down"));
+    await expect(logoutAction()).rejects.toThrow(/^REDIRECT \/$/);
+    expect(h.endSession).toHaveBeenCalledOnce();
+    expect(error).toHaveBeenCalledWith("[logout] holder cookie not checked:", "db down");
     error.mockRestore();
   });
 

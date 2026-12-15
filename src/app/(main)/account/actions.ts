@@ -8,6 +8,7 @@ import { isBusyError } from "@/server/busy-error";
 import { deleteAccountWithPassword } from "@/server/account-deletion";
 import { sendVerificationEmail } from "@/server/accounts";
 import { endSession, getCurrentUser } from "@/server/current-user";
+import { forgetBrowserKeyAtLogout } from "@/server/holder-session";
 import { describeMailError } from "@/server/mailer";
 import { updatePseudonym } from "@/server/profile";
 import { removePushDevice } from "@/server/push-devices";
@@ -27,6 +28,12 @@ export async function logoutAction(endpoint?: unknown): Promise<void> {
     }
   }
   await endSession();
+  try {
+    await forgetBrowserKeyAtLogout();
+  } catch (e) {
+    // Logging out must never fail because of the holder cookie.
+    console.error("[logout] holder cookie not checked:", e instanceof Error ? e.message : e);
+  }
   redirect("/");
 }
 

@@ -7,6 +7,7 @@ import {
   isValidBrowserKey,
 } from "@/lib/holder-key";
 import { shouldUseSecureCookie } from "@/lib/device-cookie";
+import { listAttachableHolders } from "./accounts";
 
 /** Hash of this browser's holder key, or null when the cookie is missing or malformed. Read-only. */
 export async function getBrowserKeyHash(): Promise<string | null> {
@@ -32,4 +33,16 @@ export async function issueBrowserKey(): Promise<string> {
     secure: shouldUseSecureCookie(process.env),
   });
   return hashBrowserKey(key);
+}
+
+/**
+ * At logout, forgets this browser as a holder, so a shared device stops showing the account's
+ * tokens. The cookie stays when it still holds passages that no account has taken: it is their
+ * only link, and deleting it would lose them for good.
+ */
+export async function forgetBrowserKeyAtLogout(): Promise<"forgotten" | "kept"> {
+  const keyHash = await getBrowserKeyHash();
+  if (keyHash && (await listAttachableHolders(keyHash)).length > 0) return "kept";
+  (await cookies()).delete(HOLDER_COOKIE);
+  return "forgotten";
 }
