@@ -13,6 +13,8 @@ import { sendFeedbackAction } from "./actions";
 export function FeedbackButton({ verified, className }: { verified: boolean; className?: string }) {
   const t = useTranslations("account.feedback");
   const ref = useRef<HTMLDialogElement>(null);
+  // A click that starts in the sheet and ends on the backdrop (selecting text) must not close it.
+  const pressedOnBackdrop = useRef(false);
   const [opened, setOpened] = useState(false);
 
   const open = () => {
@@ -32,8 +34,11 @@ export function FeedbackButton({ verified, className }: { verified: boolean; cla
           aria-labelledby="feedback-title"
           // Unmounted on close: the next opening starts from an empty form.
           onClose={() => setOpened(false)}
+          onPointerDown={(e) => {
+            pressedOnBackdrop.current = e.target === ref.current;
+          }}
           onClick={(e) => {
-            if (e.target === ref.current) ref.current?.close();
+            if (e.target === ref.current && pressedOnBackdrop.current) ref.current?.close();
           }}
           className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto bg-transparent p-0 backdrop:bg-ink-soft/70"
         >

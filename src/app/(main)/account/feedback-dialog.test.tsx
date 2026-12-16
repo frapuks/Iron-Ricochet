@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import fr from "../../../../messages/fr.json";
@@ -60,6 +60,17 @@ describe("FeedbackButton", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Écris-nous" }));
     expect(screen.getByLabelText("Ton message")).toHaveValue("");
+  });
+
+  it("closes on a tap on the backdrop, but not when a text selection ends there", async () => {
+    await openDialog();
+    const dialog = screen.getByRole("dialog");
+    fireEvent.pointerDown(screen.getByLabelText("Ton message"));
+    fireEvent.click(dialog);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    fireEvent.pointerDown(dialog);
+    fireEvent.click(dialog);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("asks to confirm the address first, since replies go there", async () => {
