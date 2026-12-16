@@ -302,7 +302,8 @@
       "errors": {
         "notApplicable": "This action is no longer possible on this content.",
         "other": "The action could not be applied. Try again."
-      }
+      },
+      "openJourney": "See the token’s journey"
     },
     "users": {
       "title": "Users",
@@ -420,7 +421,8 @@
     "accountInvite": "Create an account to be told about the next passages",
     "masked": "Pseudonym hidden",
     "anonymous": "An anonymous holder",
-    "heldByAnonymous": "Held by <strong>an anonymous holder</strong>"
+    "heldByAnonymous": "Held by <strong>an anonymous holder</strong>",
+    "adminLink": "Moderate this token"
   },
   "lookup": {
     "label": "I have a token",

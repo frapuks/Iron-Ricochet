@@ -302,7 +302,8 @@
       "errors": {
         "notApplicable": "Cette action n'est plus possible sur ce contenu.",
         "other": "L'action n'a pas pu être appliquée. Réessaie."
-      }
+      },
+      "openJourney": "Voir le voyage du jeton"
     },
     "users": {
       "title": "Utilisateurs",
@@ -420,7 +421,8 @@
     "accountInvite": "Crée un compte pour être prévenu des prochains passages",
     "masked": "Pseudo masqué",
     "anonymous": "Un détenteur anonyme",
-    "heldByAnonymous": "Détenu par <strong>un détenteur anonyme</strong>"
+    "heldByAnonymous": "Détenu par <strong>un détenteur anonyme</strong>",
+    "adminLink": "Modérer ce jeton"
   },
   "lookup": {
     "label": "J'ai un jeton",

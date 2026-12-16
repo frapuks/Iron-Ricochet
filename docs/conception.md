@@ -149,6 +149,7 @@ Un donneur sans compte qui a changé de téléphone ou de navigateur **ne peut p
 | Personne qui scanne le jeton | Consultation ponctuelle, au moment du scan |
 | Détenteur actuel ou ancien | Accès permanent, peut suivre l'évolution |
 | Personne n'ayant jamais eu le jeton | Aucun accès (hors jeton du mois) |
+| Admin | Accès permanent à tous les jetons, en lecture seule (lien vers la fiche de modération) |
 | Tout le monde | Jeton du mois, uniquement les passages dont l'auteur a consenti |
 
 > Limite connue : le QR code étant une URL fixe, une personne qui a photographié le QR code peut le rescanner. C'est acceptable vu le principe « rien à gagner ».
@@ -889,7 +890,8 @@ Admin   [Signalements (5)] [Jetons] [Utilisateurs] [Journal]
 ```
 
 - **Signalements** : file d'attente (contenus déjà masqués en premier) et fiche détaillée (voir 6.5). Actions : Rejeter, Masquer, Supprimer, Marquer contesté, Remplacer le pseudo, Supprimer le compte.
-- **Jetons** : créer un lot (nom, quantité) ; télécharger le PDF des QR codes à imprimer ; rechercher un jeton et voir tout son historique, contenus masqués compris.
+- **Jetons** : créer un lot (nom, quantité) ; voir la liste des jetons d'un lot (identifiant, nombre de passages, ville actuelle) ; télécharger le PDF des QR codes à imprimer ; rechercher un jeton et voir tout son historique, contenus masqués compris, ainsi que sa page publique (carte et récits).
+- **Accès** : lien « Espace admin » dans la page Compte des admins, et bouton « Retour à l'app » dans l'en-tête de l'espace admin.
 - **Utilisateurs** : rechercher un compte ; voir ses jetons, récits et signalements ; le supprimer.
 - **Journal** : toutes les décisions de modération (admin, action, date).
 - **Rôle admin** : attribué uniquement en base de données par le développeur, pas d'interface pour le donner ou le retirer.

@@ -28,4 +28,14 @@ describe("tokenPageState", () => {
   it("keeps a new token unscanned without the scan marker", () => {
     expect(tokenPageState({ scanned: false, hasPassages: false, viewer: stranger })).toBe("unscanned");
   });
+  it("lets an admin read any token without the scan marker", () => {
+    expect(tokenPageState({ scanned: false, hasPassages: true, viewer: stranger, admin: true })).toBe("admin");
+    expect(tokenPageState({ scanned: false, hasPassages: false, viewer: stranger, admin: true })).toBe("admin");
+  });
+  it("keeps the usual states for an admin who scanned or held the token", () => {
+    expect(tokenPageState({ scanned: true, hasPassages: true, viewer: stranger, admin: true })).toBe("scan");
+    expect(tokenPageState({ scanned: true, hasPassages: false, viewer: stranger, admin: true })).toBe("neuf");
+    expect(tokenPageState({ scanned: false, hasPassages: true, viewer: former, admin: true })).toBe("ancien");
+    expect(tokenPageState({ scanned: false, hasPassages: true, viewer: current, admin: true })).toBe("actuel");
+  });
 });

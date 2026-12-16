@@ -15,6 +15,8 @@ import { TokenSummary } from "@/components/token/token-summary";
 import { TurnReminder } from "@/components/token/turn-reminder";
 import { Button } from "@/components/ui/button";
 import { tokenPageState } from "@/lib/token-page-state";
+import { isAdminUser } from "@/server/admin-guard";
+import { getCurrentUser } from "@/server/current-user";
 import { resolveTokenVisit } from "@/server/token-access";
 import { getTokenView } from "@/server/token-view";
 import { getViewer } from "@/server/viewer";
@@ -37,9 +39,10 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
   const identity = await getViewerIdentity();
   const viewer = await getViewer(tokenId, identity);
   const loggedIn = identity.user !== null;
+  const admin = isAdminUser(await getCurrentUser());
 
   // Strangers without the scan marker only get the code: no journey data is loaded.
-  if (!scanned && !viewer.isCurrentHolder && !viewer.isFormerHolder) {
+  if (!scanned && !viewer.isCurrentHolder && !viewer.isFormerHolder && !admin) {
     return (
       <div className="flex flex-col gap-7 pt-2">
         <TokenHeader code={code} variant="plain">
@@ -55,7 +58,7 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
   const view = await getTokenView(code);
   if (!view) notFound();
 
-  const state = tokenPageState({ scanned, hasPassages: view.summary !== null, viewer });
+  const state = tokenPageState({ scanned, hasPassages: view.summary !== null, viewer, admin });
   const showCta = state === "neuf" || state === "scan";
   const marksSeen = identity.user !== null && (state === "actuel" || state === "ancien");
   // AlertsSection also checks that the account itself received the token.
@@ -73,8 +76,9 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
               state === "actuel" ? t("titleActual") : state === "ancien" ? t("titleFormer") : undefined
             }
           >
-            <TokenSummary summary={view.summary} showHolder={state === "scan" || state === "ancien"} />
+            <TokenSummary summary={view.summary} showHolder={state === "scan" || state === "ancien" || state === "admin"} />
             {state === "scan" && <ClaimCta code={view.code} kind="receive" />}
+            {state === "admin" && <AdminLink code={view.code} />}
           </TokenHeader>
           {state === "scan" && (
             <div className="flex gap-3 rounded-[20px] bg-soft p-4">
@@ -102,11 +106,20 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
       ) : (
         <TokenHeader code={view.code} variant="new">
           <p className="text-base leading-[26px] text-ink-muted">{t("newIntro")}</p>
-          <ClaimCta code={view.code} kind="start" />
+          {state === "admin" ? <AdminLink code={view.code} /> : <ClaimCta code={view.code} kind="start" />}
         </TokenHeader>
       )}
       {showCta && <HowItWorks />}
       {showCta && <ClaimBar code={view.code} kind={state === "neuf" ? "start" : "receive"} />}
     </div>
+  );
+}
+
+async function AdminLink({ code }: { code: string }) {
+  const t = await getTranslations("token");
+  return (
+    <Button asChild variant="soft" size="sm" className="mt-1 h-11 text-ink">
+      <Link href={`/admin/tokens/${code}`}>{t("adminLink")}</Link>
+    </Button>
   );
 }

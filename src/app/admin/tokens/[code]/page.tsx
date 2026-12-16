@@ -69,7 +69,12 @@ export default async function AdminTokenPage({ params }: PageProps<"/admin/token
 
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4">
-      <h1 className="font-serif text-[32px] font-normal [overflow-wrap:anywhere]">{view.code}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-serif text-[32px] font-normal [overflow-wrap:anywhere]">{view.code}</h1>
+        <Link href={`/j/${view.code}`} className="flex min-h-11 items-center text-sm font-semibold text-primary underline">
+          {v("openJourney")}
+        </Link>
+      </div>
       {view.passages.map((p) => (
         <Card key={p.id} className="flex flex-col gap-4">
           <h2 className="text-[17px] font-bold [overflow-wrap:anywhere]">
