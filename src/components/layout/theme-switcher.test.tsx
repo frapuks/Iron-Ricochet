@@ -31,3 +31,28 @@ describe("ThemeSwitcher", () => {
     expect(document.cookie).toContain("ricochet_theme=system");
   });
 });
+
+describe("ThemeSwitcher, browser bar", () => {
+  afterEach(() => {
+    cleanup();
+    document.head.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+  });
+
+  it("gives the browser bar the colour of the chosen theme, and back to the system on « Auto »", async () => {
+    document.head.insertAdjacentHTML(
+      "beforeend",
+      '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFF8F5"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1A1412">',
+    );
+    render(
+      <NextIntlClientProvider locale="fr" messages={fr}>
+        <ThemeSwitcher initial="system" />
+      </NextIntlClientProvider>,
+    );
+    const colours = () => [...document.head.querySelectorAll('meta[name="theme-color"]')].map((m) => m.getAttribute("content"));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Sombre" }));
+    expect(colours()).toEqual(["#1A1412", "#1A1412"]);
+    await user.click(screen.getByRole("button", { name: "Auto" }));
+    expect(colours()).toEqual(["#FFF8F5", "#1A1412"]);
+  });
+});

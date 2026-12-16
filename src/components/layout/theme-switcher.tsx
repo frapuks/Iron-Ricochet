@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { THEME_COOKIE, THEME_COOKIE_MAX_AGE, themeClass, themes, type Theme } from "@/lib/theme";
+import { THEME_COLORS, THEME_COOKIE, THEME_COOKIE_MAX_AGE, themeClass, themes, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 /** Applied at once on <html>, and kept in a cookie so the server renders the same theme next time. */
@@ -11,6 +11,11 @@ function applyTheme(theme: Theme) {
   root.classList.remove("light", "dark");
   const cls = themeClass(theme);
   if (cls) root.classList.add(cls);
+  // The browser bar too; the server renders the same colours on the next page.
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    const dark = cls ? cls === "dark" : (meta.getAttribute("media") ?? "").includes("dark");
+    meta.setAttribute("content", dark ? THEME_COLORS.dark : THEME_COLORS.light);
+  });
   const secure = location.protocol === "https:" ? "; secure" : "";
   document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=${THEME_COOKIE_MAX_AGE}; samesite=lax${secure}`;
 }
