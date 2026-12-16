@@ -242,16 +242,16 @@ export function PlacePicker({
   return (
     <div className="flex flex-col gap-2.5">
       <span className="text-[15px] font-semibold">{t("title")}</span>
-      <div role="group" aria-label={t("groupLabel")} className="grid grid-cols-2 gap-1 rounded-full bg-[#F6ECE7] p-1">
+      <div role="group" aria-label={t("groupLabel")} className="grid grid-cols-2 gap-1 rounded-full bg-soft p-1">
         {segment("EXACT", t("exact"))}
         {segment("CITY", t("city"))}
       </div>
-      <div className="relative isolate overflow-hidden rounded-[20px] border border-[#EFE2DC]">
+      <div className="relative isolate overflow-hidden rounded-[20px] border border-card-line">
         <div
           ref={mapEl}
           role="application"
           aria-label={state.precision === "EXACT" ? t("mapAriaExact") : t("mapAriaCity")}
-          className="h-[180px] w-full bg-[#F0E6E1]"
+          className="h-[180px] w-full bg-sand"
         />
         {canLocate && (
           <button

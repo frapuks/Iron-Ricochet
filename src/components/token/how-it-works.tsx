@@ -10,7 +10,7 @@ export function HowItWorks() {
       <div className="grid grid-cols-2 gap-2.5">
         {STEPS.map((n) => (
           <div key={n} className="flex flex-col gap-1.5 rounded-[20px] bg-white p-3.5">
-            <span className="flex size-7 items-center justify-center rounded-full bg-[#FCF2EC] text-[13px] font-bold text-primary">
+            <span className="flex size-7 items-center justify-center rounded-full bg-peach text-[13px] font-bold text-primary">
               {n}
             </span>
             <strong className="text-sm font-semibold">{t(`step${n}Title`)}</strong>

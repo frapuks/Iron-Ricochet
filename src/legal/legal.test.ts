@@ -35,7 +35,7 @@ describe("legal documents", () => {
     for (const locale of LOCALES) {
       const text = flat(legalDoc("privacy", locale, facts));
       for (const needle of [
-        "ricochet_device", "ricochet_holder", "ricochet_session", "NEXT_LOCALE",
+        "ricochet_device", "ricochet_holder", "ricochet_session", "NEXT_LOCALE", "ricochet_theme",
         "365", "400", "90", "OpenStreetMap", "Nominatim", "Google", "Mozilla", "Microsoft", "Apple", "15",
         "Brevo", "Backblaze",
       ]) {

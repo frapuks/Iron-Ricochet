@@ -65,10 +65,10 @@ export default function JourneyMap({
 
   return (
     <div className="relative isolate">
-      <div ref={ref} role="img" aria-label={ariaLabel} className="isolate h-[220px] w-full rounded-[28px] bg-[#F0E6E1]" />
+      <div ref={ref} role="img" aria-label={ariaLabel} className="isolate h-[220px] w-full rounded-[28px] bg-sand" />
       <a
         href="https://www.openstreetmap.org/copyright"
-        className="absolute right-3 bottom-3 z-[1000] rounded-lg bg-[rgba(255,255,255,0.85)] px-1.5 py-0.5 text-[11px] text-[#57423D]"
+        className="absolute right-3 bottom-3 z-[1000] rounded-lg bg-white/85 px-1.5 py-0.5 text-[11px] text-ink-muted"
       >
         © {attribution}
       </a>

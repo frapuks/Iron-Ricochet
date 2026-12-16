@@ -35,11 +35,11 @@ export function JourneyCard({
         attribution={t("attribution")}
       />
       <div className="flex flex-wrap gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF3F0] px-3 py-1.5 text-[13px] text-[#204F3A]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-sage px-3 py-1.5 text-[13px] text-sage-ink">
           <span className="size-2 rounded-full bg-secondary" />
           {t("start", { city: summary.startCity })}
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCF2EC] px-3 py-1.5 text-[13px] text-[#842410]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-peach px-3 py-1.5 text-[13px] text-peach-ink">
           <span className="size-2 rounded-full bg-primary" />
           {t("today", { city: summary.currentCity })}
         </span>

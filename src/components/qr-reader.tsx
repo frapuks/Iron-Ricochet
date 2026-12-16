@@ -75,7 +75,7 @@ export function QrReader() {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-[28px] bg-ink">
+      <div className="overflow-hidden rounded-[28px] bg-black">
         <video
           ref={videoRef}
           muted

@@ -1,23 +1,35 @@
 @import "tailwindcss";
 
+/*
+ * Light and dark themes. The `theme` cookie puts `light` or `dark` on <html>; without it the
+ * system preference decides. Every colour below is a light-dark() pair, so the classes stay the same.
+ * `white` is the surface colour (cards, sheets) and the text colour on strong colours: dark in the dark theme.
+ */
 :root {
+  color-scheme: light dark;
   /* Height of the fixed bottom nav (without the safe area); the claim bar sits right above it. */
   --nav-h: 75.5px;
-  --background: #fff8f5;
-  --foreground: #1f1b18;
-  --card: #ffffff;
-  --card-foreground: #1f1b18;
-  --primary: #a13923;
-  --primary-foreground: #ffffff;
-  --secondary: #396850;
-  --secondary-foreground: #ffffff;
-  --muted: #f6ece7;
-  --muted-foreground: #57423d;
-  --border: #dec0b9;
-  --input: #e3d8ca;
-  --ring: #a13923;
-  --destructive: #ba1a1a;
+  --background: light-dark(#fff8f5, #1a1412);
+  --foreground: light-dark(#1f1b18, #f0e4df);
+  --card: light-dark(#ffffff, #261e1b);
+  --card-foreground: light-dark(#1f1b18, #f0e4df);
+  --primary: light-dark(#a13923, #ffb4a3);
+  --primary-foreground: light-dark(#ffffff, #261e1b);
+  --secondary: light-dark(#396850, #9fd2b4);
+  --secondary-foreground: light-dark(#ffffff, #261e1b);
+  --muted: light-dark(#f6ece7, #352a26);
+  --muted-foreground: light-dark(#57423d, #d6c2bb);
+  --border: light-dark(#dec0b9, #5a4842);
+  --input: light-dark(#e3d8ca, #5a4d47);
+  --ring: light-dark(#a13923, #ffb4a3);
+  --destructive: light-dark(#ba1a1a, #ffb4ab);
   --radius: 1rem;
+}
+:root.light {
+  color-scheme: light;
+}
+:root.dark {
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -38,16 +50,32 @@
   --radius-lg: var(--radius);
 
   /* Brand palette */
-  --color-primary-light: #c25138;
-  --color-tertiary: #845000;
-  --color-ink: #1f1b18;
-  --color-ink-muted: #57423d;
-  --color-linen: #fff8f5;
-  --color-soft: #f6ece7;
-  --color-line: #dec0b9;
-  --color-field: #e3d8ca;
-  --color-card-line: #efe2dc;
-  --color-error: #ba1a1a;
+  --color-white: light-dark(#ffffff, #261e1b);
+  --color-primary-light: light-dark(#c25138, #ff8a70);
+  --color-primary-line: light-dark(#e7b9ac, #6b3a2e);
+  --color-tertiary: light-dark(#845000, #ffb95c);
+  --color-ink: light-dark(#1f1b18, #f0e4df);
+  --color-ink-muted: light-dark(#57423d, #d6c2bb);
+  --color-ink-soft: light-dark(#4a3f3a, #000000);
+  --color-linen: light-dark(#fff8f5, #1a1412);
+  --color-soft: light-dark(#f6ece7, #352a26);
+  --color-line: light-dark(#dec0b9, #5a4842);
+  --color-field: light-dark(#e3d8ca, #5a4d47);
+  --color-card-line: light-dark(#efe2dc, #3a2f2b);
+  --color-error: light-dark(#ba1a1a, #ffb4ab);
+  --color-error-ink: light-dark(#93000a, #ffdad6);
+  --color-error-soft: light-dark(#ffdad6, #5c1712);
+  --color-peach: light-dark(#fcf2ec, #3a2620);
+  --color-peach-ink: light-dark(#842410, #ffb4a3);
+  --color-sage: light-dark(#edf3f0, #1c2a23);
+  --color-sage-ink: light-dark(#204f3a, #a8d5bc);
+  --color-sage-line: light-dark(#cfe0d6, #2e463a);
+  --color-mint: light-dark(#bbeed0, #24503b);
+  --color-sand: light-dark(#f0e6e1, #2e2420);
+  --color-ochre: light-dark(#ffddba, #4a3000);
+  --color-ochre-ink: light-dark(#673d00, #ffddba);
+  --color-disabled: light-dark(#e2d8d3, #3a302c);
+  --color-outline: light-dark(#857470, #a08c87);
 
   --font-serif: var(--font-newsreader), serif;
   --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
@@ -56,4 +84,14 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* Dark theme: darken the OpenStreetMap tiles so the maps do not glare. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85);
+  }
+}
+:root.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85);
 }

@@ -84,7 +84,7 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
           {showAlerts && <AlertsSection code={view.code} tokenId={tokenId} variant="compact" />}
           {state === "scan" && (
             <div className="flex gap-3 rounded-[20px] bg-soft p-4">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A13923" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="mt-0.5 shrink-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="mt-0.5 shrink-0 stroke-primary">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 11v5M12 8h.01" />
               </svg>

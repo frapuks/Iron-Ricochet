@@ -117,13 +117,14 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
         id: "cookies",
         heading: "Cookies",
         blocks: [
-          { p: "Ricochet uses only four cookies, all needed for the site to work. That is why there is no banner to accept. No audience measurement, advertising or tracking cookie." },
+          { p: "Ricochet uses only five cookies, all needed for the site to work. That is why there is no banner to accept. No audience measurement, advertising or tracking cookie." },
           {
             list: [
               `${c.device.name}: an anonymous identifier of your device, to limit abuse. ${c.device.days} days.`,
               `${c.holder.name}: a key that remembers the passages recorded from this browser, to recognise you as a holder and offer to attach them to an account. ${c.holder.days} days, renewed at each recording. Deleted when you log out, unless it still holds passages not yet attached to an account.`,
               `${c.session.name}: keeps you logged in to your account. ${c.session.days} days, renewed at each visit.`,
               `${c.locale.name}: the language you chose. ${c.locale.days} days.`,
+              `${c.theme.name}: the theme you chose (light, dark or automatic). ${c.theme.days} days.`,
             ],
           },
           { p: "The site’s fonts are served by Ricochet itself." },

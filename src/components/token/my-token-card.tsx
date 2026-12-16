@@ -17,7 +17,7 @@ export function MyTokenCardView({ card, variant, alerts }: { card: MyTokenCard; 
       data-code={current || !alerts ? card.code : undefined}
       className={`flex items-center gap-3.5 text-ink ${
         current || !alerts
-          ? `rounded-3xl bg-white p-3.5 shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)] ${current ? "border-[1.5px] border-[#E7B9AC]" : "border border-[#EFE2DC]"}`
+          ? `rounded-3xl bg-white p-3.5 shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)] ${current ? "border-[1.5px] border-primary-line" : "border border-card-line"}`
           : ""
       }`}
     >
@@ -31,13 +31,13 @@ export function MyTokenCardView({ card, variant, alerts }: { card: MyTokenCard; 
           {t("stats", { passages: card.passages, cities: card.cities })}
         </span>
         {!current && card.newPassages > 0 && (
-          <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-[#FCF2EC] px-2.5 py-[3px] text-xs font-bold text-[#842410]">
-            <span className="size-[7px] rounded-full bg-[#A13923]" />
+          <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-peach px-2.5 py-[3px] text-xs font-bold text-peach-ink">
+            <span className="size-[7px] rounded-full bg-primary" />
             {t("newPassages", { count: card.newPassages })}
           </span>
         )}
       </div>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#57423D" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0 stroke-ink-muted">
         <path d="M9 6l6 6-6 6" />
       </svg>
     </Link>
@@ -46,7 +46,7 @@ export function MyTokenCardView({ card, variant, alerts }: { card: MyTokenCard; 
   return (
     <div
       data-code={card.code}
-      className="flex flex-col gap-3 rounded-3xl border border-[#EFE2DC] bg-white p-3.5 shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]"
+      className="flex flex-col gap-3 rounded-3xl border border-card-line bg-white p-3.5 shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]"
     >
       {link}
       <AlertControls

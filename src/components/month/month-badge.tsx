@@ -10,7 +10,7 @@ export function MonthBadge({ month, withYear }: { month: string; withYear: boole
     timeZone: "UTC",
   });
   return (
-    <span className="rounded-full bg-[#FFDDBA] px-3.5 py-1.5 text-xs font-bold tracking-[0.06em] text-[#673D00] uppercase">
+    <span className="rounded-full bg-ochre px-3.5 py-1.5 text-xs font-bold tracking-[0.06em] text-ochre-ink uppercase">
       {t("badge", { month: label })}
     </span>
   );

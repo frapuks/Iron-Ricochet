@@ -71,20 +71,20 @@ export function NotificationList({ items, now }: { items: NotificationItem[]; no
         <form key={item.id} action={openNotificationAction.bind(null, item.id)}>
           <button
             type="submit"
-            className={`flex w-full cursor-pointer items-start gap-3 rounded-[20px] border border-[#EFE2DC] p-3.5 text-left text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            className={`flex w-full cursor-pointer items-start gap-3 rounded-[20px] border border-card-line p-3.5 text-left text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               item.read ? "bg-transparent" : "bg-white"
             }`}
           >
             <span
               className="flex size-10 shrink-0 items-center justify-center rounded-full"
-              style={{ background: item.read ? "#F6ECE7" : "#FCF2EC" }}
+              style={{ background: item.read ? "var(--color-soft)" : "var(--color-peach)" }}
             >
               <svg
                 width="20"
                 height="20"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke={item.read ? "#57423D" : "#A13923"}
+                style={{ stroke: item.read ? "var(--color-ink-muted)" : "var(--color-primary)" }}
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"

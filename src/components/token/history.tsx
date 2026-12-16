@@ -72,7 +72,7 @@ function PassageCard({
   const editable = story && !story.hidden && editableStoryIds.includes(story.id);
   const onlyMasked = passage.disputed || (story?.hidden === true && !passage.giverStory);
   const tone = isOrigin
-    ? "border border-[#CFE0D6] bg-[#EDF3F0]"
+    ? "border border-sage-line bg-sage"
     : onlyMasked
       ? "bg-soft"
       : "border border-card-line bg-white shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]";
@@ -82,10 +82,10 @@ function PassageCard({
       <div className="flex items-center gap-2">
         <span className="font-serif text-[21px]">{nameLabel(passage.receiverName)}</span>
         {mine && (
-          <span className="rounded-full bg-[#FCF2EC] px-2.5 py-[3px] text-xs font-semibold text-[#842410]">{t("you")}</span>
+          <span className="rounded-full bg-peach px-2.5 py-[3px] text-xs font-semibold text-peach-ink">{t("you")}</span>
         )}
         {passage.disputed && (
-          <span className="rounded-full bg-[#FCF2EC] px-2.5 py-[3px] text-xs font-semibold text-[#842410]">{t("disputed")}</span>
+          <span className="rounded-full bg-peach px-2.5 py-[3px] text-xs font-semibold text-peach-ink">{t("disputed")}</span>
         )}
         {isOrigin && (
           <span className="rounded-full bg-secondary px-2.5 py-[3px] text-xs font-semibold text-white">
@@ -93,7 +93,7 @@ function PassageCard({
           </span>
         )}
       </div>
-      <span className={`-mt-2 font-serif text-sm italic ${isOrigin ? "text-[#204F3A]" : "text-ink-muted"}`}>
+      <span className={`-mt-2 font-serif text-sm italic ${isOrigin ? "text-sage-ink" : "text-ink-muted"}`}>
         {date} · {passage.locationLabel}
       </span>
       {passage.disputed ? (
@@ -120,8 +120,8 @@ function PassageCard({
         </div>
       )}
       {!passage.disputed && passage.giverStory && (
-        <div className="rounded-2xl bg-[#FCF2EC] px-3.5 py-3">
-          <span className="text-[13px] font-semibold text-[#842410]">
+        <div className="rounded-2xl bg-peach px-3.5 py-3">
+          <span className="text-[13px] font-semibold text-peach-ink">
             {passage.giverName === null ? t("giverNoteAnonymous") : t("giverNote", { name: nameLabel(passage.giverName) })}
           </span>
           <div className="mt-1">
@@ -139,7 +139,7 @@ function PassageCard({
         </div>
       )}
       {addVersionHref && (
-        <div className="flex flex-col gap-2.5 rounded-2xl border-[1.5px] border-dashed border-[#DEC0B9] p-3.5">
+        <div className="flex flex-col gap-2.5 rounded-2xl border-[1.5px] border-dashed border-line p-3.5">
           <p className="text-sm leading-[21px] text-ink-muted">
             {passage.receiverName === null ? ta("hintAnonymous") : ta("hint", { name: nameLabel(passage.receiverName) })}
           </p>
@@ -191,7 +191,7 @@ export function TimelineRow({ origin, last, children }: { origin: boolean; last?
         {origin ? (
           <span className="mt-[22px] size-4 rounded-full bg-secondary shadow-[0_0_0_5px_rgba(57,104,80,0.15)]" />
         ) : (
-          <span className="mt-[22px] size-3 rounded-full bg-[#8B716C]" />
+          <span className="mt-[22px] size-3 rounded-full bg-outline" />
         )}
         {!last && <span className="mt-1.5 w-0.5 flex-1 bg-line" />}
       </div>

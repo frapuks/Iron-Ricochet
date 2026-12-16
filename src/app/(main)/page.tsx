@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { MonthHomeBlock } from "@/components/month/month-home-block";
 import { TokenCodeForm } from "@/components/token-code-form";
 import { getContactEmail } from "@/server/legal-facts";
+import { getTheme } from "@/server/theme";
 import { getTokenOfTheMonthView } from "@/server/token-of-the-month-view";
 
 const STEPS = ["1", "2", "3", "4"] as const;
@@ -23,7 +24,7 @@ export default async function HomePage() {
             <li key={step} className="flex flex-col gap-1.5 rounded-[20px] bg-white p-3.5">
               <span
                 aria-hidden="true"
-                className="flex size-7 items-center justify-center rounded-full bg-[#FCF2EC] text-[13px] font-bold text-primary"
+                className="flex size-7 items-center justify-center rounded-full bg-peach text-[13px] font-bold text-primary"
               >
                 {step}
               </span>
@@ -33,7 +34,7 @@ export default async function HomePage() {
         </ol>
       </section>
       {view && <MonthHomeBlock view={view} />}
-      <SiteFooter contactEmail={getContactEmail()} />
+      <SiteFooter contactEmail={getContactEmail()} theme={await getTheme()} />
     </div>
   );
 }

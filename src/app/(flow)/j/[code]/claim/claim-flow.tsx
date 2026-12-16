@@ -152,9 +152,9 @@ export function ClaimFlow({
             <SubmitHint>{hasPseudonym ? null : t("hintStep1")}</SubmitHint>
           </form>
           <div className="flex items-center gap-3 text-[13px] font-semibold text-ink-muted">
-            <span className="h-px flex-1 bg-[#DEC0B9]" />
+            <span className="h-px flex-1 bg-line" />
             {t("or")}
-            <span className="h-px flex-1 bg-[#DEC0B9]" />
+            <span className="h-px flex-1 bg-line" />
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <Button asChild variant="soft" size="lg" className="h-[52px] text-[15px] text-ink">

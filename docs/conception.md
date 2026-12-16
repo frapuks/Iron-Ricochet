@@ -502,6 +502,13 @@ Inspirée du système « Warm Linen & Terracotta » : ambiance chaleureuse, huma
 
 Choix d'accessibilité : la couleur principale retenue est `#A13923` et non `#D96248`. Le texte blanc sur `#A13923` atteint un contraste d'environ 6,7:1, alors que sur `#D96248` il n'atteint qu'environ 3,6:1, sous le minimum de 4,5:1 recommandé pour le texte courant.
 
+
+### Mode sombre
+
+- Trois choix : **Auto** (suit le système, par défaut), **Clair**, **Sombre**. Réglage dans « Mon compte › Réglages » et dans le pied de page de l'accueil ; retenu dans ce navigateur par le cookie `ricochet_theme` (lu par le serveur : pas de flash au chargement).
+- Mêmes rôles de couleur, en version sombre : fond `#1A1412`, cartes `#261E1B`, texte `#F0E4DF`, texte secondaire `#D6C2BB`, principale `#FFB4A3` (texte sombre dessus), secondaire `#9FD2B4`. Toutes les couleurs sont des paires `light-dark()` dans `src/app/globals.css` : aucune couleur en dur dans les composants.
+- Les fonds de carte OpenStreetMap sont assombris par un filtre.
+
 ### Typographie
 
 - **Titres** : Newsreader (serif éditoriale), pour les titres et les pseudos des récits.

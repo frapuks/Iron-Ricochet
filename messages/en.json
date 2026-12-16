@@ -87,6 +87,7 @@
     "email": "Email",
     "password": "Password",
     "language": "Language",
+    "theme": "Theme",
     "settings": "Settings",
     "change": "Change",
     "emailUnverified": "Address not confirmed.",
@@ -747,5 +748,11 @@
     "done": "Got it: no more emails for this token.",
     "invalid": "This link is no longer valid.",
     "tokens": "My tokens"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "Auto",
+    "light": "Light",
+    "dark": "Dark"
   }
 }

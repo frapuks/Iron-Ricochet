@@ -38,7 +38,7 @@ export function DeleteAccount() {
       {open && (
         <form
           id="delete-account"
-          className="flex flex-col gap-2.5 rounded-3xl bg-[#FFDAD6] p-[18px]"
+          className="flex flex-col gap-2.5 rounded-3xl bg-error-soft p-[18px]"
           onSubmit={(e) => {
             e.preventDefault();
             if (!parsed.success || pending) return;
@@ -50,7 +50,7 @@ export function DeleteAccount() {
             });
           }}
         >
-          <p className="text-[15px] font-semibold text-[#93000A]">{t("deleteQuestion")}</p>
+          <p className="text-[15px] font-semibold text-error-ink">{t("deleteQuestion")}</p>
           {MODES.map((m) => (
             <button
               key={m}
@@ -64,7 +64,7 @@ export function DeleteAccount() {
               {t(`deleteMode.${m}`)}
             </button>
           ))}
-          {mode && <p className="text-sm text-[#93000A]">{t(`deleteConsequence.${mode}`)}</p>}
+          {mode && <p className="text-sm text-error-ink">{t(`deleteConsequence.${mode}`)}</p>}
           <div className="flex flex-col gap-2">
             <Label htmlFor="delete-password">{t("deletePassword")}</Label>
             <Input

@@ -22,7 +22,7 @@ export function MonthCard({ passage, loggedIn }: { passage: MonthPassage; logged
     <span className="rounded-full bg-secondary px-2.5 py-[3px] text-xs font-semibold text-white">{t("startPoint")}</span>
   );
   const disputedPill = passage.disputed && (
-    <span className="rounded-full bg-[#FCF2EC] px-2.5 py-[3px] text-xs font-semibold text-[#842410]">{t("disputed")}</span>
+    <span className="rounded-full bg-peach px-2.5 py-[3px] text-xs font-semibold text-peach-ink">{t("disputed")}</span>
   );
   const shared = passage.shared;
 
@@ -46,7 +46,7 @@ export function MonthCard({ passage, loggedIn }: { passage: MonthPassage; logged
     story.editedAt &&
     format.dateTime(new Date(`${story.editedAt}T00:00:00Z`), { day: "numeric", month: "short", timeZone: "UTC" });
   const tone = isOrigin
-    ? "border border-[#CFE0D6] bg-[#EDF3F0]"
+    ? "border border-sage-line bg-sage"
     : "border border-card-line bg-white shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]";
   return (
     <article className={`flex min-w-0 flex-1 flex-col gap-2 rounded-3xl p-[18px] ${loggedIn !== null ? "pb-1.5" : ""} ${tone}`}>
@@ -54,7 +54,7 @@ export function MonthCard({ passage, loggedIn }: { passage: MonthPassage; logged
         <span className="font-serif text-xl">{nameLabel(shared.name)}</span>
         {startPill}
       </div>
-      <span className={`-mt-1.5 font-serif text-sm italic ${isOrigin ? "text-[#204F3A]" : "text-ink-muted"}`}>
+      <span className={`-mt-1.5 font-serif text-sm italic ${isOrigin ? "text-sage-ink" : "text-ink-muted"}`}>
         {date} · {passage.city}
       </span>
       <p lang={story.language} className="text-[15px] leading-6 whitespace-pre-line">

@@ -2,6 +2,7 @@ import { DEVICE_COOKIE, DEVICE_COOKIE_MAX_AGE } from "@/lib/device-cookie";
 import { HOLDER_COOKIE, HOLDER_COOKIE_MAX_AGE } from "@/lib/holder-key";
 import { SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session-cookie";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale } from "@/i18n/config";
+import { THEME_COOKIE, THEME_COOKIE_MAX_AGE } from "@/lib/theme";
 import { EMAIL_TOKEN_TTL_MS } from "@/server/email-tokens";
 import { REVERSE_DECIMALS } from "@/server/places";
 import {
@@ -32,6 +33,7 @@ export const FIGURES = {
     holder: { name: HOLDER_COOKIE, days: HOLDER_COOKIE_MAX_AGE / DAY_S },
     session: { name: SESSION_COOKIE, days: SESSION_MAX_AGE / DAY_S },
     locale: { name: LOCALE_COOKIE, days: LOCALE_COOKIE_MAX_AGE / DAY_S },
+    theme: { name: THEME_COOKIE, days: THEME_COOKIE_MAX_AGE / DAY_S },
   },
   sessionDays: SESSION_MAX_AGE / DAY_S,
   notificationDays: NOTIFICATION_RETENTION_DAYS,

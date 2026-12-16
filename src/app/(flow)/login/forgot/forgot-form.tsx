@@ -23,12 +23,12 @@ export function ForgotForm() {
     return (
       <>
         <h1 className="font-serif text-[32px] leading-10 font-normal">{t("forgotTitle")}</h1>
-        <div className="flex gap-3 rounded-[20px] bg-[#EDF3F0] p-4">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#396850" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0">
+        <div className="flex gap-3 rounded-[20px] bg-sage p-4">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0 stroke-secondary">
             <rect x="3" y="5" width="18" height="14" rx="2" />
             <path d="M3 7l9 6 9-6" />
           </svg>
-          <p role="status" className="text-[15px] leading-[23px] text-[#204F3A]">{t("forgotSent")}</p>
+          <p role="status" className="text-[15px] leading-[23px] text-sage-ink">{t("forgotSent")}</p>
         </div>
         <Link href="/login" className={cn(buttonVariants({ variant: "soft" }), "text-ink")}>
           {t("backToLogin")}

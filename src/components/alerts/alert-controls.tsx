@@ -133,9 +133,9 @@ export function AlertControls({ code, initial, pushPublicKey, emailVerified, var
   );
 
   if (variant === "compact") {
-    const cell = (channel: Channel, label: string, icon: React.ReactNode, disabled: boolean) => (
-      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[18px] bg-[#FCF2EC] py-0.5 pr-1.5 pl-3">
-        <span className="shrink-0 text-ink-muted">{icon}</span>
+    // No icon here: two cells share a phone's width and the labels must stay whole.
+    const cell = (channel: Channel, label: string, disabled: boolean) => (
+      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[18px] bg-peach py-0.5 pr-1.5 pl-3.5">
         <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{label}</span>
         <Switch aria-label={label} checked={alerts[channel]} disabled={disabled} onCheckedChange={() => void toggle(channel)} />
       </div>
@@ -143,8 +143,8 @@ export function AlertControls({ code, initial, pushPublicKey, emailVerified, var
     return (
       <div className="flex flex-col gap-2">
         <div className="flex gap-2">
-          {showPushControl && cell("push", t("push"), bellIcon, pushDisabled)}
-          {cell("email", t("email"), mailIcon, emailDisabled)}
+          {showPushControl && cell("push", t("push"), pushDisabled)}
+          {cell("email", t("email"), emailDisabled)}
         </div>
         {feedback}
       </div>
@@ -152,7 +152,7 @@ export function AlertControls({ code, initial, pushPublicKey, emailVerified, var
   }
 
   const row = (channel: Channel, label: string, icon: React.ReactNode, disabled: boolean) => (
-    <div className="flex items-center gap-3 rounded-[18px] bg-[#FCF2EC] py-2.5 pr-3 pl-4">
+    <div className="flex items-center gap-3 rounded-[18px] bg-peach py-2.5 pr-3 pl-4">
       <span className="text-ink-muted">{icon}</span>
       <span className="flex-1 text-[15px] font-medium">{label}</span>
       <Switch

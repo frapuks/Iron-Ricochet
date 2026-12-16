@@ -17,10 +17,10 @@ export function TokenSummary({ summary, showHolder = true }: { summary: Summary;
         {t("summary", { goodDeeds: summary.goodDeeds, cities: summary.cities, since })}
       </p>
       {showHolder && (
-      <span className="inline-flex items-center gap-2 rounded-full bg-[#FCF2EC] py-1.5 pr-3.5 pl-1.5 text-sm">
+      <span className="inline-flex items-center gap-2 rounded-full bg-peach py-1.5 pr-3.5 pl-1.5 text-sm">
         <span
           aria-hidden="true"
-          className="flex size-[26px] items-center justify-center rounded-full bg-[#BBEED0] text-xs font-bold text-[#204F3A]"
+          className="flex size-[26px] items-center justify-center rounded-full bg-mint text-xs font-bold text-sage-ink"
         >
           {typeof summary.holderName === "string" ? Array.from(summary.holderName)[0]?.toUpperCase() : null}
         </span>

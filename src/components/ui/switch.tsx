@@ -13,7 +13,7 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
       )}
       {...props}
     >
-      <span className="inline-flex h-8 w-[52px] items-center rounded-full bg-[#857470] p-1 transition-colors [[data-state=checked]>&]:bg-primary [[data-disabled]>&]:bg-[#E2D8D3]">
+      <span className="inline-flex h-8 w-[52px] items-center rounded-full bg-outline p-1 transition-colors [[data-state=checked]>&]:bg-primary [[data-disabled]>&]:bg-disabled">
         <SwitchPrimitive.Thumb className="block size-6 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-5" />
       </span>
     </SwitchPrimitive.Root>

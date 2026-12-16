@@ -33,8 +33,8 @@ export default async function ThanksPage({ params, searchParams }: PageProps<"/j
   return (
     <div className="flex flex-col gap-[26px] pt-10">
       <section className="flex flex-col items-center gap-3 text-center">
-        <div className="flex size-24 items-center justify-center rounded-full bg-[#BBEED0]">
-          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#204F3A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <div className="flex size-24 items-center justify-center rounded-full bg-mint">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="stroke-sage-ink">
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         </div>
@@ -46,10 +46,10 @@ export default async function ThanksPage({ params, searchParams }: PageProps<"/j
       </section>
 
       <section className="flex flex-col gap-3 rounded-[28px] border border-line bg-white p-6 shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]">
-        <span className="text-xs font-bold tracking-[0.08em] text-[#845000]">{t("yourTurn")}</span>
+        <span className="text-xs font-bold tracking-[0.08em] text-tertiary">{t("yourTurn")}</span>
         <h2 className="font-serif text-2xl leading-8 font-normal">{t("yourTurnTitle")}</h2>
         <p className="text-sm text-ink-muted">{t("sayIntro")}</p>
-        <p className="rounded-2xl bg-[#FCF2EC] px-4 py-3.5 font-serif text-[17px] leading-[26px] italic">{t("sayQuote")}</p>
+        <p className="rounded-2xl bg-peach px-4 py-3.5 font-serif text-[17px] leading-[26px] italic">{t("sayQuote")}</p>
       </section>
 
       {identity.user !== null && <AlertsSection code={code} tokenId={tokenId} />}

@@ -12,7 +12,7 @@ it("disabled button uses the readable disabled colors, not opacity", () => {
   render(<Button disabled>Enregistrer</Button>);
   const b = screen.getByRole("button", { name: "Enregistrer" });
   expect(b).toBeDisabled();
-  expect(b.className).toMatch(/disabled:bg-\[#E2D8D3\]/);
+  expect(b.className).toMatch(/disabled:bg-disabled/);
   expect(b.className).toMatch(/disabled:text-ink-muted/);
   expect(b.className).not.toMatch(/disabled:opacity/);
 });

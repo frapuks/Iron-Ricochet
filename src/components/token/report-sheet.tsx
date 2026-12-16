@@ -78,7 +78,7 @@ function Sheet({
 
   return (
     <div className="flex flex-col gap-[18px] rounded-t-[32px] bg-background px-5 pt-3 pb-7">
-      <span aria-hidden="true" className="h-[5px] w-11 self-center rounded-full bg-[#DEC0B9]" />
+      <span aria-hidden="true" className="h-[5px] w-11 self-center rounded-full bg-line" />
       <div className="flex items-center justify-between">
         <h1 id="report-title" className="font-serif text-[28px] font-normal">
           {t("title")}
@@ -87,9 +87,9 @@ function Sheet({
           type="button"
           aria-label={t("close")}
           onClick={onClose}
-          className="flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-[#F6ECE7]"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-soft"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F1B18" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="stroke-ink">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
@@ -116,7 +116,7 @@ function Sheet({
               <label
                 key={r}
                 className={`flex min-h-[52px] cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] px-3.5 py-2 ${
-                  reason === r ? "border-primary bg-[#FCF2EC]" : "border-field bg-white"
+                  reason === r ? "border-primary bg-peach" : "border-field bg-white"
                 }`}
               >
                 <input
@@ -193,7 +193,7 @@ export function ReportButton({
   const isOpen = useRef(false);
   const [opened, setOpened] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
-  const color = tone === "origin" ? "#204F3A" : "#57423D";
+  const color = tone === "origin" ? "var(--color-sage-ink)" : "var(--color-ink-muted)";
 
   const open = () => {
     isOpen.current = true;
@@ -211,7 +211,7 @@ export function ReportButton({
         className="flex h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent text-[13px] font-medium"
         style={{ color }}
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{ stroke: color }} strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="M5 21V4h11l-2 4 2 4H5" />
         </svg>
         {t("open")}
@@ -231,7 +231,7 @@ export function ReportButton({
           onClick={(e) => {
             if (e.target === ref.current) ref.current?.close();
           }}
-          className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto bg-transparent p-0 backdrop:bg-[#4A3F3A]/70"
+          className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto bg-transparent p-0 backdrop:bg-ink-soft/70"
         >
           <Sheet
             storyId={storyId}

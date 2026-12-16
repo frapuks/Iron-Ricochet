@@ -29,7 +29,7 @@ export function EmailForm() {
     return (
       <>
         <h1 className="font-serif text-[32px] leading-10 font-normal">{t("emailTitle")}</h1>
-        <p role="status" className="rounded-[20px] bg-[#EDF3F0] p-4 text-[15px] leading-[23px] text-[#204F3A]">
+        <p role="status" className="rounded-[20px] bg-sage p-4 text-[15px] leading-[23px] text-sage-ink">
           {t("emailSent", { email: sentTo })}
         </p>
       </>

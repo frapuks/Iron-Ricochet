@@ -15,6 +15,6 @@ it("off track is dark enough and disabled uses explicit colours, not opacity", (
   render(<Switch aria-label="Push" disabled />);
   const s = screen.getByRole("switch", { name: "Push" });
   expect(s.className).not.toMatch(/opacity/);
-  expect(s.firstElementChild!.className).toMatch(/bg-\[#857470\]/);
-  expect(s.firstElementChild!.className).toMatch(/\[data-disabled\]>&\]:bg-\[#E2D8D3\]/);
+  expect(s.firstElementChild!.className).toMatch(/bg-outline/);
+  expect(s.firstElementChild!.className).toMatch(/\[data-disabled\]>&\]:bg-disabled/);
 });

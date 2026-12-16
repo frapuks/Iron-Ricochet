@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { isAdminUser } from "@/server/admin-guard";
 import { getCurrentUser } from "@/server/current-user";
 import { getPushPublicKey } from "@/server/push";
+import { getTheme } from "@/server/theme";
 import { DataSection } from "./data-section";
 import { LogoutButton } from "./logout-button";
 import { NotificationsSection } from "./notifications-section";
@@ -34,7 +35,7 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
         emailVerified={user.emailVerified}
         passwordChanged={saved === "password"}
       />
-      <SettingsSection />
+      <SettingsSection theme={await getTheme()} />
       <NotificationsSection pushPublicKey={getPushPublicKey()} alertsEnabled={user.alertsEnabled} />
       <LogoutButton />
       <DataSection />

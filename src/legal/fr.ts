@@ -117,13 +117,14 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
         id: "cookies",
         heading: "Cookies",
         blocks: [
-          { p: "Ricochet n’utilise que quatre cookies, tous nécessaires au fonctionnement du site. C’est pour ça qu’il n’y a pas de bandeau à accepter. Aucun cookie de mesure d’audience, de publicité ou de pistage." },
+          { p: "Ricochet n’utilise que cinq cookies, tous nécessaires au fonctionnement du site. C’est pour ça qu’il n’y a pas de bandeau à accepter. Aucun cookie de mesure d’audience, de publicité ou de pistage." },
           {
             list: [
               `${c.device.name} : un identifiant anonyme de ton appareil, pour limiter les abus. ${c.device.days} jours.`,
               `${c.holder.name} : une clé qui retient les passages enregistrés depuis ce navigateur, pour te reconnaître comme détenteur et te proposer de les rattacher à un compte. ${c.holder.days} jours, renouvelés à chaque enregistrement. Effacée quand tu te déconnectes, sauf si elle garde des passages pas encore rattachés à un compte.`,
               `${c.session.name} : te garde connecté à ton compte. ${c.session.days} jours, renouvelés à chaque visite.`,
               `${c.locale.name} : la langue que tu as choisie. ${c.locale.days} jours.`,
+              `${c.theme.name} : le thème que tu as choisi (clair, sombre ou automatique). ${c.theme.days} jours.`,
             ],
           },
           { p: "Les polices du site sont servies par Ricochet lui-même." },

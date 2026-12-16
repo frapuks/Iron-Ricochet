@@ -87,6 +87,7 @@
     "email": "Email",
     "password": "Mot de passe",
     "language": "Langue",
+    "theme": "Thème",
     "settings": "Réglages",
     "change": "Changer",
     "emailUnverified": "Adresse non confirmée.",
@@ -747,5 +748,11 @@
     "done": "C’est noté : plus d’email pour ce jeton.",
     "invalid": "Ce lien n’est plus valable.",
     "tokens": "Mes jetons"
+  },
+  "theme": {
+    "label": "Thème",
+    "system": "Auto",
+    "light": "Clair",
+    "dark": "Sombre"
   }
 }
