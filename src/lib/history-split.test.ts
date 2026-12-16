@@ -5,7 +5,7 @@ import type { PassageView } from "./token-view-types";
 function passage(id: string, type: PassageView["type"] = "GOOD_DEED"): PassageView {
   return {
     id, type, date: "2026-01-01", locationLabel: "Colmar", lat: 0, lng: 0,
-    receiverName: "A", giverName: null, disputed: false,
+    receiverName: "A", giverName: null, disputed: false, giverVersionClosed: false,
     receiverStory: null, giverStory: null, originStory: null,
   };
 }

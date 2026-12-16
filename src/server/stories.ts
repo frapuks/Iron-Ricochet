@@ -34,16 +34,27 @@ export async function editStory(
   });
 }
 
-/** Deletes the account's own story; its versions and photos go with it (cascade). */
+/**
+ * Deletes the account's own story; its versions and photos go with it (cascade).
+ * A giver's version deleted while hidden cannot be published again: otherwise deleting and
+ * re-adding it would undo the hiding.
+ */
 export async function deleteStory(storyId: string, userId: string): Promise<{ ok: true } | Failure> {
-  const story = await db.story.findUnique({
-    where: { id: storyId },
-    select: { author: { select: { userId: true } } },
+  return db.$transaction(async (tx) => {
+    // Same lock as moderation decisions: a hiding decided meanwhile is seen here.
+    await tx.$queryRaw`SELECT id FROM stories WHERE id = ${storyId} FOR UPDATE`;
+    const story = await tx.story.findUnique({
+      where: { id: storyId },
+      select: { hidden: true, authorRole: true, passageId: true, author: { select: { userId: true } } },
+    });
+    if (!story) return { ok: false, reason: "notFound" } as const;
+    if (story.author.userId !== userId) return { ok: false, reason: "notAuthor" } as const;
+    await tx.story.delete({ where: { id: storyId } });
+    if (story.hidden && story.authorRole === "GIVER") {
+      await tx.passage.update({ where: { id: story.passageId }, data: { giverVersionClosed: true } });
+    }
+    return { ok: true } as const;
   });
-  if (!story) return { ok: false, reason: "notFound" };
-  if (story.author.userId !== userId) return { ok: false, reason: "notAuthor" };
-  await db.story.delete({ where: { id: storyId } });
-  return { ok: true };
 }
 
 export async function getEditableStory(

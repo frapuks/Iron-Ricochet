@@ -552,6 +552,7 @@
       "notGiver": "Only the person who gave the token can add their version.",
       "alreadyExists": "You already added your version.",
       "disputed": "This passage is being reviewed.",
+      "closed": "Your version was removed by moderation: you can't add another one.",
       "notFound": "This passage can't be found.",
       "invalid": "Write between 3 and 1000 characters.",
       "busy": "This token is in high demand right now. Try again in a moment."

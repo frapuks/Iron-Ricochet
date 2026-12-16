@@ -29,6 +29,8 @@ export type PassageView = {
   giverName: DisplayName;
   /** Content is masked (all stories `{ hidden: true }`) while a passage is disputed. */
   disputed: boolean;
+  /** The giver's version was removed by moderation: no new one can be added. */
+  giverVersionClosed: boolean;
   receiverStory: StoryView | null;
   giverStory: StoryView | null;
   originStory: StoryView | null;

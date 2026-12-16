@@ -552,6 +552,7 @@
       "notGiver": "Seule la personne qui a donné le jeton peut ajouter sa version.",
       "alreadyExists": "Tu as déjà ajouté ta version.",
       "disputed": "Ce passage est en cours de vérification.",
+      "closed": "Ta version a été retirée par la modération : tu ne peux pas en ajouter une autre.",
       "notFound": "Ce passage est introuvable.",
       "invalid": "Écris entre 3 et 1000 caractères.",
       "busy": "Le jeton est très demandé en ce moment. Réessaie dans un instant."

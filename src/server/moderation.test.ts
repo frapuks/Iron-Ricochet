@@ -252,6 +252,18 @@ describe.skipIf(!run)("moderation decisions", () => {
     const author = res.mails.find((m) => m.to === c.leoUser.email);
     expect(author?.subject).toBe("Ton récit a été supprimé");
     expect(res.mails).toHaveLength(2);
+    // A receiver's story cannot be written again anyway: the passage stays open to its giver.
+    expect((await db.passage.findUniqueOrThrow({ where: { id: c.leo.passage.id } })).giverVersionClosed).toBe(false);
+  });
+
+  it("Supprimer on a giver's version: the giver cannot publish another one", async () => {
+    const c = await chain("delete-giver");
+    const r = await report(c.giverNote.id, "OTHER");
+    expect((await decideReport(r.key, "DELETE", a1)).ok).toBe(true);
+    expect(await db.story.count({ where: { id: c.giverNote.id } })).toBe(0);
+    expect((await db.passage.findUniqueOrThrow({ where: { id: c.leo.passage.id } })).giverVersionClosed).toBe(true);
+    const view = await getTokenView(c.code);
+    expect(view?.passages.find((p) => p.id === c.leo.passage.id)).toMatchObject({ giverStory: null, giverVersionClosed: true });
   });
 
   it("Marquer contesté: hides the passage's content and tells its receiver", async () => {

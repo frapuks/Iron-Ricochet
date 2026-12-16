@@ -394,6 +394,16 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
       });
     });
 
+    it("refuses a new version once moderation closed the passage to the giver", async () => {
+      const { second } = await twoPassages();
+      await db.passage.update({ where: { id: second.id }, data: { giverVersionClosed: true } });
+      expect(await addGiverStory(second.id, "Ma version", { keyHash: hA, user: null }, "fr")).toEqual({
+        ok: false,
+        reason: "closed",
+      });
+      expect(await db.story.count({ where: { passageId: second.id, authorRole: "GIVER" } })).toBe(0);
+    });
+
     it("refuses another key, the origin and unknown passages", async () => {
       const { t, second } = await twoPassages();
       expect(await addGiverStory(second.id, "Ma version", { keyHash: hC, user: null }, "fr")).toEqual({

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { canAddGiverVersion } from "./can-add-giver-version";
 
-const base = { id: "p1", giverStory: null, disputed: false };
+const base = { id: "p1", giverStory: null, disputed: false, giverVersionClosed: false };
 
 describe("canAddGiverVersion", () => {
   it("allows a given passage without giver story", () => {
@@ -16,5 +16,8 @@ describe("canAddGiverVersion", () => {
   });
   it("refuses a disputed passage", () => {
     expect(canAddGiverVersion({ ...base, disputed: true }, ["p1"])).toBe(false);
+  });
+  it("refuses once moderation removed the giver's version", () => {
+    expect(canAddGiverVersion({ ...base, giverVersionClosed: true }, ["p1"])).toBe(false);
   });
 });

@@ -8,7 +8,7 @@ import { addGiverStory } from "@/server/claim";
 import { notifyInBackground, planGiverVersion } from "@/server/notification-fanout";
 import { getViewerIdentity } from "@/server/viewer-identity";
 
-export type VersionActionError = "invalid" | "busy" | "notFound" | "notGiver" | "alreadyExists" | "disputed";
+export type VersionActionError = "invalid" | "busy" | "notFound" | "notGiver" | "alreadyExists" | "disputed" | "closed";
 
 export async function addVersionAction(passageId: string, text: string): Promise<{ error: VersionActionError }> {
   if (typeof passageId !== "string") return { error: "notFound" };

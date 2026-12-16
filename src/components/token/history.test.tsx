@@ -18,6 +18,7 @@ function passage(over: Partial<PassageView> = {}): PassageView {
     receiverName: "Alice",
     giverName: null,
     disputed: false,
+    giverVersionClosed: false,
     receiverStory: null,
     giverStory: null,
     originStory: null,

@@ -98,6 +98,28 @@ describe.skipIf(!run)("stories", () => {
     expect((await db.story.findUniqueOrThrow({ where: { id: s.id } })).hidden).toBe(true);
   });
 
+  async function mkGiverStory(hidden: boolean) {
+    const receiverStory = await mkStory(code2, other, "2026-02-01", "received");
+    const giver = await db.holder.create({ data: { pseudonym: "G", userId: u } });
+    holderIds.push(giver.id);
+    await db.passage.update({ where: { id: receiverStory.passageId }, data: { giverId: giver.id } });
+    return db.story.create({
+      data: { passageId: receiverStory.passageId, authorId: giver.id, authorRole: "GIVER", text: "my note", language: "fr", hidden },
+    });
+  }
+
+  it("closes the passage to its giver when a hidden giver version is deleted", async () => {
+    const s = await mkGiverStory(true);
+    expect(await deleteStory(s.id, u)).toEqual({ ok: true });
+    expect((await db.passage.findUniqueOrThrow({ where: { id: s.passageId } })).giverVersionClosed).toBe(true);
+  });
+
+  it("keeps the passage open to its giver when a visible giver version is deleted", async () => {
+    const s = await mkGiverStory(false);
+    expect(await deleteStory(s.id, u)).toEqual({ ok: true });
+    expect((await db.passage.findUniqueOrThrow({ where: { id: s.passageId } })).giverVersionClosed).toBe(false);
+  });
+
   it("deletes the story with its versions", async () => {
     const s = await mkStory(code1, u, "2026-01-05", "gone");
     await editStory(s.id, u, "gone soon");

@@ -222,7 +222,7 @@ Les signalements ouverts sont listés, ceux déjà masqués automatiquement en p
 
 - **Rejeter** : le signalement n'est pas fondé, le contenu redevient visible.
 - **Masquer** : le contenu disparaît, mais le passage reste visible (la chaîne n'est pas cassée).
-- **Supprimer** : le contenu est supprimé définitivement (ex. contenu illégal).
+- **Supprimer** : le contenu est supprimé définitivement (ex. contenu illégal). Pour une version du donneur, celui-ci ne peut plus en ajouter une autre sur ce passage ; de même s'il supprime lui-même sa version pendant qu'elle est masquée (sinon supprimer puis republier annulerait la modération).
 - **Marquer le passage comme contesté** : pour une réclamation abusive, le passage est signalé comme « contesté » dans l'historique et son contenu est masqué. On ne peut pas forcer quelqu'un à rendre un jeton physique : le passage reste dans la chaîne, et la personne qui a réellement le jeton peut simplement le réclamer à nouveau en le scannant.
 - **Remplacer le pseudo** : pour un pseudo inapproprié, le pseudo est remplacé par « Pseudo masqué » sur tous les passages concernés. Si la personne a un compte, elle est invitée à en choisir un nouveau.
 - **Supprimer un compte** : en cas d'abus répétés. Tous les récits de la personne sont supprimés ; ses passages restent dans la chaîne sous la mention « Un détenteur anonyme ».

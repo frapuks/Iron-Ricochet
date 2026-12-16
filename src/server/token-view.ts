@@ -42,6 +42,7 @@ export async function getTokenView(code: string): Promise<TokenView | null> {
           lat: true,
           lng: true,
           disputed: true,
+          giverVersionClosed: true,
           receiver: { select: { pseudonym: true, pseudonymMasked: true } },
           giver: { select: { pseudonym: true, pseudonymMasked: true } },
           // No `text` here: it is loaded below, only for stories that may be shown.
@@ -92,6 +93,7 @@ export async function getTokenView(code: string): Promise<TokenView | null> {
     receiverName: displayNameOf(p.receiver),
     giverName: p.giver ? displayNameOf(p.giver) : null,
     disputed: p.disputed,
+    giverVersionClosed: p.giverVersionClosed,
     receiverStory: storyFor(p, "RECEIVER"),
     giverStory: storyFor(p, "GIVER"),
     originStory: storyFor(p, "ORIGIN"),

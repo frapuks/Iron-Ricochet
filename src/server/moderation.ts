@@ -167,7 +167,7 @@ export async function decideReport(
         email: true,
         locale: true,
         reporterUserId: true,
-        story: { select: { id: true, passageId: true, hidden: true } },
+        story: { select: { id: true, passageId: true, hidden: true, authorRole: true } },
         passage: {
           select: {
             id: true,
@@ -214,6 +214,10 @@ export async function decideReport(
         break;
       case "DELETE":
         await tx.story.delete({ where: { id: story!.id } });
+        // Without this, the giver could publish the same version again right away.
+        if (story!.authorRole === "GIVER") {
+          await tx.passage.update({ where: { id: story!.passageId }, data: { giverVersionClosed: true } });
+        }
         if (author) pending.push({ kind: "storyDeleted", to: author });
         break;
       case "MARK_DISPUTED": {

@@ -130,7 +130,7 @@ export async function claimToken(
 
 export type GiverStoryResult =
   | { ok: true; code: string }
-  | { ok: false; reason: "notFound" | "notGiver" | "alreadyExists" | "disputed" };
+  | { ok: false; reason: "notFound" | "notGiver" | "alreadyExists" | "disputed" | "closed" };
 
 /** Adds the giver's own version of a passage. Only the passage's giver may. */
 export async function addGiverStory(
@@ -146,12 +146,14 @@ export async function addGiverStory(
     where: { id: passageId },
     select: {
       disputed: true,
+      giverVersionClosed: true,
       token: { select: { code: true } },
       giver: { select: { id: true, browserToken: true, userId: true } },
     },
   });
   if (!passage) return { ok: false, reason: "notFound" };
   if (passage.disputed) return { ok: false, reason: "disputed" };
+  if (passage.giverVersionClosed) return { ok: false, reason: "closed" };
   const giver = passage.giver;
   if (!giver || !isHolderOf(giver, identity)) {
     return { ok: false, reason: "notGiver" };

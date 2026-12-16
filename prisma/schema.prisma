@@ -246,6 +246,9 @@ model Passage {
   locationLabel          String            @map("location_label")
   tokenOfTheMonthConsent Boolean           @default(false) @map("token_of_the_month_consent")
   disputed               Boolean           @default(false)
+  /// Set once the giver's version was removed by moderation, or deleted by its author while hidden:
+  /// the giver cannot publish another one and so undo the moderation.
+  giverVersionClosed     Boolean           @default(false) @map("giver_version_closed")
   createdAt              DateTime          @default(now()) @map("created_at")
 
   token    Token    @relation(fields: [tokenId], references: [id])
