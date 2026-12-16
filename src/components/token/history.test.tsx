@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import fr from "../../../messages/fr.json";
 import type { PassageView } from "@/lib/token-view-types";
@@ -95,5 +96,37 @@ describe("History names", () => {
   it("offers no « Signaler » on a disputed passage", () => {
     renderHistory(passage({ disputed: true, receiverStory: { hidden: true }, giverStory: { hidden: true } }), { loggedIn: false });
     expect(screen.queryByRole("button", { name: "Signaler" })).not.toBeInTheDocument();
+  });
+});
+
+describe("History folding", () => {
+  afterEach(cleanup);
+  const journey = [
+    passage({ id: "p4", receiverName: "Dora", receiverStory: visible("Dernier récit") }),
+    passage({ id: "p3", receiverName: "Chloé", receiverStory: visible("Récit plié") }),
+    passage({ id: "p2", receiverName: "Bruno", receiverStory: visible("Mon récit") }),
+    passage({ id: "p1", receiverName: "Alma", receiverStory: visible("Autre récit plié") }),
+    passage({ id: "o", type: "ORIGIN", receiverName: "Zoé", originStory: visible("Récit de départ") }),
+  ];
+
+  it("shows the latest, mine and the origin, and unfolds the rest on demand", async () => {
+    render(
+      <NextIntlClientProvider locale="fr" messages={fr} timeZone="Europe/Paris">
+        <History passages={journey} code="4F7K-2QXM-H8TB" receivedPassageIds={["p2"]} />
+      </NextIntlClientProvider>,
+    );
+    for (const text of ["Dernier récit", "Mon récit", "Récit de départ"]) expect(screen.getByText(`« ${text} »`)).toBeInTheDocument();
+    expect(screen.queryByText("« Récit plié »")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Voir 1 autre passage" })).toHaveLength(2);
+
+    const user = userEvent.setup();
+    await user.click(screen.getAllByRole("button", { name: "Voir 1 autre passage" })[1]);
+    expect(screen.getByText("« Récit plié »")).toBeInTheDocument();
+    expect(screen.getByText("« Autre récit plié »")).toBeInTheDocument();
+    expect(screen.getByText("« Autre récit plié »").closest("[tabindex='-1']")).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Réduire le voyage" }));
+    expect(screen.queryByText("« Récit plié »")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Voir 1 autre passage" })[0]).toHaveFocus();
   });
 });

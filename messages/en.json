@@ -374,6 +374,8 @@
       "quote": "“{text}”",
       "hidden": "This story was hidden by moderation.",
       "showPrevious": "{count, plural, one {Show the previous stop} other {Show the # previous stops}}",
+      "collapse": "Show less",
+      "showMore": "{count, plural, one {See 1 more passage} other {See # more passages}}",
       "you": "You",
       "editedOn": "edited on {date}",
       "editStory": "Edit my story",

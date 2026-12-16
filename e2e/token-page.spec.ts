@@ -14,10 +14,12 @@ test("journey state shows summary, map, history and masked story", async ({ page
   await expect(page.getByText("Détenu par")).toBeVisible();
   await expect(page.locator(".leaflet-container")).toBeVisible();
   await expect(page.getByText("Point de départ", { exact: true })).toBeVisible();
-  await expect(page.getByText("Ce récit a été masqué par la modération.")).toBeVisible();
+  // Only the latest passage and the starting point are shown at first.
+  await expect(page.getByText("Ce récit a été masqué par la modération.")).toBeHidden();
   await expect(page.getByText("Un voisin m'a prêté son escabeau")).toBeHidden();
 
-  await page.getByRole("button", { name: "Voir les 2 passages précédents" }).click();
+  await page.getByRole("button", { name: "Voir les 5 autres passages" }).click();
+  await expect(page.getByText("Ce récit a été masqué par la modération.")).toBeVisible();
   await expect(page.getByText("Un voisin m'a prêté son escabeau")).toBeVisible();
   await expect(page.getByText("Quelqu'un a payé mon café")).toBeVisible();
 

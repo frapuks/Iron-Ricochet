@@ -595,24 +595,31 @@ Ton de l'interface : **tutoiement partout**, textes simples et chaleureux, sans 
 Page ouverte par le scan du QR code (`/j/<identifiant>`) ou la saisie de l'identifiant.
 
 ```
-[Logo]                      [FR/EN] [Compte]
+[Logo]
 -------------------------------------------
+[ Carte du voyage : ligne entre les villes ]
+ Départ : Mulhouse · Aujourd'hui : Strasbourg · 5 villes
+
 Jeton 4F7K-2QXM-H8TB
 12 bonnes actions · 5 villes · depuis mars 2026
 Détenu par : Camille
 
 [ Je viens de recevoir ce jeton ]
 
-[ Carte du voyage : ligne entre les villes ]
+SUIVRE SON VOYAGE  [Notification ◯] [Email ◯]   (petit, si l'on a reçu le jeton)
 
-Historique
- ● 14 nov. · Strasbourg
+Son voyage
+ ● 14 nov. · Strasbourg            (le dernier passage)
    Récit du receveur
    Récit du donneur (si présent)
    [Signaler]
- ● 2 nov. · Colmar
-   ...
+   [ Voir les 3 autres passages ]
+ ● 2 nov. · Colmar · Toi           (mes propres passages restent visibles)
+   [ Voir 1 autre passage ]
  ● 3 mars · Mulhouse · Récit d'origine
+ [ Réduire le voyage ]             (une fois tout affiché)
+
+À ton tour : fais une bonne action…   (détenteur actuel, en bas)
 
 [ Comment ça marche ? ]
 -------------------------------------------
@@ -621,8 +628,11 @@ Historique
 
 Règles d'affichage :
 
+- **Carte en haut** de la page, avant le titre.
 - **Résumé** : identifiant, nombre de bonnes actions, nombre de villes, date de lancement, pseudo du détenteur actuel.
-- **Historique** : du plus récent au plus ancien, le récit d'origine en dernier.
+- **Historique** : mis en avant juste après le résumé, du plus récent au plus ancien, le récit d'origine en dernier. Ne sont affichés d'emblée que le dernier passage, les passages de la personne qui regarde et le point de départ ; les autres sont repliés derrière des boutons « Voir les N autres passages » placés là où ils s'insèrent. Un bouton « Réduire le voyage » les replie.
+- **Alertes** : une petite ligne d'interrupteurs sous le résumé, pas une carte.
+- **Rappel « À ton tour »** : en bas de la page.
 - **Bouton « Je viens de recevoir ce jeton »** : en haut de page, puis fixé en bas de l'écran pendant le défilement. Visible uniquement après un scan ou une saisie de l'identifiant (voir 5.4).
 - La barre du bouton fixé en bas laisse assez d'espace pour que le bouton central « Scanner » de la navigation ne le chevauche pas.
 - Bouton « Signaler » sur chaque récit.

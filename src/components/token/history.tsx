@@ -3,9 +3,9 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { nameKind, type DisplayName } from "@/lib/display-name";
 import { canAddGiverVersion } from "@/lib/can-add-giver-version";
-import { splitHistory } from "@/lib/history-split";
+import { historyRows } from "@/lib/history-split";
 import type { PassageView, StoryView } from "@/lib/token-view-types";
-import { HistoryCollapse } from "./history-collapse";
+import { FoldedPassage, HistoryExpander, HistoryGap } from "./history-expander";
 import { ReportButton } from "./report-sheet";
 
 /** Display name of a holder; null (anonymous) is handled by the callers that need other grammar. */
@@ -220,22 +220,24 @@ export function History({
       : undefined;
   const mine = (p: PassageView) => receivedPassageIds.includes(p.id);
   const shared = (p: PassageView) => ({ code, addVersionHref: versionHref(p), mine: mine(p), editableStoryIds, report });
-  const { recent, older, origin } = splitHistory(passages);
+  const rows = historyRows(passages, receivedPassageIds);
+  const items = rows.map((row, i) => {
+    if (row.kind === "gap") return <HistoryGap key={`gap-${row.gap}`} gap={row.gap} label={t("showMore", { count: row.count })} />;
+    const p = row.passage;
+    const item = <TimelineItem passage={p} last={i === rows.length - 1} {...shared(p)} />;
+    return row.collapsible ? (
+      <FoldedPassage key={p.id} gapStart={row.gapStart}>
+        {item}
+      </FoldedPassage>
+    ) : (
+      <div key={p.id}>{item}</div>
+    );
+  });
   return (
     <section className="flex flex-col gap-1.5">
       <h2 className="font-serif text-[28px] font-normal">{t("title")}</h2>
       <div className="h-2.5" />
-      {recent.map((p) => (
-        <TimelineItem key={p.id} passage={p} {...shared(p)} />
-      ))}
-      {older.length > 0 && (
-        <HistoryCollapse label={t("showPrevious", { count: older.length })}>
-          {older.map((p) => (
-            <TimelineItem key={p.id} passage={p} {...shared(p)} />
-          ))}
-        </HistoryCollapse>
-      )}
-      {origin && <TimelineItem passage={origin} last {...shared(origin)} />}
+      {rows.some((r) => r.kind === "gap") ? <HistoryExpander collapseLabel={t("collapse")}>{items}</HistoryExpander> : items}
     </section>
   );
 }

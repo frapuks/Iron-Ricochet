@@ -69,6 +69,7 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
       {marksSeen ? <MarkTokenSeen code={code} /> : null}
       {view.summary ? (
         <>
+          <JourneyCard passages={view.passages} summary={view.summary} titled={false} />
           <TokenHeader
             code={view.code}
             variant="journey"
@@ -80,6 +81,7 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
             {state === "scan" && <ClaimCta code={view.code} kind="receive" />}
             {state === "admin" && <AdminLink code={view.code} />}
           </TokenHeader>
+          {showAlerts && <AlertsSection code={view.code} tokenId={tokenId} variant="compact" />}
           {state === "scan" && (
             <div className="flex gap-3 rounded-[20px] bg-soft p-4">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A13923" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="mt-0.5 shrink-0">
@@ -89,11 +91,6 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
               <p className="text-sm leading-[22px] text-ink-muted">{t("scanBanner")}</p>
             </div>
           )}
-          {state === "actuel" && <TurnReminder />}
-          {showAlerts && <AlertsSection code={view.code} tokenId={tokenId} />}
-          {state === "actuel" && !loggedIn && <AccountInvite code={view.code} />}
-          {state === "ancien" && !loggedIn && <AccountInvite code={view.code} />}
-          <JourneyCard passages={view.passages} summary={view.summary} />
           <History
             passages={view.passages}
             code={view.code}
@@ -102,6 +99,8 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
             editableStoryIds={state === "actuel" || state === "ancien" ? viewer.editableStoryIds : []}
             report={{ loggedIn }}
           />
+          {state === "actuel" && <TurnReminder />}
+          {(state === "actuel" || state === "ancien") && !loggedIn && <AccountInvite code={view.code} />}
         </>
       ) : (
         <TokenHeader code={view.code} variant="new">

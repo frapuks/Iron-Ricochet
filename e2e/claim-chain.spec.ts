@@ -84,7 +84,7 @@ test("a chain runs from the first holder to the fifth passage without accounts",
   // Bob scans again and claims again: the loop is allowed.
   await claim(actors[0], "Bob", "6e");
   await actors[0].goto(TOKEN_URL);
-  await actors[0].getByRole("button", { name: /^Voir (le passage précédent|les \d+ passages précédents)$/ }).click();
+  await actors[0].getByRole("button", { name: /^Voir (1 autre passage|les \d+ autres passages)$/ }).first().click();
   // Bob received the token twice: exactly two passage entries carry his name (passages 2 and 6).
   const bobPassages = actors[0]
     .locator("main article")
