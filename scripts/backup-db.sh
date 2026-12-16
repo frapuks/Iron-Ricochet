@@ -3,6 +3,8 @@
 # Exit codes: 0 = dump done and copied off the Pi, 2 = dump done but no off-Pi copy configured,
 # 3 = dump done and copied, but the old off-Pi copies could not be deleted (they pile up).
 set -euo pipefail
+# The dumps hold emails and password hashes: readable by their owner only.
+umask 077
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPOSE_DIR="$(cd "${COMPOSE_DIR:-$SCRIPT_DIR/..}" && pwd)"
