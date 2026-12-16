@@ -166,12 +166,14 @@
       "missing": {
         "both": "Choose the subject and write your message.",
         "kind": "Choose the subject of your message.",
-        "message": "Write your message."
+        "message": "Write your message.",
+        "unverified": "Confirm your email address first: that's where we'll reply."
       },
       "sent": "Thank you! Your message is on its way, we'll reply by email.",
       "errors": {
         "throttled": "You've already sent several messages. Try again in an hour.",
-        "failed": "Your message wasn't sent. Try again a little later."
+        "failed": "Your message wasn't sent. Try again a little later.",
+        "unverified": "Confirm your email address first: that's where we'll reply."
       },
       "close": "Close"
     }

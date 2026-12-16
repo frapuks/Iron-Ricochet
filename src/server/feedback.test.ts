@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
-import { feedbackMail, FEEDBACK_PER_USER_LIMIT, sendFeedback } from "./feedback";
+import { FEEDBACK_GLOBAL_LIMIT, feedbackMail, FEEDBACK_PER_USER_LIMIT, sendFeedback } from "./feedback";
 import { MailSendError, sendMail } from "./mailer";
 
 vi.mock("./mailer", async (importOriginal) => ({
@@ -28,10 +28,6 @@ describe("feedbackMail", () => {
     expect(m.html).not.toContain("<script>");
   });
 
-  it("flags an address that is not confirmed", () => {
-    const m = feedbackMail("contact@test.local", { ...sender("u1"), emailVerified: false }, "other", "Bonjour");
-    expect(m.text).toContain("(adresse non confirmée)");
-  });
 });
 
 describe.skipIf(!run)("sendFeedback", () => {
@@ -43,12 +39,14 @@ describe.skipIf(!run)("sendFeedback", () => {
     sendMailMock.mockClear();
     sendMailMock.mockImplementation(async () => {});
   });
+  // The global counter is shared: tests clear it so they do not depend on each other.
+  const keys = [key, "feedback:all"];
   afterEach(async () => {
     vi.unstubAllEnvs();
-    await db.authEvent.deleteMany({ where: { key } });
+    await db.authEvent.deleteMany({ where: { key: { in: keys } } });
   });
   afterAll(async () => {
-    await db.authEvent.deleteMany({ where: { key } });
+    await db.authEvent.deleteMany({ where: { key: { in: keys } } });
   });
 
   it("sends the message to the contact address", async () => {
@@ -59,6 +57,18 @@ describe.skipIf(!run)("sendFeedback", () => {
   it("refuses when no contact address is set", async () => {
     vi.stubEnv("CONTACT_EMAIL", "");
     expect(await sendFeedback(sender(id), "bug", "Oups")).toEqual({ ok: false, reason: "unavailable" });
+    expect(sendMailMock).not.toHaveBeenCalled();
+  });
+
+  it("refuses an address that is not confirmed, since replies go there", async () => {
+    expect(await sendFeedback({ ...sender(id), emailVerified: false }, "bug", "Oups")).toEqual({ ok: false, reason: "unverified" });
+    expect(sendMailMock).not.toHaveBeenCalled();
+  });
+
+  it(`stops every account after ${FEEDBACK_GLOBAL_LIMIT} messages in an hour`, async () => {
+    const now = new Date();
+    await db.authEvent.createMany({ data: Array.from({ length: FEEDBACK_GLOBAL_LIMIT }, () => ({ key: "feedback:all", createdAt: now })) });
+    expect(await sendFeedback(sender(id), "bug", "Oups")).toEqual({ ok: false, reason: "throttled" });
     expect(sendMailMock).not.toHaveBeenCalled();
   });
 

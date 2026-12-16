@@ -845,7 +845,7 @@ Plus d'options  ⌄   (replié par défaut)
 ```
 
 - **Alertes, réglage global** : coupées, aucune notification push ni aucun email ne part, quels que soient les réglages jeton par jeton (conservés pour plus tard). Les interrupteurs par jeton (page jeton, « Mes jetons ») sont alors grisés, avec « Les alertes sont coupées dans ton compte. Les réactiver ». Le centre de notifications continue de lister les nouveautés.
-- **Écris-nous** (dans « Plus d'options », ouvre une fenêtre qui monte du bas de l'écran) : signaler un bug, proposer une idée ou écrire pour autre chose. Le message part par email (Brevo) à l'adresse de contact (`CONTACT_EMAIL`), avec l'adresse du compte en « répondre à » : on répond depuis sa boîte mail. Le site ne garde pas le message. 5 messages par heure et par compte au plus. Le bouton est masqué tant que `CONTACT_EMAIL` n'est pas renseignée.
+- **Écris-nous** (dans « Plus d'options », ouvre une fenêtre qui monte du bas de l'écran) : signaler un bug, proposer une idée ou écrire pour autre chose. Le message part par email (Brevo) à l'adresse de contact (`CONTACT_EMAIL`), avec l'adresse du compte en « répondre à » : on répond depuis sa boîte mail. Le site ne garde pas le message. Il faut une adresse confirmée (c'est là qu'on répond) ; sinon le bouton « Envoyer » reste grisé et le dit. Au plus 5 messages par heure et par compte, et 30 par heure pour tout le site. Le bouton est masqué tant que `CONTACT_EMAIL` n'est pas renseignée.
 - **Plus d'options** est replié par défaut pour éviter une mauvaise manipulation ; « Me déconnecter » reste visible en dehors.
 
 - **Pseudo** : modifiable, le nouveau pseudo s'affiche sur tous mes passages, anciens compris.

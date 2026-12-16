@@ -9,7 +9,8 @@ import { FEEDBACK_KINDS, FEEDBACK_MAX, type FeedbackKind } from "@/lib/feedback-
 import { sendFeedbackAction } from "./actions";
 
 /** « Écris-nous »: a button that opens, from the bottom of the screen, the form emailed to the contact address. */
-export function FeedbackButton({ className }: { className?: string }) {
+/** `verified`: replies go to the account address, so it must be confirmed before sending. */
+export function FeedbackButton({ verified, className }: { verified: boolean; className?: string }) {
   const t = useTranslations("account.feedback");
   const ref = useRef<HTMLDialogElement>(null);
   const [opened, setOpened] = useState(false);
@@ -36,21 +37,21 @@ export function FeedbackButton({ className }: { className?: string }) {
           }}
           className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto bg-transparent p-0 backdrop:bg-ink-soft/70"
         >
-          <FeedbackSheet onClose={() => ref.current?.close()} />
+          <FeedbackSheet verified={verified} onClose={() => ref.current?.close()} />
         </dialog>
       )}
     </>
   );
 }
 
-function FeedbackSheet({ onClose }: { onClose: () => void }) {
+function FeedbackSheet({ verified, onClose }: { verified: boolean; onClose: () => void }) {
   const t = useTranslations("account.feedback");
   const [kind, setKind] = useState<FeedbackKind | null>(null);
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState<"sent" | "throttled" | "failed" | null>(null);
+  const [status, setStatus] = useState<"sent" | "unverified" | "throttled" | "failed" | null>(null);
   const [pending, startTransition] = useTransition();
   const hasMessage = message.trim().length > 0;
-  const missing = !kind && !hasMessage ? "both" : !kind ? "kind" : !hasMessage ? "message" : null;
+  const missing = !verified ? "unverified" : !kind && !hasMessage ? "both" : !kind ? "kind" : !hasMessage ? "message" : null;
 
   return (
     <div className="mx-auto flex max-w-[480px] flex-col gap-[18px] rounded-t-[32px] bg-background px-5 pt-3 pb-7">
@@ -89,7 +90,7 @@ function FeedbackSheet({ onClose }: { onClose: () => void }) {
             startTransition(async () => {
               try {
                 const res = await sendFeedbackAction({ kind, message });
-                setStatus("ok" in res ? "sent" : res.error === "throttled" ? "throttled" : "failed");
+                setStatus("ok" in res ? "sent" : res.error === "throttled" || res.error === "unverified" ? res.error : "failed");
               } catch {
                 // Network failure or server error: the message stays, ready to be sent again.
                 setStatus("failed");

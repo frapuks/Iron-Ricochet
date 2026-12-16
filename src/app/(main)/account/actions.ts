@@ -81,7 +81,7 @@ export async function resendVerificationAction(): Promise<{ sent: true }> {
 
 export async function sendFeedbackAction(
   input: unknown,
-): Promise<{ ok: true } | { error: "invalid" | "unavailable" | "throttled" | "failed" }> {
+): Promise<{ ok: true } | { error: "invalid" | "unavailable" | "unverified" | "throttled" | "failed" }> {
   const parsed = feedbackInputSchema.safeParse(input);
   if (!parsed.success) return { error: "invalid" };
   const user = await getCurrentUser();

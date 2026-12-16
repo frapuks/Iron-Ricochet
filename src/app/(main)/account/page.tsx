@@ -40,7 +40,7 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
       <NotificationsSection pushPublicKey={getPushPublicKey()} alertsEnabled={user.alertsEnabled} />
       <LogoutButton />
       {/* Without a contact address, « Écris-nous » messages would have nowhere to go. */}
-      <DataSection feedback={getContactEmail() !== null} />
+      <DataSection feedback={getContactEmail() !== null} emailVerified={user.emailVerified} />
     </div>
   );
 }

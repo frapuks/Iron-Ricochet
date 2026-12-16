@@ -8,7 +8,7 @@ import { FeedbackButton } from "./feedback-dialog";
  * « Plus d'options », folded by default: « Écris-nous », the export and the account deletion stay
  * out of the way of a stray tap. `feedback` is false while no contact address is set.
  */
-export async function DataSection({ feedback }: { feedback: boolean }) {
+export async function DataSection({ feedback, emailVerified }: { feedback: boolean; emailVerified: boolean }) {
   const t = await getTranslations("account");
   return (
     <details className="group rounded-[28px] bg-soft">
@@ -19,7 +19,7 @@ export async function DataSection({ feedback }: { feedback: boolean }) {
         </svg>
       </summary>
       <div className="flex flex-col gap-2.5 px-[22px] pt-1 pb-[22px]">
-        {feedback && <FeedbackButton className="bg-white text-ink" />}
+        {feedback && <FeedbackButton verified={emailVerified} className="bg-white text-ink" />}
         <a href="/api/account/export" download className={cn(buttonVariants({ variant: "soft", size: "md" }), "bg-white text-ink")}>
           {t("download")}
         </a>

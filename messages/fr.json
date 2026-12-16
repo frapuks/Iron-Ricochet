@@ -166,12 +166,14 @@
       "missing": {
         "both": "Choisis le sujet et écris ton message.",
         "kind": "Choisis le sujet de ton message.",
-        "message": "Écris ton message."
+        "message": "Écris ton message.",
+        "unverified": "Confirme d'abord ton adresse email : c'est là qu'on te répondra."
       },
       "sent": "Merci ! Ton message est parti, on te répondra par email.",
       "errors": {
         "throttled": "Tu as déjà envoyé plusieurs messages. Réessaie dans une heure.",
-        "failed": "Ton message n'est pas parti. Réessaie un peu plus tard."
+        "failed": "Ton message n'est pas parti. Réessaie un peu plus tard.",
+        "unverified": "Confirme d'abord ton adresse email : c'est là qu'on te répondra."
       },
       "close": "Fermer"
     }

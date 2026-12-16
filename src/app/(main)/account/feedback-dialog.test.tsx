@@ -18,11 +18,11 @@ beforeAll(() => {
   };
 });
 
-async function openDialog() {
+async function openDialog(verified = true) {
   const user = userEvent.setup();
   render(
     <NextIntlClientProvider locale="fr" messages={fr} timeZone="Europe/Paris">
-      <FeedbackButton />
+      <FeedbackButton verified={verified} />
     </NextIntlClientProvider>,
   );
   await user.click(screen.getByRole("button", { name: "Écris-nous" }));
@@ -60,6 +60,12 @@ describe("FeedbackButton", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Écris-nous" }));
     expect(screen.getByLabelText("Ton message")).toHaveValue("");
+  });
+
+  it("asks to confirm the address first, since replies go there", async () => {
+    await openDialog(false);
+    expect(screen.getByRole("button", { name: "Envoyer" })).toBeDisabled();
+    expect(screen.getByText("Confirme d'abord ton adresse email : c'est là qu'on te répondra.")).toBeInTheDocument();
   });
 
   it("keeps the message when the limit is reached", async () => {

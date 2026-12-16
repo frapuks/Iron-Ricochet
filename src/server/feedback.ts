@@ -7,6 +7,9 @@ import { sendMail, type MailMessage } from "./mailer";
 
 /** Messages one account can send from « Écris-nous » per hour. */
 export const FEEDBACK_PER_USER_LIMIT = 5;
+/** Messages all accounts together can send per hour: many throwaway accounts cannot flood the inbox or the email quota. */
+export const FEEDBACK_GLOBAL_LIMIT = 30;
+const GLOBAL_KEY = "feedback:all";
 
 const KIND_LABELS: Record<FeedbackKind, string> = { bug: "Bug", idea: "Idée", other: "Autre" };
 
@@ -17,7 +20,7 @@ export function feedbackMail(to: string, sender: FeedbackSender, kind: FeedbackK
   // The pseudonym is checked at entry, but a subject must never carry a line break.
   const name = sender.pseudonym.replace(/[\r\n]+/g, " ");
   const subject = `[Ricochet] ${KIND_LABELS[kind]} · ${name}`;
-  const from = `${name} <${sender.email}>${sender.emailVerified ? "" : " (adresse non confirmée)"}`;
+  const from = `${name} <${sender.email}>`;
   const footer = `Envoyé depuis Mon compte sur ${getAppUrl()}. Répondre à cet email répond à ${sender.email}.`;
   const text = [`De : ${from}`, `Sujet : ${KIND_LABELS[kind]}`, message, footer].join("\n\n");
   const html =
@@ -31,22 +34,26 @@ export function feedbackMail(to: string, sender: FeedbackSender, kind: FeedbackK
 }
 
 /**
- * Sends an « Écris-nous » message to the contact address. Every attempt counts towards the hourly
- * limit, sent or not, so a failing mail server cannot be hammered either.
+ * Sends an « Écris-nous » message to the contact address. Only from a confirmed address, since
+ * replies go there. Every attempt counts towards the hourly limits, sent or not, so a failing
+ * mail server cannot be hammered either.
  */
 export async function sendFeedback(
   sender: FeedbackSender,
   kind: FeedbackKind,
   message: string,
   now: Date = new Date(),
-): Promise<{ ok: true } | { ok: false; reason: "unavailable" | "throttled" | "failed" }> {
+): Promise<{ ok: true } | { ok: false; reason: "unavailable" | "unverified" | "throttled" | "failed" }> {
   const to = getContactEmail();
   if (!to) return { ok: false, reason: "unavailable" };
+  if (!sender.emailVerified) return { ok: false, reason: "unverified" };
   const key = `feedback:${sender.id}`;
-  if (await isThrottled([{ key, limit: FEEDBACK_PER_USER_LIMIT, windowMs: MAIL_WINDOW_MS }], now)) {
-    return { ok: false, reason: "throttled" };
-  }
-  await recordAuthEvent([key], now);
+  const rules = [
+    { key, limit: FEEDBACK_PER_USER_LIMIT, windowMs: MAIL_WINDOW_MS },
+    { key: GLOBAL_KEY, limit: FEEDBACK_GLOBAL_LIMIT, windowMs: MAIL_WINDOW_MS },
+  ];
+  if (await isThrottled(rules, now)) return { ok: false, reason: "throttled" };
+  await recordAuthEvent([key, GLOBAL_KEY], now);
   try {
     await sendMail(feedbackMail(to, sender, kind, message));
   } catch {
