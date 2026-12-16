@@ -76,7 +76,6 @@ test("Camille launches the chain and turns on push and email for it", async ({ b
   await page.goto(`/j/${NOTIF_CODE}?scan=1`);
   await page.getByRole("link", { name: "Lancer la chaîne" }).first().click();
   await page.getByLabel(/^Pourquoi lances-tu cette chaîne/).fill("Je lance cette chaîne pour dire merci.");
-  await page.getByLabel("J'ai 15 ans ou plus, ou l'accord d'un parent.").check();
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByRole("heading", { name: "Merci ! Ce jeton est à toi." })).toBeVisible();
 

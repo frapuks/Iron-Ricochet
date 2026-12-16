@@ -51,4 +51,17 @@ describe("ClaimFlow step 2", () => {
     expect(await screen.findByText(/choisis une date/)).toBeInTheDocument();
     expect(submit).toBeDisabled();
   });
+
+  it("does not ask a logged-in account for its age: it was confirmed at signup", async () => {
+    render(
+      <NextIntlClientProvider locale="fr" messages={fr} timeZone="Europe/Paris">
+        <ClaimFlow code="4F7K-2QXM-H8TB" mode="passage" today="2026-12-14" minDate={null} knownPseudonym={null} accountPseudonym="Alice" />
+      </NextIntlClientProvider>,
+    );
+    const user = userEvent.setup();
+    expect(screen.queryByLabelText(fr.claim.age)).toBeNull();
+    await user.type(screen.getByLabelText(fr.claim.questionPassage), "Merci pour tout");
+    await user.click(screen.getByRole("button", { name: "stub-pick-place" }));
+    expect(screen.getByRole("button", { name: fr.claim.submit })).toBeEnabled();
+  });
 });

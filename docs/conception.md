@@ -116,7 +116,7 @@ Règles :
    - date (aujourd'hui par défaut, modifiable) ;
    - lieu (**obligatoire**, voir règles de géolocalisation) ;
    - case **« J'accepte que ce récit puisse être publié si ce jeton est tiré comme jeton du mois »** (décochée par défaut) ;
-   - case obligatoire **« J'ai 15 ans ou plus, ou l'accord d'un parent »**, pour tous, avec ou sans compte.
+   - case obligatoire **« J'ai 15 ans ou plus, ou l'accord d'un parent »** pour qui publie avec un simple pseudo ; un compte connecté ne la voit pas, l'âge ayant été confirmé à l'inscription.
 4. Validation : le jeton passe au nouveau détenteur.
 5. Si la personne a utilisé un pseudo : proposition immédiate de créer un compte pour retrouver ce jeton plus tard.
 

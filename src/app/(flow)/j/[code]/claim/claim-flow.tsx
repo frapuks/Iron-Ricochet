@@ -65,7 +65,8 @@ export function ClaimFlow({
       lng: 0,
       locationLabel: "",
       consent: false,
-      ageConfirmed: false as unknown as true,
+      // An account confirmed its age at signup: the box is only asked without one.
+      ageConfirmed: (accountPseudonym !== null) as unknown as true,
     },
   });
 
@@ -243,10 +244,12 @@ export function ClaimFlow({
               <input type="checkbox" className={checkboxClass} {...register("consent")} />
               <span className="text-sm leading-[21px]">{t("consent")}</span>
             </label>
-            <label className="flex min-h-11 cursor-pointer items-start gap-3">
-              <input type="checkbox" className={checkboxClass} {...register("ageConfirmed")} />
-              <span className="text-sm leading-[21px]">{t("age")}</span>
-            </label>
+            {!accountPseudonym && (
+              <label className="flex min-h-11 cursor-pointer items-start gap-3">
+                <input type="checkbox" className={checkboxClass} {...register("ageConfirmed")} />
+                <span className="text-sm leading-[21px]">{t("age")}</span>
+              </label>
+            )}
           </div>
 
           <div className="flex flex-col gap-2.5">

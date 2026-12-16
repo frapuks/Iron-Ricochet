@@ -30,9 +30,12 @@ async function newActor(browser: Browser): Promise<{ context: BrowserContext; pa
   return { context, page };
 }
 
-async function fillStory(page: Page, text: string) {
+async function fillStory(page: Page, text: string, { loggedIn = false } = {}) {
   await page.getByLabel(/^(Pourquoi lances-tu cette chaîne|Qu'est-ce qui s'est passé)/).fill(text);
-  await page.getByLabel("J'ai 15 ans ou plus, ou l'accord d'un parent.").check();
+  const age = page.getByLabel("J'ai 15 ans ou plus, ou l'accord d'un parent.");
+  // An account confirmed its age at signup: the box is only asked without one.
+  if (loggedIn) await expect(age).toHaveCount(0);
+  else await age.check();
 }
 
 async function save(page: Page) {
@@ -156,7 +159,7 @@ test("A logs back in from a claim page and publishes under her pseudonym", async
   await expect(page).toHaveURL(new RegExp(`/j/${ACCOUNT_CODE}/claim`));
   await expect(page.getByText(/Tu publies en tant que/)).toContainText("Amandine");
   await expect(page.getByText("changer", { exact: true })).toHaveCount(0);
-  await fillStory(page, STORY_A_AGAIN);
+  await fillStory(page, STORY_A_AGAIN, { loggedIn: true });
   await save(page);
   await expect(page.getByText("C'est le 3e passage du jeton")).toBeVisible();
 
