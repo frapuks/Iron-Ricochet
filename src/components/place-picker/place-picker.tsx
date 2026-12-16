@@ -164,6 +164,8 @@ export function PlacePicker({
     }).addTo(map);
     map.on("click", (e: L.LeafletMouseEvent) => {
       if (precisionRef.current !== "EXACT") return;
+      // A point chosen by hand replaces the « Ma position » that failed.
+      setRelocateFailed(false);
       immediateReverse.current = false;
       dispatch({ type: "moved", point: { lat: e.latlng.lat, lng: e.latlng.lng } });
     });
@@ -198,6 +200,8 @@ export function PlacePicker({
     if (draggable) {
       marker.on("dragend", () => {
         const { lat, lng } = marker.getLatLng();
+        // A point chosen by hand replaces the « Ma position » that failed.
+        setRelocateFailed(false);
         immediateReverse.current = false;
         dispatch({ type: "moved", point: { lat, lng } });
       });
@@ -294,6 +298,8 @@ export function PlacePicker({
       {searchOpen ? (
         <PlaceSearch
           onPick={(place) => {
+            // A point chosen by hand replaces the « Ma position » that failed.
+            setRelocateFailed(false);
             immediateReverse.current = false;
             dispatch({ type: "searchPicked", place });
           }}
