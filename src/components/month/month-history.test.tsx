@@ -20,7 +20,7 @@ function renderHistory(passages: MonthPassage[]) {
   );
 }
 
-// Newest first, origin last: 6 others + origin = 7 passages, 2 of them collapsed.
+// Newest first, origin last: the latest and the origin shown, the 5 in between folded.
 const passages = [
   p({ id: "1", date: "2026-11-14", city: "Strasbourg", shared: { name: "Camille", role: "RECEIVER", story: story("Mon pneu a crevé") } }),
   p({ id: "2", date: "2026-10-30" }),
@@ -47,8 +47,9 @@ describe("MonthHistory", () => {
     expect(screen.getByText("12 mars 2026")).toBeInTheDocument();
   });
 
-  it("marks a disputed passage", () => {
+  it("marks a disputed passage", async () => {
     renderHistory(passages);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Voir les 5 autres passages" }));
     expect(screen.getByText("Passage contesté")).toBeInTheDocument();
   });
 
@@ -58,17 +59,17 @@ describe("MonthHistory", () => {
     expect(screen.getByText("Point de départ")).toBeInTheDocument();
   });
 
-  it("collapses the older passages", () => {
+  it("folds the passages between the latest and the origin, as on a token page", async () => {
     renderHistory(passages);
-    expect(screen.getByText("Voir les 2 passages précédents")).toBeInTheDocument();
+    expect(screen.queryByText("Une bonne action à Colmar")).toBeNull();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Voir les 5 autres passages" }));
+    expect(screen.getAllByText("Une bonne action à Colmar")).toHaveLength(4);
+    expect(screen.getByRole("button", { name: "Réduire le voyage" })).toBeInTheDocument();
   });
 
-  it("spaces the older cards once revealed, with no timeline rail", async () => {
+  it("draws the timeline rail", () => {
     const { container } = renderHistory(passages);
-    expect(container.querySelector(".bg-line")).toBeNull();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Voir les 2 passages précédents" }));
-    const revealed = screen.getAllByText("Une bonne action à Colmar").at(-1)!.closest("article")!.parentElement!;
-    expect(revealed).toHaveClass("flex", "flex-col", "gap-3");
+    expect(container.querySelector(".bg-line")).not.toBeNull();
   });
 
   it("shows « Pseudo masqué » for a masked shared name", () => {

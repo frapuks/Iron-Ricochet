@@ -1,8 +1,8 @@
 import { useFormatter, useTranslations } from "next-intl";
-import { useNameLabel } from "@/components/token/history";
-import { HistoryCollapse } from "@/components/token/history-collapse";
+import { TimelineRow, useNameLabel } from "@/components/token/history";
+import { FoldedPassage, HistoryExpander, HistoryGap } from "@/components/token/history-expander";
 import { ReportButton } from "@/components/token/report-sheet";
-import { splitHistory } from "@/lib/history-split";
+import { historyRows } from "@/lib/history-split";
 import type { MonthPassage } from "@/lib/month-view-types";
 
 /** `loggedIn` null: no « Signaler » (the home page block, which links to the full page). */
@@ -70,20 +70,31 @@ export function MonthCard({ passage, loggedIn }: { passage: MonthPassage; logged
   );
 }
 
+/** Drawn as a token page history: the rail, the latest passage and the start, the rest folded. */
 export function MonthHistory({ passages, loggedIn }: { passages: MonthPassage[]; loggedIn: boolean }) {
   const t = useTranslations("token.history");
-  const { recent, older, origin } = splitHistory(passages);
-  const card = (p: MonthPassage) => <MonthCard key={p.id} passage={p} loggedIn={loggedIn} />;
+  const rows = historyRows(passages, []);
+  const items = rows.map((row, i) => {
+    if (row.kind === "gap") return <HistoryGap key={`gap-${row.gap}`} gap={row.gap} label={t("showMore", { count: row.count })} />;
+    const p = row.passage;
+    const item = (
+      <TimelineRow origin={p.type === "ORIGIN"} last={i === rows.length - 1}>
+        <MonthCard passage={p} loggedIn={loggedIn} />
+      </TimelineRow>
+    );
+    return row.collapsible ? (
+      <FoldedPassage key={p.id} gapStart={row.gapStart}>
+        {item}
+      </FoldedPassage>
+    ) : (
+      <div key={p.id}>{item}</div>
+    );
+  });
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="mb-1 font-serif text-[26px] font-normal">{t("title")}</h2>
-      {recent.map(card)}
-      {older.length > 0 && (
-        <HistoryCollapse label={t("showPrevious", { count: older.length })} layout="cards">
-          {older.map(card)}
-        </HistoryCollapse>
-      )}
-      {origin && card(origin)}
+    <section className="flex flex-col gap-1.5">
+      <h2 className="font-serif text-[28px] font-normal">{t("title")}</h2>
+      <div className="h-2.5" />
+      {rows.some((r) => r.kind === "gap") ? <HistoryExpander collapseLabel={t("collapse")}>{items}</HistoryExpander> : items}
     </section>
   );
 }

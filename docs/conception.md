@@ -895,6 +895,7 @@ Jeton du mois · Novembre 2026
 ```
 
 - Page publique, également mise en avant sur l'accueil.
+- **Voyage** : même frise que la page jeton (ligne à gauche, point de départ en dernier). Ne sont affichés d'emblée que le dernier passage et le point de départ ; les autres sont repliés derrière « Voir les N autres passages », et « Réduire le voyage » les replie.
 - **Mise à jour en direct** pendant le mois : les nouveaux passages s'affichent (contenu visible seulement avec accord).
 - **Pas d'archives** : seul le jeton du mois en cours est public. Le mois suivant, l'ancien jeton redevient privé.
 

@@ -56,12 +56,12 @@ test("the token of the month journey, from the home block to the report sheet", 
   const camille = page.locator("article", { hasText: "Mon pneu a crevé" });
   await expect(camille).toBeVisible();
   await expect(camille.getByRole("button", { name: "Signaler" })).toBeVisible();
+  await expect(page.getByText("Quelqu'un a payé mon café", { exact: false })).toBeHidden();
+  await page.getByRole("button", { name: "Voir les 5 autres passages" }).click();
   await expect(page.getByText("Une bonne action à Strasbourg")).toBeVisible();
   await expect(page.getByText("30 oct. 2026")).toBeVisible();
-  await expect(page.getByText("Quelqu'un a payé mon café", { exact: false })).toBeHidden();
-  await page.getByRole("button", { name: "Voir les 2 passages précédents" }).click();
   await expect(page.getByText("Quelqu'un a payé mon café", { exact: false })).toBeVisible();
-  await expect(page.locator('div[tabindex="-1"]:focus')).toContainText("Quelqu'un a payé mon café");
+  await expect(page.locator('div[tabindex="-1"]:focus')).toContainText("Une bonne action à Strasbourg");
   const origin = page.locator("article", { hasText: "Point de départ" });
   await expect(origin).toContainText("Je lance cette chaîne pour remercier");
   await expectNothingPrivate(page);

@@ -366,7 +366,6 @@
       "startPoint": "Point de départ",
       "quote": "« {text} »",
       "hidden": "Ce récit a été masqué par la modération.",
-      "showPrevious": "{count, plural, one {Voir le passage précédent} other {Voir les # passages précédents}}",
       "collapse": "Réduire le voyage",
       "showMore": "{count, plural, one {Voir 1 autre passage} other {Voir les # autres passages}}",
       "you": "Toi",
