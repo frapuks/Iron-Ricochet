@@ -85,7 +85,7 @@
     "profile": "Profile",
     "pseudonym": "Nickname",
     "save": "Save",
-    "pseudonymMasked": "Your pseudonym was hidden by moderation. Please choose a new one.",
+    "pseudonymMasked": "Your nickname was hidden by moderation. Choose a new one.",
     "pseudonymSaved": "Nickname saved.",
     "pseudonymHint": "To save: choose a nickname of 40 characters at most.",
     "email": "Email",
@@ -124,7 +124,7 @@
       "invalid": "Check the fields and try again.",
       "admin": "An admin account cannot be deleted here.",
       "busy": "The deletion could not go through. Try again in a moment.",
-      "samePseudonym": "Choose a different pseudonym."
+      "samePseudonym": "Choose a different nickname."
     },
     "confirmEmail": {
       "ok": "Your email address has been changed.",
@@ -311,8 +311,8 @@
       "givenBy": "Given by {name}",
       "anonymous": "An anonymous holder",
       "account": "· account",
-      "masked": "Pseudonym masked",
-      "restorePseudonym": "Restore the pseudonym",
+      "masked": "Nickname masked",
+      "restorePseudonym": "Restore the nickname",
       "disputed": "Disputed passage",
       "restore": "Restore",
       "hide": "Hide",
@@ -329,12 +329,12 @@
     "users": {
       "title": "Users",
       "searchTitle": "Look up an account",
-      "placeholder": "Email or pseudonym",
+      "placeholder": "Email or nickname",
       "submit": "Search",
       "none": "No account found.",
       "row": "{pseudonym} · {email}",
       "adminPill": "Admin",
-      "maskedSuffix": " · pseudonym masked",
+      "maskedSuffix": " · nickname masked",
       "created": "Account created on {date}",
       "unverified": "Address not confirmed.",
       "tokens": "Tokens",
@@ -364,7 +364,7 @@
         "HIDE": "Hidden",
         "DELETE": "Deleted",
         "MARK_DISPUTED": "Marked disputed",
-        "REPLACE_PSEUDONYM": "Pseudonym replaced",
+        "REPLACE_PSEUDONYM": "Nickname replaced",
         "DELETE_ACCOUNT": "Account deleted",
         "RESTORE": "Restored"
       }
@@ -420,7 +420,7 @@
     "newIntro": "You are the first person to hold it. Start the chain by telling why you are starting it, then give it away at your next good deed.",
     "turn": {
       "label": "YOUR TURN",
-      "title": "Do a good deed and give this token.",
+      "title": "Do a good deed and give them this token.",
       "intro": "When you give it, you can say:",
       "quote": "“This token travels from good deed to good deed. Scan it, tell what happened, then pass it on in turn.”"
     },
@@ -430,7 +430,7 @@
       "hintAnonymous": "You gave this token to an anonymous holder. Tell this moment from your side."
     },
     "accountInvite": "Create an account to be told about the next passages",
-    "masked": "Pseudonym hidden",
+    "masked": "Nickname hidden",
     "anonymous": "An anonymous holder",
     "heldByAnonymous": "Held by <strong>an anonymous holder</strong>",
     "adminLink": "Moderate this token"
@@ -528,7 +528,7 @@
     "ordinal": "This is the {n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} passage of token {code}.",
     "journey": "See its journey",
     "yourTurn": "YOUR TURN",
-    "yourTurnTitle": "Do a good deed and give it this token.",
+    "yourTurnTitle": "Do a good deed and give them this token.",
     "sayIntro": "When you give it, you can say:",
     "sayQuote": "\"This token travels from good deed to good deed. Scan it, tell what happened, then pass it on in turn.\"",
     "account": {
@@ -585,7 +585,7 @@
     "helloNoName": "Hello,",
     "reportAccepted": {
       "subject": "Your report has been handled",
-      "intro": "Thank you for your report. We reviewed the content you reported and took action: {decision, select, HIDE {the content is hidden} DELETE {the content is deleted} MARK_DISPUTED {the passage is marked as disputed} REPLACE_PSEUDONYM {the pseudonym is replaced} DELETE_ACCOUNT {its author's account is deleted} other {the content is hidden}}."
+      "intro": "Thank you for your report. We reviewed the content you reported and took action: {decision, select, HIDE {the content is hidden} DELETE {the content is deleted} MARK_DISPUTED {the passage is marked as disputed} REPLACE_PSEUDONYM {the nickname is replaced} DELETE_ACCOUNT {its author's account is deleted} other {the content is hidden}}."
     },
     "reportRejected": {
       "subject": "Your report has been reviewed",
@@ -605,8 +605,8 @@
       "intro": "Your passage on token {code} was marked as disputed by moderation: its content is hidden."
     },
     "pseudonymReplaced": {
-      "subject": "Choose a new pseudonym",
-      "intro": "After a report, your pseudonym was replaced by \"Pseudonym hidden\" on your passages. Choose a new one in My account."
+      "subject": "Choose a new nickname",
+      "intro": "After a report, your nickname was replaced by \"Nickname hidden\" on your passages. Choose a new one in My account."
     },
     "adminRecap": {
       "subject": "{count, plural, one {Ricochet: # report pending} other {Ricochet: # reports pending}}",
