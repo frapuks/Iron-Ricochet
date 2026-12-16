@@ -349,7 +349,6 @@
         "REJECTED": "Rejeté",
         "ACCEPTED": "Accepté"
       },
-      "seeRecord": "Voir le signalement",
       "hint": "Écris au moins 2 caractères."
     },
     "log": {

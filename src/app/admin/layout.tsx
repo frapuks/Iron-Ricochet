@@ -14,6 +14,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   await requireAdminPage("/admin/reports");
   const { count } = await queueSummary();
   const t = await getTranslations("admin.nav");
+  const tAdmin = await getTranslations("admin");
   return (
     <div className="min-h-dvh">
       <header className="flex items-center gap-2 bg-soft px-4 py-4 sm:px-8">
@@ -23,7 +24,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           <circle cx="15" cy="15" r="2.5" fill="currentColor" />
         </svg>
         <span className="font-serif text-[22px] font-medium">Ricochet</span>
-        <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-white">ADMIN</span>
+        <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-white uppercase">{tAdmin("title")}</span>
         <Link
           href="/"
           className="ml-auto flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-ink"
