@@ -28,6 +28,9 @@ test("the token of the month journey, from the home block to the report sheet", 
   await page.goto("/");
   await expect(page.getByText(/jeton du mois · /i)).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "De Mulhouse à Strasbourg, 6 bonnes actions" })).toBeVisible();
+  // The map loads only once the visitor scrolls near it.
+  await expect(page.locator(".leaflet-container")).toHaveCount(0);
+  await page.getByText("Mon pneu a crevé", { exact: false }).scrollIntoViewIfNeeded();
   await expect(page.locator(".leaflet-container")).toBeVisible();
   // The latest shared story and the starting point only.
   await expect(page.getByText("Mon pneu a crevé", { exact: false })).toBeVisible();
