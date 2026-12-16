@@ -4,39 +4,41 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 type Expander = {
-  open: boolean;
-  /** The gap whose button was used: its first passage takes the focus once revealed. */
+  /** Whether a gap is unfolded; without a HistoryExpander every passage is shown. */
+  isOpen: (gap: number) => boolean;
+  /** The gap whose button was used last: its first passage takes the focus once revealed. */
   openedGap: number | null;
   /** Set when the history was folded again: the first gap button takes the focus back. */
   refocus: boolean;
   expand: (gap: number) => void;
 };
 
-const ExpanderContext = createContext<Expander>({ open: true, openedGap: null, refocus: false, expand: () => {} });
+const ExpanderContext = createContext<Expander>({ isOpen: () => true, openedGap: null, refocus: false, expand: () => {} });
 
 /**
- * One switch for the whole token history: the gap buttons unfold every folded passage at once,
- * and a « Réduire » button under the history folds them back.
+ * The folds of a token history: each gap button unfolds only its own passages, and a
+ * « Réduire » button under the history folds every one back.
  */
 export function HistoryExpander({ collapseLabel, children }: { collapseLabel: string; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState<number[]>([]);
   const [openedGap, setOpenedGap] = useState<number | null>(null);
   const [refocus, setRefocus] = useState(false);
   const expand = (gap: number) => {
     setOpenedGap(gap);
     setRefocus(false);
-    setOpen(true);
+    setOpened((current) => (current.includes(gap) ? current : [...current, gap]));
   };
+  const isOpen = (gap: number) => opened.includes(gap);
   return (
-    <ExpanderContext.Provider value={{ open, openedGap, refocus, expand }}>
+    <ExpanderContext.Provider value={{ isOpen, openedGap, refocus, expand }}>
       {children}
-      {open && (
+      {opened.length > 0 && (
         <Button
           variant="soft"
           className="mt-2 h-12 text-sm text-ink"
           aria-expanded="true"
           onClick={() => {
-            setOpen(false);
+            setOpened([]);
             setOpenedGap(null);
             setRefocus(true);
           }}
@@ -50,7 +52,8 @@ export function HistoryExpander({ collapseLabel, children }: { collapseLabel: st
 
 /** The timeline button that stands for a run of folded passages. */
 export function HistoryGap({ gap, label }: { gap: number; label: string }) {
-  const { open, refocus, expand } = useContext(ExpanderContext);
+  const { isOpen, refocus, expand } = useContext(ExpanderContext);
+  const open = isOpen(gap);
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open && refocus && gap === 0) button.current?.focus();
@@ -83,17 +86,18 @@ export function GapRow({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** A folded passage: rendered only once the history is unfolded. */
-export function FoldedPassage({ gapStart, children }: { gapStart: number | null; children: React.ReactNode }) {
-  const { open, openedGap } = useContext(ExpanderContext);
+/** A folded passage: rendered only once its gap is unfolded. */
+export function FoldedPassage({ gap, opensGap, children }: { gap: number; opensGap: boolean; children: React.ReactNode }) {
+  const { isOpen, openedGap } = useContext(ExpanderContext);
+  const open = isOpen(gap);
   const ref = useRef<HTMLDivElement>(null);
-  const takesFocus = open && gapStart !== null && gapStart === openedGap;
+  const takesFocus = open && opensGap && gap === openedGap;
   useEffect(() => {
     if (takesFocus) ref.current?.focus();
   }, [takesFocus]);
   if (!open) return null;
   return (
-    <div ref={ref} tabIndex={gapStart !== null ? -1 : undefined} className="outline-none">
+    <div ref={ref} tabIndex={opensGap ? -1 : undefined} className="outline-none">
       {children}
     </div>
   );

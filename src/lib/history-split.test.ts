@@ -13,7 +13,7 @@ function passage(id: string, type: PassageView["type"] = "GOOD_DEED"): PassageVi
 describe("historyRows", () => {
   const all = [passage("6"), passage("5"), passage("4"), passage("3"), passage("2"), passage("1"), passage("o", "ORIGIN")];
   const shape = (rows: ReturnType<typeof historyRows<PassageView>>) =>
-    rows.map((r) => (r.kind === "gap" ? `gap${r.gap}:${r.count}` : `${r.passage.id}${r.collapsible ? "~" : ""}${r.gapStart !== null ? `@${r.gapStart}` : ""}`));
+    rows.map((r) => (r.kind === "gap" ? `gap${r.gap}:${r.count}` : `${r.passage.id}${r.gap !== null ? "~" : ""}${r.opensGap ? `@${r.gap}` : ""}`));
 
   it("keeps the latest and the origin, and folds the passages in between", () => {
     expect(shape(historyRows(all, []))).toEqual(["6", "gap0:5", "5~@0", "4~", "3~", "2~", "1~", "o"]);

@@ -82,8 +82,8 @@ export function MonthHistory({ passages, loggedIn }: { passages: MonthPassage[];
         <MonthCard passage={p} loggedIn={loggedIn} />
       </TimelineRow>
     );
-    return row.collapsible ? (
-      <FoldedPassage key={p.id} gapStart={row.gapStart}>
+    return row.gap !== null ? (
+      <FoldedPassage key={p.id} gap={row.gap} opensGap={row.opensGap}>
         {item}
       </FoldedPassage>
     ) : (

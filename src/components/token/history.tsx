@@ -231,8 +231,8 @@ export function History({
     if (row.kind === "gap") return <HistoryGap key={`gap-${row.gap}`} gap={row.gap} label={t("showMore", { count: row.count })} />;
     const p = row.passage;
     const item = <TimelineItem passage={p} last={i === rows.length - 1} {...shared(p)} />;
-    return row.collapsible ? (
-      <FoldedPassage key={p.id} gapStart={row.gapStart}>
+    return row.gap !== null ? (
+      <FoldedPassage key={p.id} gap={row.gap} opensGap={row.opensGap}>
         {item}
       </FoldedPassage>
     ) : (

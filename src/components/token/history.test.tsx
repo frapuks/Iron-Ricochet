@@ -121,9 +121,15 @@ describe("History folding", () => {
 
     const user = userEvent.setup();
     await user.click(screen.getAllByRole("button", { name: "Voir 1 autre passage" })[1]);
-    expect(screen.getByText("« Récit plié »")).toBeInTheDocument();
     expect(screen.getByText("« Autre récit plié »")).toBeInTheDocument();
     expect(screen.getByText("« Autre récit plié »").closest("[tabindex='-1']")).toHaveFocus();
+    // Only the gap whose button was used unfolds.
+    expect(screen.queryByText("« Récit plié »")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Voir 1 autre passage" })).toHaveLength(1);
+
+    await user.click(screen.getByRole("button", { name: "Voir 1 autre passage" }));
+    expect(screen.getByText("« Récit plié »")).toBeInTheDocument();
+    expect(screen.getByText("« Récit plié »").closest("[tabindex='-1']")).toHaveFocus();
 
     await user.click(screen.getByRole("button", { name: "Réduire le voyage" }));
     expect(screen.queryByText("« Récit plié »")).toBeNull();
