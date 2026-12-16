@@ -772,7 +772,7 @@ Comment ça marche ?
  3. La personne le scanne et raconte
  4. Elle le transmet à son tour
 
-[ Jeton du mois : carte + 2 ou 3 récits ]
+[ Jeton du mois : carte du voyage + dernier récit partagé + récit de départ ]
 
 Rien à gagner. Juste des bonnes actions.
 -------------------------------------------
@@ -780,6 +780,7 @@ Mentions légales · Confidentialité · Contact
 ```
 
 - Le bloc « Jeton du mois » est **masqué tant qu'aucun tirage n'a eu lieu**.
+- Le bloc montre la vraie carte (comme la page jeton), puis le dernier récit partagé et le point de départ, avec les mêmes cartes et la même frise que la page jeton. Entre les deux, la même pastille que « Voir les N autres passages » de la page jeton, sans bouton, indique « N autres passages » (tous les passages intermédiaires, partagés ou non), pour montrer que le jeton n'est pas allé directement de l'un à l'autre (sans « Signaler », présent sur la page du jeton du mois).
 - Pas de chiffres globaux en V1 (ex. « 120 bonnes actions dans 35 villes ») : à envisager quand il y aura assez de passages.
 
 ### 14.6 Mes jetons

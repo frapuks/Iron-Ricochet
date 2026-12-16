@@ -35,10 +35,10 @@
     "routeSameCity": "In {city}",
     "summary": "{goodDeeds, plural, one {# good deed} other {# good deeds}} · {cities, plural, one {# city} other {# cities}}",
     "homeTitle": "{route}, {goodDeeds, plural, one {# good deed} other {# good deeds}}",
-    "homeMapAria": "Map of the token of the month’s journey, from {start} to {end}",
     "neutral": "A good deed in {city}",
     "neutralOrigin": "A chain started in {city}",
     "seeAll": "See its whole journey",
+    "between": "{count, plural, one {# more passage} other {# more passages}}",
     "empty": "No token of the month yet.",
     "backHome": "Back to home"
   },

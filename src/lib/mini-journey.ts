@@ -39,22 +39,3 @@ export function miniJourney(
   }));
   return { d: toPath(out), start: out[0], end: out[out.length - 1] };
 }
-
-/** Same projection as `miniJourney`, fitted to a width × height rectangle (north up). */
-export function journeySketch(
-  points: Point[],
-  width: number,
-  height: number,
-  pad: number,
-): { d: string; dots: Xy[] } | null {
-  if (points.length === 0) return null;
-  const center = { x: width / 2, y: height / 2 };
-  const { proj, minX, maxX, minY, maxY, w, h } = project(points);
-  if (w === 0 && h === 0) return { d: "", dots: points.map(() => center) };
-  const scale = Math.min(w === 0 ? Infinity : (width - 2 * pad) / w, h === 0 ? Infinity : (height - 2 * pad) / h);
-  const dots = proj.map((p) => ({
-    x: round1(center.x + (p.x - (minX + maxX) / 2) * scale),
-    y: round1(center.y + (p.y - (minY + maxY) / 2) * scale),
-  }));
-  return { d: toPath(dots), dots };
-}

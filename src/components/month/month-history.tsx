@@ -5,7 +5,8 @@ import { ReportButton } from "@/components/token/report-sheet";
 import { splitHistory } from "@/lib/history-split";
 import type { MonthPassage } from "@/lib/month-view-types";
 
-function MonthCard({ passage, loggedIn }: { passage: MonthPassage; loggedIn: boolean }) {
+/** `loggedIn` null: no « Signaler » (the home page block, which links to the full page). */
+export function MonthCard({ passage, loggedIn }: { passage: MonthPassage; loggedIn: boolean | null }) {
   const t = useTranslations("token.history");
   const tm = useTranslations("month");
   const format = useFormatter();
@@ -48,7 +49,7 @@ function MonthCard({ passage, loggedIn }: { passage: MonthPassage; loggedIn: boo
     ? "border border-[#CFE0D6] bg-[#EDF3F0]"
     : "border border-card-line bg-white shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]";
   return (
-    <article className={`flex min-w-0 flex-1 flex-col gap-2 rounded-3xl p-[18px] pb-1.5 ${tone}`}>
+    <article className={`flex min-w-0 flex-1 flex-col gap-2 rounded-3xl p-[18px] ${loggedIn !== null ? "pb-1.5" : ""} ${tone}`}>
       <div className="flex items-center gap-2">
         <span className="font-serif text-xl">{nameLabel(shared.name)}</span>
         {startPill}
@@ -60,9 +61,11 @@ function MonthCard({ passage, loggedIn }: { passage: MonthPassage; loggedIn: boo
         {t("quote", { text: story.text })}
       </p>
       {editedDate && <span className="block text-xs text-ink-muted">{t("editedOn", { date: editedDate })}</span>}
-      <div className="flex justify-end">
-        <ReportButton storyId={story.id} authorRole={shared.role} loggedIn={loggedIn} tone={isOrigin ? "origin" : "default"} />
-      </div>
+      {loggedIn !== null && (
+        <div className="flex justify-end">
+          <ReportButton storyId={story.id} authorRole={shared.role} loggedIn={loggedIn} tone={isOrigin ? "origin" : "default"} />
+        </div>
+      )}
     </article>
   );
 }

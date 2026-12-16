@@ -35,10 +35,10 @@
     "routeSameCity": "À {city}",
     "summary": "{goodDeeds, plural, one {# bonne action} other {# bonnes actions}} · {cities, plural, one {# ville} other {# villes}}",
     "homeTitle": "{route}, {goodDeeds, plural, one {# bonne action} other {# bonnes actions}}",
-    "homeMapAria": "Carte du voyage du jeton du mois, de {start} à {end}",
     "neutral": "Une bonne action à {city}",
     "neutralOrigin": "Une chaîne lancée à {city}",
     "seeAll": "Voir tout son voyage",
+    "between": "{count, plural, one {# autre passage} other {# autres passages}}",
     "empty": "Pas de jeton du mois pour l’instant.",
     "backHome": "Retour à l’accueil"
   },

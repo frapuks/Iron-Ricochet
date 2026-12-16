@@ -28,9 +28,12 @@ test("the token of the month journey, from the home block to the report sheet", 
   await page.goto("/");
   await expect(page.getByText(/jeton du mois · /i)).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "De Mulhouse à Strasbourg, 6 bonnes actions" })).toBeVisible();
+  await expect(page.locator(".leaflet-container")).toBeVisible();
+  // The latest shared story and the starting point only.
   await expect(page.getByText("Mon pneu a crevé", { exact: false })).toBeVisible();
-  await expect(page.getByText("Quelqu'un a payé mon café", { exact: false })).toBeVisible();
-  await expect(page.getByText("Je lance cette chaîne pour remercier", { exact: false })).toBeHidden();
+  await expect(page.getByText("Je lance cette chaîne pour remercier", { exact: false })).toBeVisible();
+  await expect(page.getByText("5 autres passages")).toBeVisible();
+  await expect(page.getByText("Quelqu'un a payé mon café", { exact: false })).toBeHidden();
   await expectNothingPrivate(page);
 
   // 2. The footer leads to the legal pages.

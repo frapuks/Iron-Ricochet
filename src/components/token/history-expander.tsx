@@ -57,10 +57,7 @@ export function HistoryGap({ gap, label }: { gap: number; label: string }) {
   }, [open, refocus, gap]);
   if (open) return null;
   return (
-    <div className="flex gap-3">
-      <div className="flex w-4 flex-col items-center">
-        <span className="w-0.5 flex-1 bg-line" />
-      </div>
+    <GapRow>
       <Button
         ref={button}
         variant="soft"
@@ -70,6 +67,18 @@ export function HistoryGap({ gap, label }: { gap: number; label: string }) {
       >
         {label}
       </Button>
+    </GapRow>
+  );
+}
+
+/** The timeline rail beside a stretch of passages that are not shown. */
+export function GapRow({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex gap-3">
+      <div className="flex w-4 flex-col items-center">
+        <span className="w-0.5 flex-1 bg-line" />
+      </div>
+      {children}
     </div>
   );
 }

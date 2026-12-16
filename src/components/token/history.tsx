@@ -169,27 +169,33 @@ function TimelineItem({
   editableStoryIds: string[];
   report?: { loggedIn: boolean };
 }) {
-  const isOrigin = passage.type === "ORIGIN";
+  return (
+    <TimelineRow origin={passage.type === "ORIGIN"} last={last}>
+      <PassageCard
+        passage={passage}
+        code={code}
+        addVersionHref={addVersionHref}
+        mine={mine}
+        editableStoryIds={editableStoryIds}
+        report={report}
+      />
+    </TimelineRow>
+  );
+}
+
+/** The dot and the rail of the token history, around one card. */
+export function TimelineRow({ origin, last, children }: { origin: boolean; last?: boolean; children: React.ReactNode }) {
   return (
     <div className="flex gap-3">
       <div className="flex w-4 flex-col items-center">
-        {isOrigin ? (
+        {origin ? (
           <span className="mt-[22px] size-4 rounded-full bg-secondary shadow-[0_0_0_5px_rgba(57,104,80,0.15)]" />
         ) : (
           <span className="mt-[22px] size-3 rounded-full bg-[#8B716C]" />
         )}
         {!last && <span className="mt-1.5 w-0.5 flex-1 bg-line" />}
       </div>
-      <div className={`flex min-w-0 flex-1 ${last ? "" : "pb-4"}`}>
-        <PassageCard
-          passage={passage}
-          code={code}
-          addVersionHref={addVersionHref}
-          mine={mine}
-          editableStoryIds={editableStoryIds}
-          report={report}
-        />
-      </div>
+      <div className={`flex min-w-0 flex-1 ${last ? "" : "pb-4"}`}>{children}</div>
     </div>
   );
 }
