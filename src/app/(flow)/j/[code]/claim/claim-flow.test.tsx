@@ -7,6 +7,7 @@ import type { PlaceValue } from "@/lib/place-picker-state";
 import { ClaimFlow } from "./claim-flow";
 
 vi.mock("./actions", () => ({ claimAction: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/components/place-picker/place-picker-lazy", () => ({
   PlacePickerLazy: ({ onChange }: { onChange: (v: PlaceValue | null) => void }) => (
     <button

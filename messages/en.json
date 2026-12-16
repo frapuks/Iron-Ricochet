@@ -482,14 +482,14 @@
       "dateBeforePrevious": "The date can't be before the previous passage.",
       "notFound": "This token can't be found.",
       "invalid": "Some information is not valid. Check the form.",
-      "busy": "This token is in high demand right now. Try again in a moment."
+      "busy": "This token is in high demand right now. Try again in a moment.",
+      "ageRequired": "Your session ended: confirm your age to continue."
     },
     "errors": {
       "textTooShort": "Write at least 3 characters.",
       "textTooLong": "1000 characters maximum.",
       "pseudonymRequired": "Choose a nickname.",
       "pseudonymTooLong": "40 characters maximum.",
-      "ageRequired": "Confirm your age.",
       "placeRequired": "Choose a place.",
       "dateInvalid": "This date doesn't exist."
     },

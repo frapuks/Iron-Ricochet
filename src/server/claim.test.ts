@@ -78,6 +78,17 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
     await db.batch.delete({ where: { id: batchId } });
   });
 
+  it("asks a visitor to tick the age box, but not an account (confirmed at signup)", async () => {
+    const t = await newToken();
+    expect(await claimToken(t.code, input({ ageConfirmed: false }), { keyHash: hA, userId: null }, "fr", NOW)).toEqual({
+      ok: false,
+      reason: "ageRequired",
+    });
+    expect(await passagesOf(t.id)).toHaveLength(0);
+    const u = await mkUser("age", "Majeur");
+    expect(await claimToken(t.code, input({ ageConfirmed: false }), { keyHash: hA, userId: u.id }, "fr", NOW)).toMatchObject({ ok: true });
+  });
+
   it("creates a masked holder when the account's pseudonym is masked", async () => {
     const u = await mkUser("mask", "LeRoiDesArnaques");
     await db.user.update({ where: { id: u.id }, data: { pseudonymMasked: true } });

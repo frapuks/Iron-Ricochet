@@ -10,7 +10,7 @@ type Locale = "fr" | "en";
 
 export type ClaimResult =
   | { ok: true; code: string; passageNumber: number; passageId: string }
-  | { ok: false; reason: "notFound" | "currentHolder" | "dateInFuture" | "dateBeforePrevious" | "tooMany" };
+  | { ok: false; reason: "notFound" | "currentHolder" | "dateInFuture" | "dateBeforePrevious" | "tooMany" | "ageRequired" };
 
 export const CLAIM_TOKEN_HOUR_LIMIT = 10;
 export const CLAIM_TOKEN_DAY_LIMIT = 30;
@@ -40,6 +40,8 @@ export async function claimToken(
   if (!canonical) return { ok: false, reason: "notFound" };
   assertKeyHash(keyHash);
   const data = claimInputSchema.parse(input);
+  // An account confirmed its age at signup; without one, the box must be ticked.
+  if (!userId && !data.ageConfirmed) return { ok: false, reason: "ageRequired" };
 
   return db.$transaction(
     async (tx): Promise<ClaimResult> => {

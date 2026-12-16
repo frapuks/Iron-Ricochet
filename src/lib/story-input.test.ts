@@ -27,8 +27,8 @@ describe("claimInputSchema", () => {
   it("refuses a pseudonym over 40 characters", () => {
     expect(claimInputSchema.safeParse({ ...valid, pseudonym: "a".repeat(41) }).success).toBe(false);
   });
-  it("refuses an unconfirmed age", () => {
-    expect(claimInputSchema.safeParse({ ...valid, ageConfirmed: false }).success).toBe(false);
+  it("accepts an unticked age box: only a claim without an account needs it (checked by claimToken)", () => {
+    expect(claimInputSchema.safeParse({ ...valid, ageConfirmed: false }).success).toBe(true);
   });
   it("refuses a latitude out of range", () => {
     expect(claimInputSchema.safeParse({ ...valid, lat: 91 }).success).toBe(false);

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -42,6 +43,7 @@ export function ClaimFlow({
   const [place, setPlace] = useState<PlaceValue | null>(null);
   // The picker unmounts on step 1: its full state is kept here so the point and the city come back intact.
   const [pickerState, setPickerState] = useState<PlacePickerState | null>(null);
+  const router = useRouter();
   const [serverError, setServerError] = useState<ClaimActionError | null>(null);
   const [pending, startTransition] = useTransition();
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -65,8 +67,8 @@ export function ClaimFlow({
       lng: 0,
       locationLabel: "",
       consent: false,
-      // An account confirmed its age at signup: the box is only asked without one.
-      ageConfirmed: (accountPseudonym !== null) as unknown as true,
+      // The real box value: the server asks for it only without an account.
+      ageConfirmed: false,
     },
   });
 
@@ -100,7 +102,8 @@ export function ClaimFlow({
     dateOk:
       claimInputSchema.shape.date.safeParse(date).success && date <= today && (minDate === null || date >= minDate),
     placeOk: place !== null,
-    ageOk: ageConfirmed,
+    // An account confirmed its age at signup: the box is only asked without one.
+    ageOk: accountPseudonym !== null || ageConfirmed,
   });
   const canSubmit = isValid && missing.length === 0 && !pending;
 
@@ -110,6 +113,8 @@ export function ClaimFlow({
       const res = await claimAction(code, data, { wantsAccount });
       // On success the action redirects, so a returned value is always an error.
       if (res) setServerError(res.error);
+      // The session ended meanwhile: reload the page as a visitor, with the age box to tick.
+      if (res?.error === "ageRequired") router.refresh();
     });
   });
 

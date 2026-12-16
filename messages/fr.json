@@ -482,14 +482,14 @@
       "dateBeforePrevious": "La date ne peut pas être avant le passage précédent.",
       "notFound": "Ce jeton est introuvable.",
       "invalid": "Certaines informations ne sont pas valides. Vérifie le formulaire.",
-      "busy": "Le jeton est très demandé en ce moment. Réessaie dans un instant."
+      "busy": "Le jeton est très demandé en ce moment. Réessaie dans un instant.",
+      "ageRequired": "Ta session a pris fin : confirme ton âge pour continuer."
     },
     "errors": {
       "textTooShort": "Écris au moins 3 caractères.",
       "textTooLong": "1000 caractères maximum.",
       "pseudonymRequired": "Choisis un pseudo.",
       "pseudonymTooLong": "40 caractères maximum.",
-      "ageRequired": "Confirme ton âge.",
       "placeRequired": "Choisis un lieu.",
       "dateInvalid": "Cette date n'existe pas."
     },

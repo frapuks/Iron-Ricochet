@@ -32,7 +32,8 @@ export const claimInputSchema = z.object({
   lng: z.number().min(-180).max(180),
   locationLabel: z.string().trim().min(1, "claim.errors.placeRequired").max(LOCATION_LABEL_MAX),
   consent: z.boolean(),
-  ageConfirmed: z.literal(true, "claim.errors.ageRequired"),
+  // Required only without an account (an account confirmed it at signup): checked by claimToken.
+  ageConfirmed: z.boolean(),
 });
 
 export type ClaimInput = z.input<typeof claimInputSchema>;

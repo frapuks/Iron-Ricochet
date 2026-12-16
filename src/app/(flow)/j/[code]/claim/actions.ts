@@ -16,7 +16,8 @@ export type ClaimActionError =
   | "currentHolder"
   | "dateInFuture"
   | "dateBeforePrevious"
-  | "tooMany";
+  | "tooMany"
+  | "ageRequired";
 
 export async function claimAction(
   code: string,
