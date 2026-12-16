@@ -10,6 +10,8 @@ export type SessionUser = {
   role: "USER" | "ADMIN";
   locale: "fr" | "en";
   emailVerified: boolean;
+  /** Off: no push and no email at all (the global switch of « Mon compte »). */
+  alertsEnabled: boolean;
 };
 
 export const SESSION_TTL_MS = 90 * 86_400_000;
@@ -58,6 +60,7 @@ export async function findSessionUser(
     role: user.role,
     locale: user.locale,
     emailVerified: user.emailVerified,
+    alertsEnabled: user.alertsEnabled,
   };
 }
 

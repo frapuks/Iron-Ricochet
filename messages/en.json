@@ -142,6 +142,7 @@
     "deleteHint": "To delete your account: {items}.",
     "notifications": {
       "title": "Notifications",
+      "global": "Get alerts about my tokens",
       "device": "On this phone",
       "enable": "Turn on",
       "disable": "Turn off"
@@ -736,7 +737,9 @@
     "unsupported": "This browser cannot receive notifications.",
     "unverified": "Confirm your email address to receive alerts by email.",
     "unverifiedLink": "My account",
-    "error": "The setting could not be saved. Try again."
+    "error": "The setting could not be saved. Try again.",
+    "globalOff": "Alerts are turned off in your account.",
+    "globalOffLink": "Turn them back on"
   },
   "unsubscribe": {
     "title": "Stop receiving emails for token {code}?",

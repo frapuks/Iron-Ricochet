@@ -44,6 +44,11 @@ export async function setUserLocale(userId: string, locale: Locale): Promise<voi
   await db.user.update({ where: { id: userId }, data: { locale } });
 }
 
+/** The global alerts switch: off stops every push and email, the per-token switches are kept for later. */
+export async function setAlertsEnabled(userId: string, enabled: boolean): Promise<void> {
+  await db.user.update({ where: { id: userId }, data: { alertsEnabled: enabled } });
+}
+
 export type PasswordCheck = "ok" | "wrongPassword" | "throttled";
 
 /** Checks the current password; a wrong one counts as a failed login for that account. */
@@ -172,7 +177,15 @@ export async function changePassword(
 export type AccountExport = {
   exportedAt: string;
   /** The stored pseudonym, even when moderation masked it: it is the owner's own data. */
-  profile: { email: string; pseudonym: string; pseudonymMasked: boolean; locale: Locale; emailVerified: boolean; createdAt: string };
+  profile: {
+    email: string;
+    pseudonym: string;
+    pseudonymMasked: boolean;
+    locale: Locale;
+    emailVerified: boolean;
+    alertsEnabled: boolean;
+    createdAt: string;
+  };
   passages: {
     token: string;
     role: "receiver" | "giver";
@@ -257,6 +270,7 @@ export async function buildAccountExport(userId: string, now: Date = new Date())
       pseudonymMasked: user.pseudonymMasked,
       locale: user.locale,
       emailVerified: user.emailVerified,
+      alertsEnabled: user.alertsEnabled,
       createdAt: user.createdAt.toISOString(),
     },
     passages: passages.map((p) => {

@@ -148,6 +148,8 @@ model User {
   createdAt       DateTime  @default(now()) @map("created_at")
   deletedAt       DateTime? @map("deleted_at")
   pseudonymMasked Boolean   @default(false) @map("pseudonym_masked")
+  /// Off: no push and no email for any token, whatever the per-token switches say. The centre still lists events.
+  alertsEnabled   Boolean   @default(true) @map("alerts_enabled")
 
   holders             Holder[]
   reportsFiled        Report[]

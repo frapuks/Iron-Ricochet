@@ -10,7 +10,7 @@ import { sendVerificationEmail } from "@/server/accounts";
 import { endSession, getCurrentUser } from "@/server/current-user";
 import { forgetBrowserKeyAtLogout } from "@/server/holder-session";
 import { describeMailError } from "@/server/mailer";
-import { updatePseudonym } from "@/server/profile";
+import { setAlertsEnabled, updatePseudonym } from "@/server/profile";
 import { removePushDevice } from "@/server/push-devices";
 
 /**
@@ -54,6 +54,15 @@ export async function updatePseudonymAction(
   const result = await updatePseudonym(user.id, parsed.data);
   if (!result.ok) return { error: result.reason };
   revalidatePath("/account");
+  return { ok: true };
+}
+
+export async function setAlertsEnabledAction(enabled: unknown): Promise<{ ok: true } | { error: "invalid" }> {
+  if (typeof enabled !== "boolean") return { error: "invalid" };
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=%2Faccount");
+  await setAlertsEnabled(user.id, enabled);
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 

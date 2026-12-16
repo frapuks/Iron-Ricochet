@@ -21,6 +21,8 @@ type Props = {
   variant: "compact" | "switches";
   /** Off when the page says the push and email reasons once for several cards. */
   reasons?: boolean;
+  /** The account's global alerts switch is off: every switch is greyed out. */
+  alertsOff?: boolean;
 };
 
 const bellIcon = (
@@ -36,7 +38,7 @@ const mailIcon = (
   </svg>
 );
 
-export function AlertControls({ code, initial, pushPublicKey, emailVerified, variant, reasons = true }: Props) {
+export function AlertControls({ code, initial, pushPublicKey, emailVerified, variant, reasons = true, alertsOff = false }: Props) {
   const t = useTranslations("alerts");
   const [alerts, setAlerts] = useState<TokenAlerts>(initial);
   const [pending, setPending] = useState(false);
@@ -93,11 +95,11 @@ export function AlertControls({ code, initial, pushPublicKey, emailVerified, var
   const showPush = pushPublicKey !== null;
   const pushUsable = support === "ready";
   // Turning a switch off always works; only turning on needs a usable browser.
-  const pushDisabled = pending || (!alerts.push && !pushUsable);
+  const pushDisabled = alertsOff || pending || (!alerts.push && !pushUsable);
   const emailBlocked = !emailVerified && !alerts.email;
-  const emailDisabled = pending || emailBlocked;
+  const emailDisabled = alertsOff || pending || emailBlocked;
 
-  const reasonKey = alerts.push ? null : pushReasonKey(support);
+  const reasonKey = alerts.push || alertsOff ? null : pushReasonKey(support);
   // With reasons off, the page says it once above its cards (PushSupportLine).
   const pushReason = reasons && showPush && reasonKey !== null ? t(reasonKey) : null;
   const showPushControl = showPush && support !== null && (support !== "iosNeedsInstall" || alerts.push);
@@ -108,7 +110,8 @@ export function AlertControls({ code, initial, pushPublicKey, emailVerified, var
     // After a denial the support line would repeat the same sentence.
     notice === "denied" && support === "denied" ? null : pushReason,
   ].filter((l): l is string => l !== null);
-  const emailLine = reasons && emailBlocked;
+  const emailLine = reasons && emailBlocked && !alertsOff;
+  const offLine = reasons && alertsOff;
 
   const feedback = (
     <>
@@ -117,6 +120,7 @@ export function AlertControls({ code, initial, pushPublicKey, emailVerified, var
           {line}
         </p>
       ))}
+      {offLine && <AlertsOffLine />}
       {emailLine && (
         <p className="text-[13px] leading-5 text-ink-muted">
           {t("unverified")}{" "}
@@ -165,5 +169,18 @@ export function AlertControls({ code, initial, pushPublicKey, emailVerified, var
       {row("email", t("email"), mailIcon, emailDisabled)}
       {feedback}
     </div>
+  );
+}
+
+/** Why the switches are grey while the account's global alerts switch is off, and where to turn it back on. */
+export function AlertsOffLine() {
+  const t = useTranslations("alerts");
+  return (
+    <p className="text-[13px] leading-5 text-ink-muted">
+      {t("globalOff")}{" "}
+      <Link href="/account" className="font-semibold text-primary underline">
+        {t("globalOffLink")}
+      </Link>
+    </p>
   );
 }

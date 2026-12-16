@@ -19,6 +19,8 @@ vi.mock("@/app/(main)/tokens/actions", () => ({
   removePushDeviceAction: (...a: unknown[]) => removePushDeviceAction(...a),
   savePushDeviceAction: (...a: unknown[]) => savePushDeviceAction(...a),
 }));
+const setAlertsEnabledAction = vi.fn();
+vi.mock("./actions", () => ({ setAlertsEnabledAction: (...a: unknown[]) => setAlertsEnabledAction(...a) }));
 let env: PushEnv;
 const READY: PushEnv = {
   userAgent: "Chrome",
@@ -36,10 +38,10 @@ vi.mock("@/lib/push-support", async (importOriginal) => ({
 
 import { NotificationsSection } from "./notifications-section";
 
-function view(pushPublicKey: string | null) {
+function view(pushPublicKey: string | null, alertsEnabled = true) {
   return render(
     <NextIntlClientProvider locale="fr" messages={fr} timeZone="Europe/Paris">
-      <NotificationsSection pushPublicKey={pushPublicKey} />
+      <NotificationsSection pushPublicKey={pushPublicKey} alertsEnabled={alertsEnabled} />
     </NextIntlClientProvider>,
   );
 }
@@ -90,5 +92,29 @@ describe("NotificationsSection", () => {
     expect(
       screen.getAllByText("Les notifications sont bloquées pour ce site dans les réglages de ton navigateur."),
     ).toHaveLength(1);
+  });
+
+  it("turns every alert off with the global switch, and hides the device row", async () => {
+    currentPushSubscription.mockResolvedValue(null);
+    setAlertsEnabledAction.mockResolvedValue({ ok: true });
+    view("KEY");
+    const global = screen.getByRole("switch", { name: "Recevoir les alertes de mes jetons" });
+    expect(global).toHaveAttribute("aria-checked", "true");
+    expect(await screen.findByText("Sur ce téléphone")).toBeInTheDocument();
+    await userEvent.click(global);
+    expect(setAlertsEnabledAction).toHaveBeenCalledWith(false);
+    expect(global).toHaveAttribute("aria-checked", "false");
+    expect(screen.queryByText("Sur ce téléphone")).toBeNull();
+  });
+
+  it("puts the global switch back when saving fails", async () => {
+    currentPushSubscription.mockResolvedValue(null);
+    setAlertsEnabledAction.mockResolvedValue({ error: "invalid" });
+    view("KEY", false);
+    const global = screen.getByRole("switch", { name: "Recevoir les alertes de mes jetons" });
+    await userEvent.click(global);
+    expect(setAlertsEnabledAction).toHaveBeenCalledWith(true);
+    expect(global).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByText("Le réglage n’a pas pu être enregistré. Réessaie.")).toBeInTheDocument();
   });
 });

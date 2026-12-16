@@ -220,6 +220,18 @@ describe.skipIf(!run)("notification fan-out", () => {
     }
   });
 
+  it("keeps the centre row but sends no push and no mail while the global alerts switch is off", async () => {
+    await db.user.update({ where: { id: A }, data: { alertsEnabled: false } });
+    try {
+      const plan = await planNewPassage(P.p5);
+      expect(rowsFor(plan, A)).toEqual([{ userId: A, type: "NEW_PASSAGE", targetType: "passage", targetId: P.p5 }]);
+      expect(plan.pushes).toEqual([]);
+      expect(plan.mails).toEqual([]);
+    } finally {
+      await db.user.update({ where: { id: A }, data: { alertsEnabled: true } });
+    }
+  });
+
   it("writes the push and the mail in the recipient's locale", async () => {
     await db.user.update({ where: { id: A }, data: { locale: "en" } });
     try {

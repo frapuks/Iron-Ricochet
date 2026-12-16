@@ -5,7 +5,7 @@ import { MiniJourney } from "@/components/token/mini-journey";
 import type { TokenAlerts } from "@/server/alerts";
 import type { MyTokenCard } from "@/server/my-tokens";
 
-export type CardAlerts = { initial: TokenAlerts; pushPublicKey: string | null; emailVerified: boolean };
+export type CardAlerts = { initial: TokenAlerts; pushPublicKey: string | null; emailVerified: boolean; alertsOff: boolean };
 
 export function MyTokenCardView({ card, variant, alerts }: { card: MyTokenCard; variant: "current" | "past"; alerts?: CardAlerts }) {
   const t = useTranslations("tokens");
@@ -54,6 +54,7 @@ export function MyTokenCardView({ card, variant, alerts }: { card: MyTokenCard; 
         initial={alerts.initial}
         pushPublicKey={alerts.pushPublicKey}
         emailVerified={alerts.emailVerified}
+        alertsOff={alerts.alertsOff}
         variant="compact"
         reasons={false}
       />

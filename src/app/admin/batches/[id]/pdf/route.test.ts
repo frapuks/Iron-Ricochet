@@ -7,7 +7,7 @@ vi.mock("@/lib/db", () => ({ db: { batch: { findUnique: h.findUnique } } }));
 import { GET } from "./route";
 
 const call = () => GET(new Request("http://x/admin/batches/b1/pdf"), { params: Promise.resolve({ id: "b1" }) });
-const user = (role: "USER" | "ADMIN") => ({ id: "u", sessionId: "s", email: "a@b.test", pseudonym: "A", role, locale: "fr", emailVerified: true });
+const user = (role: "USER" | "ADMIN") => ({ id: "u", sessionId: "s", email: "a@b.test", pseudonym: "A", role, locale: "fr", emailVerified: true, alertsEnabled: true });
 
 describe("GET /admin/batches/[id]/pdf", () => {
   beforeEach(() => {

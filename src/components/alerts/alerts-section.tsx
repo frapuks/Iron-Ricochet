@@ -34,6 +34,7 @@ export async function AlertsSection({
           pushPublicKey={getPushPublicKey()}
           emailVerified={user.emailVerified}
           variant="compact"
+          alertsOff={!user.alertsEnabled}
         />
       </section>
     );
@@ -47,6 +48,7 @@ export async function AlertsSection({
         pushPublicKey={getPushPublicKey()}
         emailVerified={user.emailVerified}
         variant="switches"
+        alertsOff={!user.alertsEnabled}
       />
     </section>
   );

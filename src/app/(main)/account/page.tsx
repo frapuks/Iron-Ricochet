@@ -35,7 +35,7 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
         passwordChanged={saved === "password"}
       />
       <SettingsSection />
-      <NotificationsSection pushPublicKey={getPushPublicKey()} />
+      <NotificationsSection pushPublicKey={getPushPublicKey()} alertsEnabled={user.alertsEnabled} />
       <LogoutButton />
       <DataSection />
     </div>

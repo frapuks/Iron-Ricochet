@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { AlertsOffLine } from "@/components/alerts/alert-controls";
 import { PushSupportLine } from "@/components/alerts/push-support-line";
 import { MyTokenCardView } from "@/components/token/my-token-card";
 import { buttonVariants } from "@/components/ui/button";
@@ -74,7 +75,8 @@ export default async function Page() {
           <h2 id="past-heading" className={headingClass}>
             {t("pastHeading")}
           </h2>
-          {!user.emailVerified && (
+          {!user.alertsEnabled && <AlertsOffLine />}
+          {user.alertsEnabled && !user.emailVerified && (
             <p className="text-[13px] leading-5 text-ink-muted">
               {ta("unverified")}{" "}
               <Link href="/account" className="font-semibold text-primary underline">
@@ -82,7 +84,7 @@ export default async function Page() {
               </Link>
             </p>
           )}
-          <PushSupportLine pushPublicKey={pushPublicKey} />
+          {user.alertsEnabled && <PushSupportLine pushPublicKey={pushPublicKey} />}
           {past.map((c) => (
             <MyTokenCardView
               key={c.code}
@@ -92,6 +94,7 @@ export default async function Page() {
                 initial: alertsByCode.get(c.code) ?? { push: false, email: false },
                 pushPublicKey,
                 emailVerified: user.emailVerified,
+                alertsOff: !user.alertsEnabled,
               }}
             />
           ))}

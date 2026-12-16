@@ -42,6 +42,7 @@ const recipientSelect = (tokenId: string) =>
     id: true,
     email: true,
     emailVerified: true,
+    alertsEnabled: true,
     locale: true,
     pseudonym: true,
     pseudonymMasked: true,
@@ -53,6 +54,7 @@ type Recipient = {
   id: string;
   email: string;
   emailVerified: boolean;
+  alertsEnabled: boolean;
   locale: Locale;
   pseudonym: string;
   pseudonymMasked: boolean;
@@ -60,7 +62,10 @@ type Recipient = {
   pushSubscriptions: PushDevice[];
 };
 
-/** One centre row per recipient, always; push and email by that account's switches for the token (R1, R5, R7). */
+/**
+ * One centre row per recipient, always; push and email by that account's switches for the token (R1, R5, R7),
+ * and never while the account's global alerts switch is off.
+ */
 async function planFor(
   recipients: Recipient[],
   event: { kind: AlertEmailKind; passageId: string; code: string; city?: string },
@@ -73,7 +78,7 @@ async function planFor(
   for (const user of recipients) {
     plan.notifications.push({ userId: user.id, type, targetType: "passage", targetId: event.passageId });
     const sub = user.tokenSubscriptions[0];
-    if (!sub) continue;
+    if (!sub || !user.alertsEnabled) continue;
     if (pushOn && sub.push && user.pushSubscriptions.length > 0) {
       const payload = await buildPushPayload(event.kind, user.locale, event.code, event.city);
       for (const device of user.pushSubscriptions) plan.pushes.push({ device, payload });

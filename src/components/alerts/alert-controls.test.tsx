@@ -179,3 +179,19 @@ describe("AlertControls", () => {
     expect(screen.queryByText("Ajoute le site à ton écran d'accueil pour recevoir les notifications")).toBeNull();
   });
 });
+
+describe("AlertControls with the global switch off", () => {
+  beforeEach(() => {
+    env = READY;
+  });
+  afterEach(cleanup);
+
+  it("greys every switch and says where to turn alerts back on", () => {
+    view({ alertsOff: true, initial: { push: true, email: false } });
+    expect(screen.getByRole("switch", { name: "Notification" })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: "Email" })).toBeDisabled();
+    expect(screen.getByText("Les alertes sont coupées dans ton compte.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Les réactiver" })).toHaveAttribute("href", "/account");
+  });
+});
+

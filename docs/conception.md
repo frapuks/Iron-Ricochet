@@ -824,7 +824,8 @@ Réglages
  Langue  (•) Français  ( ) English
 
 Notifications
- 🔔 Push sur cet appareil  [ Activer ]
+ Recevoir les alertes de mes jetons  [◉]
+ 🔔 Push sur cet appareil  [ Activer ]   (masqué si les alertes sont coupées)
 
 [ Me déconnecter ]
 
@@ -835,6 +836,7 @@ Mes données  ⌄   (replié par défaut)
    → Garder mes récits de façon anonyme
 ```
 
+- **Alertes, réglage global** : coupées, aucune notification push ni aucun email ne part, quels que soient les réglages jeton par jeton (conservés pour plus tard). Les interrupteurs par jeton (page jeton, « Mes jetons ») sont alors grisés, avec « Les alertes sont coupées dans ton compte. Les réactiver ». Le centre de notifications continue de lister les nouveautés.
 - **Mes données** est replié par défaut pour éviter une mauvaise manipulation ; « Me déconnecter » reste visible en dehors.
 
 - **Pseudo** : modifiable, le nouveau pseudo s'affiche sur tous mes passages, anciens compris.
