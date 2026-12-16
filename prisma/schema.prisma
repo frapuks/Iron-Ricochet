@@ -258,6 +258,8 @@ model Passage {
   reports  Report[]
 
   @@index([tokenId, date])
+  @@index([receiverId])
+  @@index([giverId])
   @@map("passages")
 }
 
@@ -280,6 +282,7 @@ model Story {
   reports  Report[]
 
   @@unique([passageId, authorRole])
+  @@index([authorId])
   @@map("stories")
 }
 
