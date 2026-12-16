@@ -174,7 +174,7 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           { p: "Tu peux accéder à tes données, les corriger, les effacer, t’opposer à leur utilisation, en limiter l’usage et les récupérer (portabilité) :" },
           {
             list: [
-              "depuis Mon compte : « Télécharger mes données » te donne une copie de tes données, et tu peux modifier ton pseudo, ton email et tes récits ;",
+              "depuis Mon compte : « Mes données › Télécharger mes données » te donne une copie de tes données, et tu peux modifier ton pseudo et ton email ; tes récits se modifient depuis la page de chaque jeton ;",
               "« Supprimer mon compte » te laisse deux choix : tout effacer (tes récits disparaissent, seuls tes passages restent, au nom d’« Un détenteur anonyme »), ou laisser tes récits de façon anonyme. Dans les deux cas, les signalements que tu as faits gardent l’email que tu avais donné, et le journal de modération garde le nom affiché au moment de chaque décision ;",
               "sur un récit qui parle de toi, « Signaler », puis « Ce récit me concerne », le masque tout de suite ;",
               `sans compte, écris à : ${fill(f.contactEmail)}.`,

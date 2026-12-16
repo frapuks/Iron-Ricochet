@@ -7,6 +7,7 @@ import { isAdminUser } from "@/server/admin-guard";
 import { getCurrentUser } from "@/server/current-user";
 import { getPushPublicKey } from "@/server/push";
 import { DataSection } from "./data-section";
+import { LogoutButton } from "./logout-button";
 import { NotificationsSection } from "./notifications-section";
 import { ProfileSection } from "./profile-section";
 import { SettingsSection } from "./settings-section";
@@ -35,6 +36,7 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
       />
       <SettingsSection />
       <NotificationsSection pushPublicKey={getPushPublicKey()} />
+      <LogoutButton />
       <DataSection />
     </div>
   );

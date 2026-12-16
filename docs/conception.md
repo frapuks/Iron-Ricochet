@@ -826,12 +826,16 @@ Réglages
 Notifications
  🔔 Push sur cet appareil  [ Activer ]
 
-Mes données
+[ Me déconnecter ]
+
+Mes données  ⌄   (replié par défaut)
  [ Télécharger mes données ]
  [ Supprimer mon compte ]
    → Tout effacer
    → Garder mes récits de façon anonyme
 ```
+
+- **Mes données** est replié par défaut pour éviter une mauvaise manipulation ; « Me déconnecter » reste visible en dehors.
 
 - **Pseudo** : modifiable, le nouveau pseudo s'affiche sur tous mes passages, anciens compris.
 - **Email** : modifiable, avec un lien de confirmation envoyé à la nouvelle adresse.

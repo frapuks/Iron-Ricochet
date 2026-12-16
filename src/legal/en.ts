@@ -174,7 +174,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           { p: "You can access your data, correct it, erase it, object to its use, restrict its use and get it back (portability):" },
           {
             list: [
-              "from My account: “Download my data” gives you a copy of your data, and you can edit your nickname, your email and your stories;",
+              "from My account: “My data › Download my data” gives you a copy of your data, and you can edit your nickname and your email; your stories are edited from each token’s page;",
               "“Delete my account” gives you two choices: erase everything (your stories disappear, only your passages stay, under the name “An anonymous holder”), or leave your stories anonymously. Either way, the reports you filed keep the email you gave, and the moderation log keeps the name shown at the time of each decision;",
               "on a story about you, “Report”, then “This story is about me”, hides it at once;",
               `without an account, write to: ${fill(f.contactEmail)}.`,

@@ -167,6 +167,7 @@ test("A logs back in from a claim page and publishes under her pseudonym", async
 test("A deletes her account keeping her stories: they stay, under an anonymous holder", async () => {
   const { page } = a;
   await page.goto("/account");
+  await page.getByText("Mes données").click();
   await page.getByRole("button", { name: "Supprimer mon compte" }).click();
   await page.getByRole("button", { name: "Les garder sans mon nom" }).click();
   await page.getByLabel("Ton mot de passe").fill(PASSWORD);
