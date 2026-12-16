@@ -61,6 +61,8 @@ describe("ClaimFlow step 2", () => {
     );
     const user = userEvent.setup();
     expect(screen.queryByLabelText(fr.claim.age)).toBeNull();
+    // The account's pseudonym cannot be changed here: no « · changer » and no lone dot.
+    expect(screen.getByText(/Tu publies en tant que/).textContent).toBe("Tu publies en tant que Alice");
     await user.type(screen.getByLabelText(fr.claim.questionPassage), "Merci pour tout");
     await user.click(screen.getByRole("button", { name: "stub-pick-place" }));
     expect(screen.getByRole("button", { name: fr.claim.submit })).toBeEnabled();

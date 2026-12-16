@@ -458,7 +458,7 @@
     "continue": "Continuer avec ce pseudo",
     "titleOrigin2": "Lance la chaîne",
     "titlePassage2": "Raconte ta bonne action",
-    "publishingAs": "Tu publies en tant que <b>{pseudo}</b> · ",
+    "publishingAs": "Tu publies en tant que <b>{pseudo}</b>",
     "change": "changer",
     "questionOrigin": "Pourquoi lances-tu cette chaîne ?",
     "questionPassage": "Qu'est-ce qui s'est passé ?",

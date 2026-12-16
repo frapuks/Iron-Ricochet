@@ -458,7 +458,7 @@
     "continue": "Continue with this nickname",
     "titleOrigin2": "Start the chain",
     "titlePassage2": "Share your good deed",
-    "publishingAs": "You're posting as <b>{pseudo}</b> · ",
+    "publishingAs": "You're posting as <b>{pseudo}</b>",
     "change": "change",
     "questionOrigin": "Why are you starting this chain?",
     "questionPassage": "What happened?",

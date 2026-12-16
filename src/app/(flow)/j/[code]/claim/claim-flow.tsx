@@ -210,9 +210,12 @@ export function ClaimFlow({
                 b: (chunks) => <strong className="font-semibold text-ink">{chunks}</strong>,
               })}
               {!accountPseudonym && (
-                <button type="button" onClick={() => setStep(1)} className="font-semibold text-primary">
-                  {t("change")}
-                </button>
+                <>
+                  {" · "}
+                  <button type="button" onClick={() => setStep(1)} className="font-semibold text-primary">
+                    {t("change")}
+                  </button>
+                </>
               )}
             </p>
           </div>
