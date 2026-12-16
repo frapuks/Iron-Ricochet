@@ -189,7 +189,8 @@ export async function decideReport(
       },
     });
     const { story, passage, subjectHolder: holder } = reports[0];
-    if (!availableActions(actionContextOf(story, passage, holder))[action]) return fail("notApplicable");
+    const ctx = actionContextOf(story, passage, holder);
+    if (!availableActions(ctx)[action]) return fail("notApplicable");
 
     // Captured before the change: the author account may be erased below.
     const author = holder.user ? recipientOf(holder.user) : null;
@@ -227,11 +228,15 @@ export async function decideReport(
         break;
       }
       case "REPLACE_PSEUDONYM":
+        // On a pseudonym already masked, it confirms the masking: the author was told at the time.
+        if (ctx.author.masked) break;
         await maskPseudonymInTx(tx, holder.id);
         // No greeting with the pseudonym that was just judged inappropriate.
         if (author) pending.push({ kind: "pseudonymReplaced", to: { ...author, pseudonym: null }, linkPath: "/account" });
         break;
       case "DELETE_ACCOUNT":
+        // An author already erased: it confirms the erasure, there is nothing left to delete.
+        if (ctx.author.pseudonym === null && ctx.author.userId === null) break;
         if (holder.userId) {
           await eraseAccountInTx(tx, holder.userId, "erase");
           erasedUserId = holder.userId;

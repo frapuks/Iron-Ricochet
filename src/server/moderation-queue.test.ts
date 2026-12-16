@@ -169,7 +169,14 @@ describe.skipIf(!run)("moderation queue", () => {
   it("computes action availability", () => {
     expect(
       availableActions({ storyExists: false, passageDisputed: true, author: { pseudonym: null, masked: false, userId: null, isAdmin: false } }),
-    ).toEqual({ REJECT: true, HIDE: false, DELETE: false, MARK_DISPUTED: false, REPLACE_PSEUDONYM: false, DELETE_ACCOUNT: false });
+    ).toEqual({ REJECT: true, HIDE: false, DELETE: false, MARK_DISPUTED: false, REPLACE_PSEUDONYM: false, DELETE_ACCOUNT: true });
+    // Already masked: « Remplacer le pseudo » stays available, to close the report with that answer.
+    expect(
+      availableActions({ storyExists: true, passageDisputed: false, author: { pseudonym: "Léo", masked: true, userId: "u", isAdmin: false } }),
+    ).toMatchObject({ REPLACE_PSEUDONYM: true, DELETE_ACCOUNT: true });
+    expect(
+      availableActions({ storyExists: true, passageDisputed: false, author: { pseudonym: "Ad", masked: false, userId: "a", isAdmin: true } }),
+    ).toMatchObject({ REPLACE_PSEUDONYM: true, DELETE_ACCOUNT: false });
   });
 
   it("parses keys", () => {
@@ -230,11 +237,11 @@ describe.skipIf(!run)("moderation queue", () => {
     expect((await mine()).find((i) => i.key === keyRa)?.excerpt).toEqual({ kind: "deleted" });
   });
 
-  it("disables the pseudonym replacement once masked", async () => {
+  it("keeps the pseudonym replacement once masked, to confirm it", async () => {
     await db.holder.update({ where: { id: julien.id }, data: { pseudonymMasked: true } });
     const r = (await getReportRecord(keyRd))!;
     expect(r.author.masked).toBe(true);
-    expect(r.available.REPLACE_PSEUDONYM).toBe(false);
+    expect(r.available.REPLACE_PSEUDONYM).toBe(true);
     expect(r.hidden).toBe(true);
   });
 

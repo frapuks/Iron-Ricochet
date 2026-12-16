@@ -152,14 +152,15 @@ export function actionContextOf(
 /** R6: which decision buttons are enabled. */
 export function availableActions(ctx: ActionContext): Record<DecisionAction, boolean> {
   const { author } = ctx;
-  const anonymous = author.pseudonym === null && author.userId === null;
   return {
     REJECT: true,
     HIDE: ctx.storyExists,
     DELETE: ctx.storyExists,
     MARK_DISPUTED: !ctx.passageDisputed,
-    REPLACE_PSEUDONYM: author.pseudonym !== null && !author.masked,
-    DELETE_ACCOUNT: !anonymous && !author.isAdmin,
+    // On a pseudonym already masked, or an author already erased (by another report, or by
+    // themselves), these confirm what was done: the report can be closed with the right answer.
+    REPLACE_PSEUDONYM: author.pseudonym !== null,
+    DELETE_ACCOUNT: !author.isAdmin,
   };
 }
 

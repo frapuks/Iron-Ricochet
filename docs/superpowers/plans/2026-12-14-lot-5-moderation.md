@@ -103,8 +103,8 @@ Rulings made in this plan (spec silent or in conflict):
   | Masquer | `S.hidden = true`; on an already hidden story it confirms the hiding | `ACCEPTED` | `S` exists |
   | Supprimer | deletes `S` and its versions | `ACCEPTED` | `S` exists |
   | Marquer contesté | `P.disputed = true` | `ACCEPTED` | `P` not disputed |
-  | Remplacer le pseudo | masks `H` (scope in R7) | `ACCEPTED` | `H.pseudonym` not null and not masked |
-  | Supprimer le compte | R8 | `ACCEPTED` | `H` not anonymous and not an admin account |
+  | Remplacer le pseudo | masks `H` (scope in R7); on a masked pseudonym it confirms the masking | `ACCEPTED` | `H.pseudonym` not null |
+  | Supprimer le compte | R8; on an author already erased it confirms the erasure | `ACCEPTED` | `H` not an admin account |
 
   - The 6 buttons are always rendered; the unavailable ones are `disabled`.
   - A story deleted by its author shows « Ce récit n'existe plus. ».

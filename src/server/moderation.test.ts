@@ -338,6 +338,35 @@ describe.skipIf(!run)("moderation decisions", () => {
     expect(res.mails.map((m) => m.to)).toEqual([r.email]);
   });
 
+  it("a second pseudonym report on the same account is closed by confirming the mask, without a new mail to the author", async () => {
+    const c = await chain("mask-twice");
+    const other = await soloToken({ pseudonym: "Léo", userId: c.leoUser.id });
+    const r1 = await report(c.leo.story.id, "PSEUDONYM_INAPPROPRIATE");
+    const r2 = await report(other.story.id, "PSEUDONYM_INAPPROPRIATE");
+    expect(r1.key).not.toBe(r2.key);
+    expect((await decideReport(r1.key, "REPLACE_PSEUDONYM", a1)).ok).toBe(true);
+    const res = await decideReport(r2.key, "REPLACE_PSEUDONYM", a2);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.mails.map((m) => m.to)).toEqual([r2.email]);
+    expect(res.mails[0].text).toContain("le pseudo est remplacé");
+    expect((await reportsOf(r2.key))[0].status).toBe("ACCEPTED");
+  });
+
+  it("a report on an author already erased is closed by confirming the erasure", async () => {
+    const c = await chain("erase-twice");
+    const other = await soloToken({ pseudonym: "Léo", userId: c.leoUser.id });
+    const r1 = await report(c.leo.story.id, "OTHER");
+    const r2 = await report(other.story.id, "OTHER");
+    expect((await decideReport(r1.key, "DELETE_ACCOUNT", a1)).ok).toBe(true);
+    const res = await decideReport(r2.key, "DELETE_ACCOUNT", a2);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.mails.map((m) => m.to)).toEqual([r2.email]);
+    expect(res.mails[0].text).toContain("le compte de son auteur est supprimé");
+    expect((await reportsOf(r2.key))[0].status).toBe("ACCEPTED");
+  });
+
   it("Supprimer le compte on an account: erases it and logs the pseudonym", async () => {
     const c = await chain("erase-account");
     await db.user.update({ where: { id: c.leoUser.id }, data: { pseudonymMasked: true } });
