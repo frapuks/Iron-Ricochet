@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -104,12 +104,23 @@ function DeleteStory({ storyId, next }: { storyId: string; next: string }) {
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
+  // Each button replaces the other: move the keyboard focus along, or it falls back to the page.
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const deleteRef = useRef<HTMLButtonElement>(null);
+  const toggled = useRef(false);
+  useEffect(() => {
+    if (toggled.current) (confirming ? cancelRef : deleteRef).current?.focus();
+  }, [confirming]);
+  const toggle = (value: boolean) => {
+    toggled.current = true;
+    setConfirming(value);
+  };
   return (
     <div className="mt-8 flex flex-col items-center gap-1 border-t border-card-line pt-4">
       {confirming ? (
         <div className="flex flex-wrap items-center justify-center gap-1">
           <span className="mr-2 text-sm font-semibold">{t("deleteConfirm")}</span>
-          <button type="button" className={`${textButton} text-ink`} onClick={() => setConfirming(false)} disabled={pending}>
+          <button ref={cancelRef} type="button" className={`${textButton} text-ink`} onClick={() => toggle(false)} disabled={pending}>
             {t("cancel")}
           </button>
           <button
@@ -128,7 +139,7 @@ function DeleteStory({ storyId, next }: { storyId: string; next: string }) {
           </button>
         </div>
       ) : (
-        <button type="button" className={`${textButton} text-error`} onClick={() => setConfirming(true)}>
+        <button ref={deleteRef} type="button" className={`${textButton} text-error`} onClick={() => toggle(true)}>
           {t("delete")}
         </button>
       )}

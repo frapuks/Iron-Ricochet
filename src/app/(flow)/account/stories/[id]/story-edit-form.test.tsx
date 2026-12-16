@@ -34,6 +34,16 @@ describe("StoryEditForm deletion", () => {
     expect(h.push).toHaveBeenCalledWith("/j/4F7K-2QXM-H8TB");
   });
 
+  it("keeps the keyboard focus on the button that replaces the one pressed", async () => {
+    renderForm();
+    const user = userEvent.setup();
+    expect(document.activeElement).toBe(document.body);
+    await user.click(screen.getByRole("button", { name: "Supprimer ce récit" }));
+    expect(screen.getByRole("button", { name: "Annuler" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Annuler" }));
+    expect(screen.getByRole("button", { name: "Supprimer ce récit" })).toHaveFocus();
+  });
+
   it("can be cancelled, and says when the deletion failed", async () => {
     h.deleteStoryAction.mockResolvedValue({ ok: false });
     renderForm();
