@@ -40,6 +40,12 @@ async function newContext(browser: Browser, viewport: { width: number; height: n
   return { context, page: await context.newPage() };
 }
 
+/** Unfolds every « Voir … autres passages » of a token history: the reported stories are in the middle. */
+async function unfold(page: Page) {
+  const gaps = page.getByRole("button", { name: /^Voir (1 autre passage|les \d+ autres passages)$/ });
+  while ((await gaps.count()) > 0) await gaps.first().click();
+}
+
 test("a reported content is handled end to end, on desktop and on a phone", async ({ browser }) => {
   const reporterEmail = `reporter-${randomUUID().slice(0, 8)}@e2e.ricochet.test`;
   const reporter = await newContext(browser, { width: 390, height: 844 });
@@ -51,6 +57,7 @@ test("a reported content is handled end to end, on desktop and on a phone", asyn
 
   await test.step("the reporter flags a story and it is hidden at once", async () => {
     await rp.goto(`/j/${REPORT_CODE}?scan=1`);
+    await unfold(rp);
     const leo = card(rp, LEO_TEXT);
     await leo.getByRole("button", { name: "Signaler" }).click();
     const dialog = rp.getByRole("dialog", { name: "Signaler ce contenu" });
@@ -146,6 +153,7 @@ test("a reported content is handled end to end, on desktop and on a phone", asyn
 
   await test.step("the public page shows the decisions", async () => {
     await rp.goto(`/j/${REPORT_CODE}?scan=1`);
+    await unfold(rp);
     await expect(card(rp, "Pseudo masqué")).toBeVisible();
     await expect(rp.getByText("Julien")).toHaveCount(0);
     await expect(card(rp, "Passage contesté")).toBeVisible();
@@ -182,6 +190,7 @@ test("a reported content is handled end to end, on desktop and on a phone", asyn
 
     await expect(async () => {
       await rp.goto(`/j/${REPORT_CODE}?scan=1`);
+      await unfold(rp);
       await expect(rp.getByText(LEO_TEXT)).toBeVisible({ timeout: 1000 });
     }).toPass();
 

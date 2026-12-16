@@ -30,7 +30,8 @@ function EditedNote({ story }: { story: StoryView }) {
 
 function EditLink({ story, code, editableStoryIds }: { story: StoryView; code: string; editableStoryIds: string[] }) {
   const t = useTranslations("token.history");
-  if (story.hidden || !editableStoryIds.includes(story.id)) return null;
+  // Also on a story hidden by moderation: its author can still edit or delete it from there.
+  if (!editableStoryIds.includes(story.id)) return null;
   return (
     <Button asChild variant="soft" size="sm" className="mt-1 h-11 self-start">
       <Link href={`/account/stories/${story.id}?next=/j/${code}`}>{t("editStory")}</Link>
@@ -69,7 +70,7 @@ function PassageCard({
     report && !passage.disputed && st && !st.hidden ? st : null;
   const ownReportable = reportable(story);
   const giverReportable = reportable(passage.giverStory);
-  const editable = story && !story.hidden && editableStoryIds.includes(story.id);
+  const editable = story && editableStoryIds.includes(story.id);
   const onlyMasked = passage.disputed || (story?.hidden === true && !passage.giverStory);
   const tone = isOrigin
     ? "border border-sage-line bg-sage"
@@ -97,7 +98,11 @@ function PassageCard({
         {date} · {passage.locationLabel}
       </span>
       {passage.disputed ? (
-        <p className="text-sm text-ink-muted">{t("hidden")}</p>
+        <div className="flex flex-col items-start gap-1">
+          <p className="text-sm text-ink-muted">{t("hidden")}</p>
+          {/* A disputed passage hides its stories, but their authors can still edit or delete them. */}
+          {[story, passage.giverStory].map((st) => st && <EditLink key={st.id} story={st} code={code} editableStoryIds={editableStoryIds} />)}
+        </div>
       ) : story && (
         <div className="flex flex-col items-start gap-1">
           <StoryText story={story} className="text-[15px] leading-6" />
@@ -226,7 +231,17 @@ export function History({
       : undefined;
   const mine = (p: PassageView) => receivedPassageIds.includes(p.id);
   const shared = (p: PassageView) => ({ code, addVersionHref: versionHref(p), mine: mine(p), editableStoryIds, report });
-  const rows = historyRows(passages, receivedPassageIds);
+  // Shown at once besides the latest and the start: the viewer's own passages (received or given,
+  // where they may add or read back their version) and those holding a story they can edit.
+  const actionable = passages
+    .filter(
+      (p) =>
+        mine(p) ||
+        givenPassageIds.includes(p.id) ||
+        [p.originStory, p.receiverStory, p.giverStory].some((st) => st && editableStoryIds.includes(st.id)),
+    )
+    .map((p) => p.id);
+  const rows = historyRows(passages, actionable);
   const items = rows.map((row, i) => {
     if (row.kind === "gap") return <HistoryGap key={`gap-${row.gap}`} gap={row.gap} label={t("showMore", { count: row.count })} />;
     const p = row.passage;

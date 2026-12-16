@@ -12,7 +12,7 @@ describe("canAddGiverVersion", () => {
     expect(canAddGiverVersion(base, [])).toBe(false);
   });
   it("refuses when a giver story exists, even masked", () => {
-    expect(canAddGiverVersion({ ...base, giverStory: { hidden: true } }, ["p1"])).toBe(false);
+    expect(canAddGiverVersion({ ...base, giverStory: { hidden: true, id: "h" } }, ["p1"])).toBe(false);
   });
   it("refuses a disputed passage", () => {
     expect(canAddGiverVersion({ ...base, disputed: true }, ["p1"])).toBe(false);

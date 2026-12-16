@@ -4,7 +4,8 @@ import type { DisplayName } from "./display-name";
 export type PassageType = "ORIGIN" | "GOOD_DEED" | "SIMPLE_GIFT" | "DROP";
 
 export type StoryView =
-  | { hidden: true }
+  /** Masked content: only its id, so that its author can still reach « Modifier mon récit ». */
+  | { hidden: true; id: string }
   | {
       hidden: false;
       id: string;

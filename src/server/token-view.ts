@@ -45,7 +45,7 @@ export async function getTokenView(code: string): Promise<TokenView | null> {
           receiver: { select: { pseudonym: true, pseudonymMasked: true } },
           giver: { select: { pseudonym: true, pseudonymMasked: true } },
           // No `text` here: it is loaded below, only for stories that may be shown.
-          stories: { select: { authorRole: true, hidden: true } },
+          stories: { select: { id: true, authorRole: true, hidden: true } },
         },
       },
     },
@@ -68,9 +68,9 @@ export async function getTokenView(code: string): Promise<TokenView | null> {
   ): StoryView | null => {
     const story = passage.stories.find((s) => s.authorRole === role);
     if (!story) return null;
-    if (passage.disputed || story.hidden) return { hidden: true };
+    if (passage.disputed || story.hidden) return { hidden: true, id: story.id };
     const visible = textByKey.get(`${passage.id}:${role}`);
-    if (!visible) return { hidden: true };
+    if (!visible) return { hidden: true, id: story.id };
     return {
       hidden: false,
       id: visible.id,

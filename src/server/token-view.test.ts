@@ -145,7 +145,7 @@ describe.skipIf(!run)("token view", () => {
     await story(p.id, b, "RECEIVER", "SECRET-HIDDEN-RECEIVER", true);
     await story(p.id, a, "GIVER", "visible giver text");
     const view = await getTokenView(t.code);
-    expect(view!.passages[0].receiverStory).toEqual({ hidden: true });
+    expect(view!.passages[0].receiverStory).toEqual({ hidden: true, id: expect.any(String) });
     expect(view!.passages[0].giverStory).toMatchObject({ hidden: false, text: "visible giver text" });
     expect(JSON.stringify(view)).not.toContain("SECRET-HIDDEN-RECEIVER");
   });
@@ -184,8 +184,8 @@ describe.skipIf(!run)("token view", () => {
     await story(p.id, a, "GIVER", "SECRET-DISPUTED-GIVER");
     const view = await getTokenView(t.code);
     expect(view!.passages[0].disputed).toBe(true);
-    expect(view!.passages[0].receiverStory).toEqual({ hidden: true });
-    expect(view!.passages[0].giverStory).toEqual({ hidden: true });
+    expect(view!.passages[0].receiverStory).toEqual({ hidden: true, id: expect.any(String) });
+    expect(view!.passages[0].giverStory).toEqual({ hidden: true, id: expect.any(String) });
     const json = JSON.stringify(view);
     expect(json).not.toContain("SECRET-DISPUTED-RECEIVER");
     expect(json).not.toContain("SECRET-DISPUTED-GIVER");
