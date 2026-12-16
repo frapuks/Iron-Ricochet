@@ -154,7 +154,8 @@
       "enable": "Turn on",
       "disable": "Turn off",
       "perToken": "Settings token by token"
-    }
+    },
+    "admin": "Admin area"
   },
   "admin": {
     "title": "Admin",
@@ -182,7 +183,8 @@
       "tokens": "Tokens",
       "users": "Users",
       "log": "Log",
-      "pending": "{count} pending"
+      "pending": "{count} pending",
+      "backToApp": "Back to the app"
     },
     "reports": {
       "title": "Reports",

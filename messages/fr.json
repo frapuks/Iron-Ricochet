@@ -154,7 +154,8 @@
       "enable": "Activer",
       "disable": "Désactiver",
       "perToken": "Réglages jeton par jeton"
-    }
+    },
+    "admin": "Espace admin"
   },
   "admin": {
     "title": "Admin",
@@ -182,7 +183,8 @@
       "tokens": "Jetons",
       "users": "Utilisateurs",
       "log": "Journal",
-      "pending": "{count} en attente"
+      "pending": "{count} en attente",
+      "backToApp": "Retour à l’app"
     },
     "reports": {
       "title": "Signalements",
