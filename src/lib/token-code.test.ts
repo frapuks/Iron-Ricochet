@@ -72,13 +72,13 @@ describe("parseScannedText", () => {
 });
 
 describe("codeBoxesValue", () => {
-  it("keeps up to 12 uppercase characters, without dashes or spaces", () => {
-    expect(codeBoxesValue("4f7k-2q")).toBe("4F7K2Q");
-    expect(codeBoxesValue("4f7k 2qxm h8tb 99")).toBe("4F7K2QXMH8TB");
+  it("keeps up to 12 letters and digits as typed, without dashes or spaces", () => {
+    expect(codeBoxesValue("4f7k-2q")).toBe("4f7k2q");
+    expect(codeBoxesValue("4f7k 2qxm h8tb 99")).toBe("4f7k2qxmh8tb");
   });
 
   it("keeps characters outside the alphabet: such a code is sent and finds no token", () => {
-    expect(codeBoxesValue("o0i1")).toBe("O0I1");
+    expect(codeBoxesValue("o0i1")).toBe("o0i1");
   });
 
   it("drops non-ASCII letters", () => {

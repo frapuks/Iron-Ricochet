@@ -56,7 +56,7 @@ export function TokenCodeForm({ id = "code", className }: { id?: string; classNa
 /**
  * The 12 characters as 3 groups of 4 boxes, like a verification code. One real input lies over
  * the boxes (transparent), so typing, pasting, autofill and the phone keyboard behave as in a
- * plain field; the boxes only draw its value, the next box to fill being outlined.
+ * plain field; the boxes only draw its value in capitals, the next box to fill being outlined.
  */
 function CodeBoxes({
   id,
@@ -87,7 +87,7 @@ function CodeBoxes({
                     key={i}
                     className={`-ml-[1.5px] flex aspect-square min-w-0 flex-1 items-center justify-center border-[1.5px] bg-white text-base font-semibold text-ink first:ml-0 first:rounded-l-[7px] last:rounded-r-[7px] ${border}`}
                   >
-                    {value[i] ?? ""}
+                    {value[i]?.toUpperCase() ?? ""}
                   </span>
                 );
               })}
@@ -101,6 +101,11 @@ function CodeBoxes({
         type="text"
         value={value}
         onChange={(e) => onChange(codeBoxesValue(e.target.value))}
+        // A paste replaces the whole code (the caret is always at the end: it would be appended).
+        onPaste={(e) => {
+          e.preventDefault();
+          onChange(codeBoxesValue(e.clipboardData.getData("text")));
+        }}
         // The caret always stays after the last character: the boxes fill and empty in order.
         onSelect={(e) => {
           const end = e.currentTarget.value.length;

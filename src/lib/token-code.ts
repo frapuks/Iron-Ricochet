@@ -56,14 +56,13 @@ export function parseScannedText(text: string): string | null {
 }
 
 /**
- * What the code boxes keep of a typed or pasted value: up to 12 uppercase characters, without
- * dashes or spaces. A pasted token link gives its code.
+ * What the code boxes keep of a typed or pasted value: up to 12 letters and digits, without
+ * dashes or spaces. The case is kept as typed: rewriting it under some phone keyboards (while they
+ * compose a word) duplicates characters; the boxes show capitals and the server ignores the case.
+ * A pasted token link gives its code.
  */
 export function codeBoxesValue(input: string): string {
   const scanned = parseScannedText(input);
   if (scanned) return scanned.replaceAll("-", "");
-  return input
-    .replace(/[^A-Za-z0-9]/g, "")
-    .toUpperCase()
-    .slice(0, CODE_LENGTH);
+  return input.replace(/[^A-Za-z0-9]/g, "").slice(0, CODE_LENGTH);
 }
