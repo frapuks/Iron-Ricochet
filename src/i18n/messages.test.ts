@@ -21,4 +21,8 @@ describe("messages", () => {
   it("no message is empty", () => {
     for (const m of [fr, en]) expect(flattenValues(m).every((v) => v.trim() !== "")).toBe(true);
   });
+  it("French punctuation never starts a line alone: a non-breaking space holds it", () => {
+    const loose = flattenEntries(fr).filter(([, v]) => / [?!:;»]|« /.test(v)).map(([k]) => k);
+    expect(loose).toEqual([]);
+  });
 });

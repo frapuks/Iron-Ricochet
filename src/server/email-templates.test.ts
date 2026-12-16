@@ -38,9 +38,9 @@ describe("renderEmail", () => {
       values: { count: 2, date: "1 décembre" },
       link: "https://x.test/admin/reports",
     });
-    expect(two.subject).toBe("Ricochet : 2 signalements en attente");
+    expect(two.subject).toBe("Ricochet\u00a0: 2 signalements en attente");
     const one = await renderEmail("adminRecap", "fr", { values: { count: 1, date: "1 décembre" } });
-    expect(one.subject).toBe("Ricochet : 1 signalement en attente");
+    expect(one.subject).toBe("Ricochet\u00a0: 1 signalement en attente");
     expect(two.html).toContain("<a ");
   });
 
@@ -80,10 +80,10 @@ describe("renderEmail", () => {
     });
     expect(m.subject).toBe("Ton jeton 4F7K-2QXM-H8TB vient d’arriver à Colmar");
     expect(m.text).toContain(
-      "Ton jeton 4F7K-2QXM-H8TB a fait un nouveau passage : il vient d’arriver à Colmar. Découvre ce qui s’est passé :",
+      "Ton jeton 4F7K-2QXM-H8TB a fait un nouveau passage\u00a0: il vient d’arriver à Colmar. Découvre ce qui s’est passé\u00a0:",
     );
     const parts = m.text.split("\n\n");
-    expect(parts.slice(-2)).toEqual(["Ne plus recevoir d’email pour ce jeton :\nhttps://x.test/unsubscribe/a&b<c>", "Ricochet"]);
+    expect(parts.slice(-2)).toEqual(["Ne plus recevoir d’email pour ce jeton\u00a0:\nhttps://x.test/unsubscribe/a&b<c>", "Ricochet"]);
     expect(m.html).toContain(`href="https://x.test/unsubscribe/a&amp;b&lt;c&gt;"`);
     expect(m.html).toContain("font-size:13px");
     expect(m.html).toContain(">Ne plus recevoir d’email pour ce jeton</a>");

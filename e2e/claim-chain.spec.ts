@@ -106,9 +106,9 @@ test("the submit buttons stay disabled with a hint until the form is complete", 
   await page.getByLabel(/^(Pourquoi|Qu'est-ce)/).fill("ab");
   const submit = page.getByRole("button", { name: "Enregistrer" });
   await expect(submit).toBeDisabled();
-  await expect(page.getByText(/Pour enregistrer : .*écris au moins 3 caractères/)).toBeVisible();
+  await expect(page.getByText(/Pour enregistrer\s:\s.*écris au moins 3 caractères/)).toBeVisible();
   await page.getByLabel(/^(Pourquoi|Qu'est-ce)/).fill("abc");
-  await expect(page.getByText(/Pour enregistrer : .*confirme ton âge/)).toBeVisible();
+  await expect(page.getByText(/Pour enregistrer\s:\s.*confirme ton âge/)).toBeVisible();
   await expect(submit).toBeDisabled();
   await page.getByLabel("J'ai 15 ans ou plus, ou l'accord d'un parent.").check();
   await expect(submit).toBeEnabled();
@@ -121,7 +121,7 @@ test("without geolocation, a place found by search is enough", async ({ browser 
   await fillStoryStep(page, "Yann");
   await page.getByLabel("J'ai 15 ans ou plus, ou l'accord d'un parent.").check();
   await expect(page.getByRole("button", { name: "Enregistrer" })).toBeDisabled();
-  await expect(page.getByText(/Pour enregistrer : .*choisis un lieu/)).toBeVisible();
+  await expect(page.getByText(/Pour enregistrer\s:\s.*choisis un lieu/)).toBeVisible();
   await page.getByRole("searchbox", { name: "Chercher une ville" }).fill("Colmar");
   await page.getByRole("button", { name: "Colmar" }).click();
   await page.getByRole("button", { name: "Enregistrer" }).click();

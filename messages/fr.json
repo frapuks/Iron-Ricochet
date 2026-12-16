@@ -17,7 +17,7 @@
     "tagline": "Rien à gagner. Juste des bonnes actions."
   },
   "howItWorks": {
-    "title": "Comment ça marche ?",
+    "title": "Comment ça marche\u00a0?",
     "step1Title": "Fais une bonne action",
     "step1Text": "Aide un voisin, un ami ou un inconnu.",
     "step2Title": "Donne le jeton",
@@ -87,7 +87,7 @@
     "save": "Enregistrer",
     "pseudonymMasked": "Ton pseudo a été masqué par la modération. Choisis-en un nouveau.",
     "pseudonymSaved": "Pseudo enregistré.",
-    "pseudonymHint": "Pour enregistrer : choisis un pseudo de 40 caractères maximum.",
+    "pseudonymHint": "Pour enregistrer\u00a0: choisis un pseudo de 40 caractères maximum.",
     "email": "Email",
     "password": "Mot de passe",
     "language": "Langue",
@@ -101,7 +101,7 @@
     "more": "Plus d'options",
     "download": "Télécharger mes données",
     "back": "Retour",
-    "hint": "Pour continuer : {items}.",
+    "hint": "Pour continuer\u00a0: {items}.",
     "emailTitle": "Changer d'email",
     "newEmail": "Nouvel email",
     "currentPassword": "Mot de passe actuel",
@@ -133,18 +133,18 @@
       "account": "Mon compte"
     },
     "deleteAccount": "Supprimer mon compte",
-    "deleteQuestion": "Que deviennent tes récits ?",
+    "deleteQuestion": "Que deviennent tes récits\u00a0?",
     "deleteMode": {
       "erase": "Tout effacer",
       "keepAnonymous": "Les garder sans mon nom"
     },
     "deleteConsequence": {
-      "erase": "Tes récits seront effacés. Tes passages resteront, au nom d'« Un détenteur anonyme ».",
-      "keepAnonymous": "Tes récits resteront, au nom d'« Un détenteur anonyme »."
+      "erase": "Tes récits seront effacés. Tes passages resteront, au nom d'«\u00a0Un détenteur anonyme\u00a0».",
+      "keepAnonymous": "Tes récits resteront, au nom d'«\u00a0Un détenteur anonyme\u00a0»."
     },
     "deletePassword": "Ton mot de passe",
     "deleteSubmit": "Supprimer définitivement mon compte",
-    "deleteHint": "Pour supprimer ton compte : {items}.",
+    "deleteHint": "Pour supprimer ton compte\u00a0: {items}.",
     "notifications": {
       "title": "Notifications",
       "global": "Recevoir les alertes de mes jetons",
@@ -167,13 +167,13 @@
         "both": "Choisis le sujet et écris ton message.",
         "kind": "Choisis le sujet de ton message.",
         "message": "Écris ton message.",
-        "unverified": "Confirme d'abord ton adresse email : c'est là qu'on te répondra."
+        "unverified": "Confirme d'abord ton adresse email\u00a0: c'est là qu'on te répondra."
       },
-      "sent": "Merci ! Ton message est parti, on te répondra par email.",
+      "sent": "Merci\u00a0! Ton message est parti, on te répondra par email.",
       "errors": {
         "throttled": "Tu as déjà envoyé plusieurs messages. Réessaie dans une heure.",
         "failed": "Ton message n'est pas parti. Réessaie un peu plus tard.",
-        "unverified": "Confirme d'abord ton adresse email : c'est là qu'on te répondra."
+        "unverified": "Confirme d'abord ton adresse email\u00a0: c'est là qu'on te répondra."
       },
       "close": "Fermer"
     }
@@ -223,8 +223,8 @@
       "hiddenAuto": "Masqué automatiquement",
       "back": "Signalements",
       "position": "{index} sur {total}",
-      "excerptStory": "« {text} »",
-      "excerptPseudonym": "Pseudo « {text} »",
+      "excerptStory": "«\u00a0{text}\u00a0»",
+      "excerptPseudonym": "Pseudo «\u00a0{text}\u00a0»",
       "deleted": "Ce récit n'existe plus.",
       "meta": "{code} · {count, plural, one {# signalement} other {# signalements}}",
       "headCount": "{count, plural, one {# signalement} other {# signalements}} · {date}",
@@ -233,8 +233,8 @@
       "whereReceiver": "Récit de {name} · {date} · {place} · jeton {code}",
       "whereGiver": "Mot de {name}, qui a donné le jeton · {date} · {place} · jeton {code}",
       "wherePassage": "Passage du {date} · {place} · jeton {code}",
-      "text": "« {text} »",
-      "pseudonymShown": "Pseudo affiché : « {pseudonym} »",
+      "text": "«\u00a0{text}\u00a0»",
+      "pseudonymShown": "Pseudo affiché\u00a0: «\u00a0{pseudonym}\u00a0»",
       "edited": "modifié le {date}",
       "versions": "Versions précédentes",
       "explanation": "Explication",
@@ -248,7 +248,7 @@
         "SCAN": "Simple scan du jeton"
       },
       "firstReport": "Premier signalement",
-      "history": "{total, plural, one {# autre signalement} other {# autres signalements}} : {accepted, plural, =0 {aucun accepté} one {# accepté} other {# acceptés}}, {rejected, plural, =0 {aucun rejeté} one {# rejeté} other {# rejetés}}",
+      "history": "{total, plural, one {# autre signalement} other {# autres signalements}}\u00a0: {accepted, plural, =0 {aucun accepté} one {# accepté} other {# acceptés}}, {rejected, plural, =0 {aucun rejeté} one {# rejeté} other {# rejetés}}",
       "author": "Auteur du contenu",
       "authorAccount": "{name} · compte",
       "authorPseudonym": "{name} · pseudo sans compte",
@@ -288,7 +288,7 @@
       "MARK_DISPUTED": "Marquer contesté",
       "REPLACE_PSEUDONYM": "Remplacer le pseudo",
       "DELETE_ACCOUNT": "Supprimer le compte",
-      "confirm": "Confirmer : {action}",
+      "confirm": "Confirmer\u00a0: {action}",
       "note": "Note pour le journal (facultatif)",
       "cancel": "Annuler",
       "errors": {
@@ -382,9 +382,9 @@
     "map": {
       "title": "Carte du voyage",
       "cities": "{count, plural, one {# ville} other {# villes}}",
-      "start": "Départ : {city}",
-      "today": "Aujourd'hui : {city}",
-      "aria": "Carte du voyage : {cities}",
+      "start": "Départ\u00a0: {city}",
+      "today": "Aujourd'hui\u00a0: {city}",
+      "aria": "Carte du voyage\u00a0: {cities}",
       "attribution": "OpenStreetMap"
     },
     "history": {
@@ -392,7 +392,7 @@
       "giverNote": "Le mot de {name}, qui a donné le jeton",
       "disputed": "Passage contesté",
       "startPoint": "Point de départ",
-      "quote": "« {text} »",
+      "quote": "«\u00a0{text}\u00a0»",
       "hidden": "Ce récit a été masqué par la modération.",
       "collapse": "Réduire le voyage",
       "showMore": "{count, plural, one {Voir 1 autre passage} other {Voir les # autres passages}}",
@@ -416,13 +416,13 @@
     },
     "titleActual": "Ce jeton est entre tes mains",
     "titleFormer": "Ce jeton a continué sa route",
-    "scanBanner": "Tu as ce jeton en main ? Réclame-le pour suivre son voyage. Sans réclamation, cette consultation est ponctuelle.",
+    "scanBanner": "Tu as ce jeton en main\u00a0? Réclame-le pour suivre son voyage. Sans réclamation, cette consultation est ponctuelle.",
     "newIntro": "Tu es la première personne à le tenir. Lance la chaîne en racontant pourquoi tu la démarres, puis offre-le lors de ta prochaine bonne action.",
     "turn": {
       "label": "À TON TOUR",
       "title": "Fais une bonne action et donne-lui ce jeton.",
-      "intro": "En le donnant, tu peux dire :",
-      "quote": "« Ce jeton voyage de bonne action en bonne action. Scanne-le, raconte ce qui s'est passé, puis transmets-le à ton tour. »"
+      "intro": "En le donnant, tu peux dire\u00a0:",
+      "quote": "«\u00a0Ce jeton voyage de bonne action en bonne action. Scanne-le, raconte ce qui s'est passé, puis transmets-le à ton tour.\u00a0»"
     },
     "addVersion": {
       "hint": "Tu as donné ce jeton à {name}. Raconte ce moment de ton côté.",
@@ -449,9 +449,9 @@
   },
   "claim": {
     "back": "Retour",
-    "titleOrigin1": "Tu lances la chaîne !",
-    "titlePassage1": "Super, tu as reçu ce jeton !",
-    "subtitle1": "Comment veux-tu apparaître dans son histoire ?",
+    "titleOrigin1": "Tu lances la chaîne\u00a0!",
+    "titlePassage1": "Super, tu as reçu ce jeton\u00a0!",
+    "subtitle1": "Comment veux-tu apparaître dans son histoire\u00a0?",
     "pseudonymLabel": "Ton pseudo",
     "pseudonymPlaceholder": "Ex. Camille",
     "noAccountNote": "Sans compte, tu ne pourras pas suivre le voyage du jeton plus tard.",
@@ -460,15 +460,15 @@
     "titlePassage2": "Raconte ta bonne action",
     "publishingAs": "Tu publies en tant que <b>{pseudo}</b>",
     "change": "changer",
-    "questionOrigin": "Pourquoi lances-tu cette chaîne ?",
-    "questionPassage": "Qu'est-ce qui s'est passé ?",
+    "questionOrigin": "Pourquoi lances-tu cette chaîne\u00a0?",
+    "questionPassage": "Qu'est-ce qui s'est passé\u00a0?",
     "placeholderOrigin": "Ce qui te donne envie de démarrer…",
     "placeholderPassage": "Raconte la bonne action que tu as reçue…",
-    "when": "Quand ?",
+    "when": "Quand\u00a0?",
     "consent": "J'accepte que ce récit soit publié si ce jeton devient jeton du mois.",
     "age": "J'ai 15 ans ou plus, ou l'accord d'un parent.",
     "submit": "Enregistrer",
-    "hint": "Pour enregistrer : {items}.",
+    "hint": "Pour enregistrer\u00a0: {items}.",
     "missing": {
       "text": "écris au moins 3 caractères",
       "place": "choisis un lieu",
@@ -483,7 +483,7 @@
       "notFound": "Ce jeton est introuvable.",
       "invalid": "Certaines informations ne sont pas valides. Vérifie le formulaire.",
       "busy": "Le jeton est très demandé en ce moment. Réessaie dans un instant.",
-      "ageRequired": "Ta session a pris fin : confirme ton âge pour continuer."
+      "ageRequired": "Ta session a pris fin\u00a0: confirme ton âge pour continuer."
     },
     "errors": {
       "textTooShort": "Écris au moins 3 caractères.",
@@ -494,13 +494,13 @@
       "dateInvalid": "Cette date n'existe pas."
     },
     "backToToken": "Retour au jeton",
-    "hintStep1": "Pour continuer : choisis un pseudo.",
+    "hintStep1": "Pour continuer\u00a0: choisis un pseudo.",
     "or": "ou",
     "login": "Me connecter",
     "createAccount": "Créer un compte"
   },
   "place": {
-    "title": "Où ?",
+    "title": "Où\u00a0?",
     "zoomIn": "Zoomer",
     "zoomOut": "Dézoomer",
     "marker": "Lieu choisi",
@@ -509,8 +509,8 @@
     "city": "Ville seulement",
     "hintExact": "Tu peux déplacer le point pour rester discret.",
     "hintCity": "Seule la ville de {city} sera affichée.",
-    "mapAriaExact": "Carte : point précis, tu peux le déplacer en touchant la carte.",
-    "mapAriaCity": "Carte : seule la ville sera affichée.",
+    "mapAriaExact": "Carte\u00a0: point précis, tu peux le déplacer en touchant la carte.",
+    "mapAriaCity": "Carte\u00a0: seule la ville sera affichée.",
     "attribution": "OpenStreetMap",
     "locating": "On cherche ta position…",
     "resolving": "On cherche la ville…",
@@ -527,13 +527,13 @@
     "locateFailed": "On n’a pas pu trouver ta position. Vérifie que la localisation est autorisée, ou cherche une ville."
   },
   "thanks": {
-    "title": "Merci ! Ce jeton est à toi.",
+    "title": "Merci\u00a0! Ce jeton est à toi.",
     "ordinal": "C'est le {n, selectordinal, one {#er} other {#e}} passage du jeton {code}.",
     "journey": "Voir son voyage",
     "yourTurn": "À TON TOUR",
     "yourTurnTitle": "Fais une bonne action et donne-lui ce jeton.",
-    "sayIntro": "En le donnant, tu peux dire :",
-    "sayQuote": "« Ce jeton voyage de bonne action en bonne action. Scanne-le, raconte ce qui s'est passé, puis transmets-le à ton tour. »",
+    "sayIntro": "En le donnant, tu peux dire\u00a0:",
+    "sayQuote": "«\u00a0Ce jeton voyage de bonne action en bonne action. Scanne-le, raconte ce qui s'est passé, puis transmets-le à ton tour.\u00a0»",
     "account": {
       "title": "Suis son voyage",
       "intro": "Avec un compte, tu retrouves ce jeton et tu es prévenu de ses prochains passages.",
@@ -550,12 +550,12 @@
     "label": "Ta version",
     "placeholder": "Raconte la bonne action que tu as faite…",
     "submit": "Enregistrer",
-    "hint": "Pour enregistrer : écris au moins 3 caractères.",
+    "hint": "Pour enregistrer\u00a0: écris au moins 3 caractères.",
     "errors": {
       "notGiver": "Seule la personne qui a donné le jeton peut ajouter sa version.",
       "alreadyExists": "Tu as déjà ajouté ta version.",
       "disputed": "Ce passage est en cours de vérification.",
-      "closed": "Ta version a été retirée par la modération : tu ne peux pas en ajouter une autre.",
+      "closed": "Ta version a été retirée par la modération\u00a0: tu ne peux pas en ajouter une autre.",
       "notFound": "Ce passage est introuvable.",
       "invalid": "Écris entre 3 et 1000 caractères.",
       "busy": "Le jeton est très demandé en ce moment. Réessaie dans un instant."
@@ -567,13 +567,13 @@
     "signature": "Ricochet",
     "verifyEmail": {
       "subject": "Confirme ton adresse email",
-      "intro": "Confirme ton adresse pour recevoir plus tard les alertes de tes jetons :",
+      "intro": "Confirme ton adresse pour recevoir plus tard les alertes de tes jetons\u00a0:",
       "outro": "Ce lien est valable 7 jours."
     },
     "resetPassword": {
       "subject": "Ton lien pour changer de mot de passe",
       "intro": "Pour choisir un nouveau mot de passe, ouvre ce lien. Il est valable 1 heure.",
-      "outro": "Si tu n'as rien demandé, ignore cet email : ton mot de passe ne change pas."
+      "outro": "Si tu n'as rien demandé, ignore cet email\u00a0: ton mot de passe ne change pas."
     },
     "changeEmail": {
       "subject": "Confirme ta nouvelle adresse email",
@@ -588,11 +588,11 @@
     "helloNoName": "Bonjour,",
     "reportAccepted": {
       "subject": "Ton signalement a été traité",
-      "intro": "Merci pour ton signalement. Nous avons examiné le contenu que tu as signalé et nous avons agi : {decision, select, HIDE {le contenu est masqué} DELETE {le contenu est supprimé} MARK_DISPUTED {le passage est marqué comme contesté} REPLACE_PSEUDONYM {le pseudo est remplacé} DELETE_ACCOUNT {le compte de son auteur est supprimé} other {le contenu est masqué}}."
+      "intro": "Merci pour ton signalement. Nous avons examiné le contenu que tu as signalé et nous avons agi\u00a0: {decision, select, HIDE {le contenu est masqué} DELETE {le contenu est supprimé} MARK_DISPUTED {le passage est marqué comme contesté} REPLACE_PSEUDONYM {le pseudo est remplacé} DELETE_ACCOUNT {le compte de son auteur est supprimé} other {le contenu est masqué}}."
     },
     "reportRejected": {
       "subject": "Ton signalement a été examiné",
-      "intro": "Merci pour ton signalement. Nous avons examiné le contenu que tu as signalé et il reste visible : il ne nous semble pas contraire aux règles de Ricochet."
+      "intro": "Merci pour ton signalement. Nous avons examiné le contenu que tu as signalé et il reste visible\u00a0: il ne nous semble pas contraire aux règles de Ricochet."
     },
     "storyHidden": {
       "subject": "Ton récit a été masqué",
@@ -605,25 +605,25 @@
     },
     "passageDisputed": {
       "subject": "Ton passage a été marqué comme contesté",
-      "intro": "Ton passage sur le jeton {code} a été marqué comme contesté par la modération : son contenu est masqué."
+      "intro": "Ton passage sur le jeton {code} a été marqué comme contesté par la modération\u00a0: son contenu est masqué."
     },
     "pseudonymReplaced": {
       "subject": "Choisis un nouveau pseudo",
-      "intro": "Après un signalement, ton pseudo a été remplacé par « Pseudo masqué » sur tes passages. Choisis-en un nouveau dans Mon compte."
+      "intro": "Après un signalement, ton pseudo a été remplacé par «\u00a0Pseudo masqué\u00a0» sur tes passages. Choisis-en un nouveau dans Mon compte."
     },
     "adminRecap": {
-      "subject": "{count, plural, one {Ricochet : # signalement en attente} other {Ricochet : # signalements en attente}}",
+      "subject": "{count, plural, one {Ricochet\u00a0: # signalement en attente} other {Ricochet\u00a0: # signalements en attente}}",
       "intro": "{count, plural, one {# contenu signalé attend ta décision. Le plus ancien date du {date}.} other {# contenus signalés attendent ta décision. Le plus ancien date du {date}.}}"
     },
-    "unsubscribe": "Ne plus recevoir d’email pour ce jeton :",
+    "unsubscribe": "Ne plus recevoir d’email pour ce jeton\u00a0:",
     "unsubscribeLink": "Ne plus recevoir d’email pour ce jeton",
     "newPassage": {
       "subject": "Ton jeton {code} vient d’arriver à {city}",
-      "intro": "Ton jeton {code} a fait un nouveau passage : il vient d’arriver à {city}. Découvre ce qui s’est passé :"
+      "intro": "Ton jeton {code} a fait un nouveau passage\u00a0: il vient d’arriver à {city}. Découvre ce qui s’est passé\u00a0:"
     },
     "giverVersion": {
       "subject": "Une nouvelle version de ton passage",
-      "intro": "La personne qui t’a donné le jeton {code} a raconté sa version de votre passage :"
+      "intro": "La personne qui t’a donné le jeton {code} a raconté sa version de votre passage\u00a0:"
     }
   },
   "push": {
@@ -640,9 +640,9 @@
     "email": "Email",
     "password": "Mot de passe",
     "loginTitle": "Bon retour parmi nous",
-    "forgotLink": "Mot de passe oublié ?",
+    "forgotLink": "Mot de passe oublié\u00a0?",
     "loginSubmit": "Me connecter",
-    "loginHint": "Pour te connecter : {items}.",
+    "loginHint": "Pour te connecter\u00a0: {items}.",
     "loginMissing": {
       "email": "indique ton email",
       "password": "indique ton mot de passe"
@@ -651,7 +651,7 @@
     "age": "J'ai 15 ans ou plus, ou l'accord d'un parent.",
     "terms": "J'accepte les <link>conditions d'utilisation</link>.",
     "signupSubmit": "Créer mon compte",
-    "signupHint": "Pour créer ton compte : {items}.",
+    "signupHint": "Pour créer ton compte\u00a0: {items}.",
     "signupMissing": {
       "email": "indique ton email",
       "password": "choisis un mot de passe d'au moins 8 caractères",
@@ -666,7 +666,7 @@
     },
     "forgotTitle": "Mot de passe oublié",
     "forgotSubmit": "Recevoir un lien",
-    "forgotHint": "Pour recevoir un lien : indique ton email.",
+    "forgotHint": "Pour recevoir un lien\u00a0: indique ton email.",
     "forgotSent": "Si un compte existe pour cette adresse, tu vas recevoir un lien valable 1 heure.",
     "backToLogin": "Retour à la connexion",
     "linkExpired": "Ce lien n'est plus valable.",
@@ -674,7 +674,7 @@
     "resetTitle": "Nouveau mot de passe",
     "resetPasswordLabel": "Nouveau mot de passe",
     "resetSubmit": "Changer le mot de passe",
-    "resetHint": "Pour continuer : choisis un mot de passe d'au moins 8 caractères.",
+    "resetHint": "Pour continuer\u00a0: choisis un mot de passe d'au moins 8 caractères.",
     "verifyOk": "Ton adresse est confirmée.",
     "seeMyTokens": "Voir mes jetons",
     "attachTitle": "Retrouve tes passages",
@@ -688,7 +688,7 @@
     }
   },
   "legal": {
-    "updated": "Dernière mise à jour : {date}",
+    "updated": "Dernière mise à jour\u00a0: {date}",
     "links": {
       "legal": "Mentions légales",
       "privacy": "Politique de confidentialité",
@@ -700,7 +700,7 @@
     "back": "Retour",
     "title": "Modifier mon récit",
     "submit": "Enregistrer",
-    "hint": "Pour enregistrer : écris au moins 3 caractères.",
+    "hint": "Pour enregistrer\u00a0: écris au moins 3 caractères.",
     "label": "Ton récit",
     "errors": {
       "invalid": "Écris entre 3 et 1000 caractères.",
@@ -708,7 +708,7 @@
       "notAuthor": "Tu ne peux modifier que tes propres récits."
     },
     "delete": "Supprimer ce récit",
-    "deleteConfirm": "Supprimer ce récit ?",
+    "deleteConfirm": "Supprimer ce récit\u00a0?",
     "deleteYes": "Oui, supprimer",
     "cancel": "Annuler",
     "deleteFailed": "Le récit n’a pas pu être supprimé."
@@ -717,7 +717,7 @@
     "title": "Signaler ce contenu",
     "open": "Signaler",
     "close": "Fermer",
-    "why": "Pourquoi ?",
+    "why": "Pourquoi\u00a0?",
     "reasons": {
       "CONCERNS_ME": "Ce récit me concerne",
       "INAPPROPRIATE": "Contenu inapproprié",
@@ -730,7 +730,7 @@
     "emailPlaceholder": "ton@email.fr",
     "send": "Envoyer",
     "sending": "Envoi…",
-    "hint": "Pour envoyer : {items}.",
+    "hint": "Pour envoyer\u00a0: {items}.",
     "missing": {
       "reason": "choisis un motif",
       "explanation": "explique en quelques mots",
@@ -761,9 +761,9 @@
     "globalOffLink": "Les réactiver"
   },
   "unsubscribe": {
-    "title": "Ne plus recevoir d’email pour le jeton {code} ?",
+    "title": "Ne plus recevoir d’email pour le jeton {code}\u00a0?",
     "stop": "Arrêter les emails",
-    "done": "C’est noté : plus d’email pour ce jeton.",
+    "done": "C’est noté\u00a0: plus d’email pour ce jeton.",
     "invalid": "Ce lien n’est plus valable.",
     "tokens": "Mes jetons"
   },

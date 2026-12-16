@@ -46,10 +46,10 @@ describe("DecisionButtons", () => {
     const user = setup();
     await user.click(first("Supprimer"));
     expect(decideReportAction).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Confirmer : Supprimer" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Confirmer\u00a0: Supprimer" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Annuler" })).toBeTruthy();
     await user.type(screen.getByLabelText("Note pour le journal (facultatif)"), "  contenu haineux ");
-    await user.click(screen.getByRole("button", { name: "Confirmer : Supprimer" }));
+    await user.click(screen.getByRole("button", { name: "Confirmer\u00a0: Supprimer" }));
     await waitFor(() => expect(decideReportAction).toHaveBeenCalledWith("STORY.s1", "DELETE", "contenu haineux"));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/admin/reports?item=STORY.s2"));
     expect(refresh).toHaveBeenCalled();

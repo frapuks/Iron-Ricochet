@@ -55,7 +55,7 @@ describe("MonthHomeBlock", () => {
 
   it("shows the real map of the journey", () => {
     renderBlock(view());
-    expect(screen.getByRole("img", { name: "Carte du voyage : Mulhouse, Strasbourg" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Carte du voyage\u00a0: Mulhouse, Strasbourg" })).toBeInTheDocument();
   });
 
   it("shows the latest shared story and the starting point, nothing in between", () => {

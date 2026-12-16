@@ -44,11 +44,17 @@ describe("legal documents", () => {
     }
   });
 
+  it("FR: punctuation never starts a line alone, a non-breaking space holds it", () => {
+    for (const kind of Object.keys(REQUIRED_IDS) as LegalKind[]) {
+      expect(flat(legalDoc(kind, "fr", facts))).not.toMatch(/ [?!:;»]|« /);
+    }
+  });
+
   it("privacy states the retention the nightly purge and the backups apply", () => {
     const fr = flat(legalDoc("privacy", "fr", facts));
-    expect(fr).toContain("les signalements : jusqu’à la décision des admins, puis 1 an");
-    expect(fr).toContain("au moment de chaque décision : 3 ans");
-    expect(fr).toContain("les sauvegardes de la base : 14 jours");
+    expect(fr).toContain("les signalements\u00a0: jusqu’à la décision des admins, puis 1 an");
+    expect(fr).toContain("au moment de chaque décision\u00a0: 3 ans");
+    expect(fr).toContain("les sauvegardes de la base\u00a0: 14 jours");
     expect(fr).toContain("gardés 14 jours");
     const en = flat(legalDoc("privacy", "en", facts));
     expect(en).toContain("reports: until the admins decide, then 1 year");

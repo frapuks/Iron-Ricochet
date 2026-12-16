@@ -23,7 +23,7 @@ describe("buildAdminRecap", () => {
     const mails = await buildAdminRecap({ count: 2, oldest: new Date("2026-12-12T10:00:00Z") }, [fr, en]);
     expect(mails).toHaveLength(2);
     expect(mails[0].to).toBe("a@x.test");
-    expect(mails[0].subject).toBe("Ricochet : 2 signalements en attente");
+    expect(mails[0].subject).toBe("Ricochet\u00a0: 2 signalements en attente");
     expect(mails[0].text).toContain("12 décembre");
     expect(mails[0].text).toContain("https://ricochet.test/admin/reports");
     expect(mails[1].subject).toBe("Ricochet: 2 reports pending");

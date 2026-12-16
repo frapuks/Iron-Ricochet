@@ -6,6 +6,9 @@ import fr from "../../../../../../messages/fr.json";
 import type { PlaceValue } from "@/lib/place-picker-state";
 import { ClaimFlow } from "./claim-flow";
 
+/** Testing Library folds the label's non-breaking spaces into plain ones: match it the same way. */
+const label = (text: string) => text.replace(/\u00a0/g, " ");
+
 vi.mock("./actions", () => ({ claimAction: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/components/place-picker/place-picker-lazy", () => ({
@@ -35,20 +38,20 @@ async function toStep2(minDate: string | null = null) {
 describe("ClaimFlow step 2", () => {
   it("shows no date error for an empty date, only the hint", async () => {
     await toStep2();
-    fireEvent.change(screen.getByLabelText(fr.claim.when), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText(label(fr.claim.when)), { target: { value: "" } });
     expect(await screen.findByText(/choisis une date/)).toBeInTheDocument();
     expect(screen.queryByText(fr.claim.errors.dateInvalid)).toBeNull();
   });
 
   it("keeps submit disabled while the hint says something is missing", async () => {
     const user = await toStep2("2026-12-10");
-    await user.type(screen.getByLabelText(fr.claim.questionPassage), "Merci pour tout");
+    await user.type(screen.getByLabelText(label(fr.claim.questionPassage)), "Merci pour tout");
     await user.click(screen.getByRole("button", { name: "stub-pick-place" }));
-    await user.click(screen.getByLabelText(fr.claim.age));
+    await user.click(screen.getByLabelText(label(fr.claim.age)));
     const submit = screen.getByRole("button", { name: fr.claim.submit });
     expect(submit).toBeEnabled();
     // Well-formed (schema-valid) but before the previous passage.
-    fireEvent.change(screen.getByLabelText(fr.claim.when), { target: { value: "2026-12-01" } });
+    fireEvent.change(screen.getByLabelText(label(fr.claim.when)), { target: { value: "2026-12-01" } });
     expect(await screen.findByText(/choisis une date/)).toBeInTheDocument();
     expect(submit).toBeDisabled();
   });
@@ -60,10 +63,10 @@ describe("ClaimFlow step 2", () => {
       </NextIntlClientProvider>,
     );
     const user = userEvent.setup();
-    expect(screen.queryByLabelText(fr.claim.age)).toBeNull();
+    expect(screen.queryByLabelText(label(fr.claim.age))).toBeNull();
     // The account's pseudonym cannot be changed here: no « · changer » and no lone dot.
     expect(screen.getByText(/Tu publies en tant que/).textContent).toBe("Tu publies en tant que Alice");
-    await user.type(screen.getByLabelText(fr.claim.questionPassage), "Merci pour tout");
+    await user.type(screen.getByLabelText(label(fr.claim.questionPassage)), "Merci pour tout");
     await user.click(screen.getByRole("button", { name: "stub-pick-place" }));
     expect(screen.getByRole("button", { name: fr.claim.submit })).toBeEnabled();
   });
