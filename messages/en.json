@@ -98,7 +98,7 @@
     "resend": "Resend the link",
     "resent": "Link sent.",
     "passwordChanged": "Password changed.",
-    "data": "My data",
+    "more": "More options",
     "download": "Download my data",
     "back": "Back",
     "hint": "To continue: {items}.",
@@ -152,7 +152,29 @@
       "enable": "Turn on",
       "disable": "Turn off"
     },
-    "admin": "Admin area"
+    "admin": "Admin area",
+    "feedback": {
+      "title": "Write to us",
+      "kindLegend": "It's about",
+      "kinds": {
+        "bug": "A bug",
+        "idea": "An idea",
+        "other": "Something else"
+      },
+      "message": "Your message",
+      "send": "Send",
+      "missing": {
+        "both": "Choose the subject and write your message.",
+        "kind": "Choose the subject of your message.",
+        "message": "Write your message."
+      },
+      "sent": "Thank you! Your message is on its way, we'll reply by email.",
+      "errors": {
+        "throttled": "You've already sent several messages. Try again in an hour.",
+        "failed": "Your message wasn't sent. Try again a little later."
+      },
+      "close": "Close"
+    }
   },
   "admin": {
     "title": "Admin",

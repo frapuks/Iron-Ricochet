@@ -836,7 +836,8 @@ Notifications
 
 [ Me déconnecter ]
 
-Mes données  ⌄   (replié par défaut)
+Plus d'options  ⌄   (replié par défaut)
+ [ Écris-nous ]   → fenêtre : (Un bug) (Une idée) (Autre chose), Ton message, [ Envoyer ]
  [ Télécharger mes données ]
  [ Supprimer mon compte ]
    → Tout effacer
@@ -844,7 +845,8 @@ Mes données  ⌄   (replié par défaut)
 ```
 
 - **Alertes, réglage global** : coupées, aucune notification push ni aucun email ne part, quels que soient les réglages jeton par jeton (conservés pour plus tard). Les interrupteurs par jeton (page jeton, « Mes jetons ») sont alors grisés, avec « Les alertes sont coupées dans ton compte. Les réactiver ». Le centre de notifications continue de lister les nouveautés.
-- **Mes données** est replié par défaut pour éviter une mauvaise manipulation ; « Me déconnecter » reste visible en dehors.
+- **Écris-nous** (dans « Plus d'options », ouvre une fenêtre qui monte du bas de l'écran) : signaler un bug, proposer une idée ou écrire pour autre chose. Le message part par email (Brevo) à l'adresse de contact (`CONTACT_EMAIL`), avec l'adresse du compte en « répondre à » : on répond depuis sa boîte mail. Le site ne garde pas le message. 5 messages par heure et par compte au plus. Le bouton est masqué tant que `CONTACT_EMAIL` n'est pas renseignée.
+- **Plus d'options** est replié par défaut pour éviter une mauvaise manipulation ; « Me déconnecter » reste visible en dehors.
 
 - **Pseudo** : modifiable, le nouveau pseudo s'affiche sur tous mes passages, anciens compris.
 - **Email** : modifiable, avec un lien de confirmation envoyé à la nouvelle adresse.

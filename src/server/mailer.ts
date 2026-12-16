@@ -3,7 +3,14 @@ import { mkdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import nodemailer from "nodemailer";
 
-export type MailMessage = { to: string; subject: string; text: string; html: string };
+export type MailMessage = {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  /** Where replies go, when it is not SMTP_FROM (« Écris-nous » messages: the sender). */
+  replyTo?: string;
+};
 
 export type MailTransport = { send(m: MailMessage): Promise<void> };
 
@@ -22,6 +29,7 @@ export function createMailTransport(env: NodeJS.ProcessEnv): MailTransport {
         await transporter.sendMail({
           from: env.SMTP_FROM,
           to: m.to,
+          replyTo: m.replyTo,
           subject: m.subject,
           text: m.text,
           html: m.html,
@@ -38,7 +46,7 @@ export function createMailTransport(env: NodeJS.ProcessEnv): MailTransport {
         const name = `${Date.now()}-${randomBytes(4).toString("hex")}`;
         const final = path.join(dir, `${name}.json`);
         const tmp = `${final}.tmp`;
-        const body = { to: m.to, subject: m.subject, text: m.text, html: m.html, createdAt: new Date().toISOString() };
+        const body = { to: m.to, replyTo: m.replyTo, subject: m.subject, text: m.text, html: m.html, createdAt: new Date().toISOString() };
         await writeFile(tmp, JSON.stringify(body, null, 2), "utf8");
         await rename(tmp, final);
       },

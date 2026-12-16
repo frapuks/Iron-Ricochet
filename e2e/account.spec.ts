@@ -93,7 +93,7 @@ test("deleting the account asks for a choice and the password, then ends the ses
 
   const toggle = page.getByRole("button", { name: "Supprimer mon compte" });
   await expect(toggle).toBeHidden();
-  await page.getByText("Mes données").click();
+  await page.getByText("Plus d'options").click();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");

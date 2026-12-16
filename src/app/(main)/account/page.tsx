@@ -7,6 +7,7 @@ import { isAdminUser } from "@/server/admin-guard";
 import { getCurrentUser } from "@/server/current-user";
 import { getPushPublicKey } from "@/server/push";
 import { getTheme } from "@/server/theme";
+import { getContactEmail } from "@/server/legal-facts";
 import { DataSection } from "./data-section";
 import { LogoutButton } from "./logout-button";
 import { NotificationsSection } from "./notifications-section";
@@ -38,7 +39,8 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
       <SettingsSection theme={await getTheme()} />
       <NotificationsSection pushPublicKey={getPushPublicKey()} alertsEnabled={user.alertsEnabled} />
       <LogoutButton />
-      <DataSection />
+      {/* Without a contact address, « Écris-nous » messages would have nowhere to go. */}
+      <DataSection feedback={getContactEmail() !== null} />
     </div>
   );
 }

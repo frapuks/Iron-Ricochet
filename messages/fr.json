@@ -98,7 +98,7 @@
     "resend": "Renvoyer le lien",
     "resent": "Lien envoyé.",
     "passwordChanged": "Mot de passe changé.",
-    "data": "Mes données",
+    "more": "Plus d'options",
     "download": "Télécharger mes données",
     "back": "Retour",
     "hint": "Pour continuer : {items}.",
@@ -152,7 +152,29 @@
       "enable": "Activer",
       "disable": "Désactiver"
     },
-    "admin": "Espace admin"
+    "admin": "Espace admin",
+    "feedback": {
+      "title": "Écris-nous",
+      "kindLegend": "C'est à propos de",
+      "kinds": {
+        "bug": "Un bug",
+        "idea": "Une idée",
+        "other": "Autre chose"
+      },
+      "message": "Ton message",
+      "send": "Envoyer",
+      "missing": {
+        "both": "Choisis le sujet et écris ton message.",
+        "kind": "Choisis le sujet de ton message.",
+        "message": "Écris ton message."
+      },
+      "sent": "Merci ! Ton message est parti, on te répondra par email.",
+      "errors": {
+        "throttled": "Tu as déjà envoyé plusieurs messages. Réessaie dans une heure.",
+        "failed": "Ton message n'est pas parti. Réessaie un peu plus tard."
+      },
+      "close": "Fermer"
+    }
   },
   "admin": {
     "title": "Admin",

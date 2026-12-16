@@ -77,8 +77,9 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
               "for each passage: the date, the place (an exact point or just the city; you can move the point to stay discreet) and whether you agreed to the token of the month;",
               "your stories, and their earlier versions when you edit them;",
               "when you report something: your email, your explanation, your link with the token and your device’s anonymous identifier;",
+              "when you write to us from My account (“More options › Write to us”): your message, its subject, your nickname and your email are sent to us by email, so we can reply. The site itself does not keep them;",
               "if you have an account: your notifications, your alert settings token by token, and the push subscriptions of the devices where you turned them on;",
-              "anti-abuse counters, tied to your device’s anonymous identifier or to the email address you typed: token searches that found nothing, login attempts and emails sent;",
+              "anti-abuse counters, tied to your device’s anonymous identifier or to the email address you typed: token searches that found nothing, login attempts, emails sent and « Write to us » messages;",
               "the moderation log: every admin decision (action, date, content concerned). It keeps the name shown at the time of the decision, even if the account is deleted later.",
             ],
           },
@@ -175,7 +176,7 @@ export const en: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           { p: "You can access your data, correct it, erase it, object to its use, restrict its use and get it back (portability):" },
           {
             list: [
-              "from My account: “My data › Download my data” gives you a copy of your data, and you can edit your nickname and your email; your stories are edited from each token’s page;",
+              "from My account: “More options › Download my data” gives you a copy of your data, and you can edit your nickname and your email; your stories are edited from each token’s page;",
               "“Delete my account” gives you two choices: erase everything (your stories disappear, only your passages stay, under the name “An anonymous holder”), or leave your stories anonymously. Either way, the reports you filed keep the email you gave, and the moderation log keeps the name shown at the time of each decision;",
               "on a story about you, “Report”, then “This story is about me”, hides it at once;",
               `without an account, write to: ${fill(f.contactEmail)}.`,

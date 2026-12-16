@@ -77,8 +77,9 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
               "pour chaque passage : la date, le lieu (un point précis ou seulement la ville ; tu peux déplacer le point pour rester discret) et ton accord, ou non, pour le jeton du mois ;",
               "tes récits, et leurs versions précédentes quand tu les modifies ;",
               "quand tu signales un contenu : ton email, ton explication, ton lien avec le jeton et l’identifiant anonyme de ton appareil ;",
+              "quand tu nous écris depuis Mon compte (« Plus d’options › Écris-nous ») : ton message, son sujet, ton pseudo et ton email nous sont envoyés par email, pour pouvoir te répondre. Le site lui-même ne les garde pas ;",
               "si tu as un compte : tes notifications, tes réglages d’alertes jeton par jeton, et les abonnements aux notifications push des appareils où tu les as activées ;",
-              "des compteurs anti-abus, liés à l’identifiant anonyme de ton appareil ou à l’adresse email saisie : les recherches de jeton qui n’ont rien trouvé, les tentatives de connexion et les envois d’emails ;",
+              "des compteurs anti-abus, liés à l’identifiant anonyme de ton appareil ou à l’adresse email saisie : les recherches de jeton qui n’ont rien trouvé, les tentatives de connexion, les envois d’emails et les messages « Écris-nous » ;",
               "le journal de modération : chaque décision des admins (action, date, contenu concerné). Il garde le nom affiché au moment de la décision, même si le compte est supprimé ensuite.",
             ],
           },
@@ -175,7 +176,7 @@ export const fr: Record<LegalKind, (f: LegalFacts) => LegalDoc> = {
           { p: "Tu peux accéder à tes données, les corriger, les effacer, t’opposer à leur utilisation, en limiter l’usage et les récupérer (portabilité) :" },
           {
             list: [
-              "depuis Mon compte : « Mes données › Télécharger mes données » te donne une copie de tes données, et tu peux modifier ton pseudo et ton email ; tes récits se modifient depuis la page de chaque jeton ;",
+              "depuis Mon compte : « Plus d’options › Télécharger mes données » te donne une copie de tes données, et tu peux modifier ton pseudo et ton email ; tes récits se modifient depuis la page de chaque jeton ;",
               "« Supprimer mon compte » te laisse deux choix : tout effacer (tes récits disparaissent, seuls tes passages restent, au nom d’« Un détenteur anonyme »), ou laisser tes récits de façon anonyme. Dans les deux cas, les signalements que tu as faits gardent l’email que tu avais donné, et le journal de modération garde le nom affiché au moment de chaque décision ;",
               "sur un récit qui parle de toi, « Signaler », puis « Ce récit me concerne », le masque tout de suite ;",
               `sans compte, écris à : ${fill(f.contactEmail)}.`,

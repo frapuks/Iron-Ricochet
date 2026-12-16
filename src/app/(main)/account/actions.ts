@@ -3,12 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { deleteAccountSchema, type DeleteAccountInput } from "@/lib/auth-input";
+import { feedbackInputSchema } from "@/lib/feedback-input";
 import { claimInputSchema } from "@/lib/story-input";
 import { isBusyError } from "@/server/busy-error";
 import { deleteAccountWithPassword } from "@/server/account-deletion";
 import { sendVerificationEmail } from "@/server/accounts";
 import { endSession, getCurrentUser } from "@/server/current-user";
 import { forgetBrowserKeyAtLogout } from "@/server/holder-session";
+import { sendFeedback } from "@/server/feedback";
 import { describeMailError } from "@/server/mailer";
 import { setAlertsEnabled, updatePseudonym } from "@/server/profile";
 import { removePushDevice } from "@/server/push-devices";
@@ -75,6 +77,17 @@ export async function resendVerificationAction(): Promise<{ sent: true }> {
     console.error("Could not resend the verification email:", describeMailError(e));
   }
   return { sent: true };
+}
+
+export async function sendFeedbackAction(
+  input: unknown,
+): Promise<{ ok: true } | { error: "invalid" | "unavailable" | "throttled" | "failed" }> {
+  const parsed = feedbackInputSchema.safeParse(input);
+  if (!parsed.success) return { error: "invalid" };
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=%2Faccount");
+  const result = await sendFeedback(user, parsed.data.kind, parsed.data.message);
+  return result.ok ? { ok: true } : { error: result.reason };
 }
 
 export async function deleteAccountAction(input: DeleteAccountInput): Promise<{ error: "invalid" | "wrongPassword" | "throttled" | "admin" | "busy" }> {
