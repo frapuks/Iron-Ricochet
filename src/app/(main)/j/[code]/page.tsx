@@ -109,8 +109,8 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
         </TokenHeader>
       )}
       {showCta && <HowItWorks />}
-      {/* The same button again once the page is read, in the content rather than fixed on screen. */}
-      {showCta && <ClaimCta code={view.code} kind={state === "neuf" ? "start" : "receive"} />}
+      {/* The same button again once the journey is read; a new token's short page keeps only the top one. */}
+      {state === "scan" && <ClaimCta code={view.code} kind="receive" />}
     </div>
   );
 }

@@ -642,7 +642,7 @@ Règles d'affichage :
 - **Historique** : mis en avant juste après le résumé, du plus récent au plus ancien, le récit d'origine en dernier. Ne sont affichés d'emblée que le dernier passage, les passages de la personne qui regarde et le point de départ ; les autres sont repliés derrière des boutons « Voir les N autres passages » placés là où ils s'insèrent. Chaque bouton n'ouvre que les passages qu'il remplace. Un bouton « Réduire le voyage » les replie tous.
 - **Rappel « À ton tour »** : en bas de la page, après l'historique.
 - **Alertes** (« Suivre son voyage ») : une petite ligne d'interrupteurs tout en bas de la page, pas une carte.
-- **Bouton « Je viens de recevoir ce jeton »** : dans le contenu de la page, pas fixé à l'écran ; une fois sous « Détenu par … », une fois tout en bas de la page. Visible uniquement après un scan ou une saisie de l'identifiant (voir 5.4). Même chose pour « Lancer la chaîne » sur un jeton neuf.
+- **Bouton « Je viens de recevoir ce jeton »** : dans le contenu de la page, pas fixé à l'écran ; une fois sous « Détenu par … », une fois tout en bas de la page. Visible uniquement après un scan ou une saisie de l'identifiant (voir 5.4). Sur un jeton neuf, la page est courte : « Lancer la chaîne » n'apparaît qu'une fois, en haut.
 - Bouton « Signaler » sur chaque récit.
 
 #### Une seule page, des blocs selon l'état
@@ -660,7 +660,7 @@ La page jeton est **un écran unique** : la structure reste la même, seuls cert
 | --- | --- | --- | --- | --- |
 | Pastille identifiant | ✓ | ✓ | ✓ | ✓ |
 | Résumé (chiffres, détenteur) | « Ce jeton n'a pas encore voyagé » | ✓ | « Entre tes mains » | ✓ |
-| Bouton principal (en haut et tout en bas) | Lancer la chaîne | Je viens de recevoir ce jeton | aucun | aucun |
+| Bouton principal (en haut, et tout en bas après un scan) | Lancer la chaîne | Je viens de recevoir ce jeton | aucun | aucun |
 | Bandeau « consultation ponctuelle » | | ✓ | | |
 | Rappel « À ton tour : fais une bonne action et donne-lui ce jeton » | | | ✓ | |
 | Alertes push / email | | | ✓ | ✓ |
