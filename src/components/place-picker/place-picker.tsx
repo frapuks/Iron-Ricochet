@@ -156,8 +156,10 @@ export function PlacePicker({
   useEffect(() => {
     const el = mapEl.current;
     if (!el) return;
-    const map = L.map(el, { zoomControl: true, attributionControl: true }).setView(FRANCE, FRANCE_ZOOM);
+    const map = L.map(el, { zoomControl: false, attributionControl: true }).setView(FRANCE, FRANCE_ZOOM);
     map.attributionControl.setPrefix(false);
+    // Leaflet's own control is named in English; its buttons also get a full tap size (globals.css).
+    L.control.zoom({ zoomInTitle: t("zoomIn"), zoomOutTitle: t("zoomOut") }).addTo(map);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: `© <a href="https://www.openstreetmap.org/copyright">${t("attribution")}</a>`,
       maxZoom: 19,
@@ -186,6 +188,7 @@ export function PlacePicker({
   const markerLat = markerPos?.lat;
   const markerLng = markerPos?.lng;
   const draggable = state.precision === "EXACT";
+  const markerTitle = t("marker");
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -196,6 +199,8 @@ export function PlacePicker({
       draggable,
       icon: markerIcon(),
       keyboard: draggable,
+      // Named for screen readers: when draggable, Leaflet makes it a focusable button.
+      title: markerTitle,
     }).addTo(map);
     if (draggable) {
       marker.on("dragend", () => {
@@ -210,7 +215,7 @@ export function PlacePicker({
     if (!map.getBounds().contains([markerLat, markerLng]) || map.getZoom() < 10) {
       map.setView([markerLat, markerLng], Math.max(map.getZoom(), draggable ? POINT_ZOOM : 11));
     }
-  }, [markerLat, markerLng, draggable]);
+  }, [markerLat, markerLng, draggable, markerTitle]);
 
   const message =
     state.status === "locating" || relocating
@@ -255,7 +260,7 @@ export function PlacePicker({
           ref={mapEl}
           role="application"
           aria-label={state.precision === "EXACT" ? t("mapAriaExact") : t("mapAriaCity")}
-          className="h-[180px] w-full bg-sand"
+          className="place-picker-map h-[180px] w-full bg-sand"
         />
         {canLocate && (
           <button

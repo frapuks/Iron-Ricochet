@@ -501,6 +501,9 @@
   },
   "place": {
     "title": "Où ?",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "marker": "Lieu choisi",
     "groupLabel": "Précision du lieu",
     "exact": "Point précis",
     "city": "Ville seulement",

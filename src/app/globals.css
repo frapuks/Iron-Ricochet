@@ -86,6 +86,14 @@ body {
   color: var(--foreground);
 }
 
+/* The place picker's zoom buttons: a full tap size on a phone. */
+.place-picker-map .leaflet-control-zoom.leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 22px;
+}
+
 /* Dark theme: darken the OpenStreetMap tiles so the maps do not glare. */
 @media (prefers-color-scheme: dark) {
   :root:not(.light) .leaflet-tile-pane {
