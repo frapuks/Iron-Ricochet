@@ -95,7 +95,7 @@ export function DecisionButtons({
           <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
-              className="bg-error text-white hover:bg-error/90"
+              variant="danger"
               disabled={pending}
               onClick={() => decide(confirming, note.trim())}
             >

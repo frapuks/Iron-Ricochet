@@ -47,7 +47,7 @@ export function DeleteUser({ userId }: { userId: string }) {
             />
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" className="bg-error text-white hover:bg-error/90" disabled={pending} onClick={confirm}>
+            <Button size="sm" variant="danger" disabled={pending} onClick={confirm}>
               {t("confirm", { action: t("DELETE_ACCOUNT") })}
             </Button>
             <Button variant="ghost" size="sm" disabled={pending} onClick={() => setConfirming(false)}>

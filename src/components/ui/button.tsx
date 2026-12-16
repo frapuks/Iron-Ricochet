@@ -11,6 +11,7 @@ const buttonVariants = cva(
         primary: "bg-primary text-white hover:bg-primary/90",
         soft: "bg-soft text-primary hover:bg-soft/70",
         ghost: "bg-transparent text-primary hover:bg-soft",
+        danger: "bg-error text-white hover:bg-error/90",
       },
       size: {
         lg: "h-14 px-8 text-base",

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { SubmitHint } from "@/components/submit-hint";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { deleteAccountMissing } from "@/lib/auth-hint";
@@ -80,13 +81,14 @@ export function DeleteAccount() {
               {t(`errors.${error}`)}
             </p>
           )}
-          <button
+          <Button
             type="submit"
+            variant="danger"
             disabled={!parsed.success || pending}
-            className="h-[52px] cursor-pointer rounded-full bg-error text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-auto min-h-[52px] py-3 text-[15px] whitespace-normal"
           >
             {t("deleteSubmit")}
-          </button>
+          </Button>
           <SubmitHint>{missing.length > 0 ? t("deleteHint", { items }) : null}</SubmitHint>
         </form>
       )}
