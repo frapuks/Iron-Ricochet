@@ -419,8 +419,7 @@
     "adminLink": "Modérer ce jeton"
   },
   "lookup": {
-    "label": "J'ai un jeton",
-    "placeholder": "4F7K-2QXM-H8TB",
+    "label": "J'ai reçu un jeton",
     "submit": "Voir le jeton",
     "hint": "Saisis les 12 caractères de l'identifiant.",
     "malformed": "Cet identifiant n'est pas valide. Il compte 12 caractères.",

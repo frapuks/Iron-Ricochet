@@ -419,8 +419,7 @@
     "adminLink": "Moderate this token"
   },
   "lookup": {
-    "label": "I have a token",
-    "placeholder": "4F7K-2QXM-H8TB",
+    "label": "I received a token",
     "submit": "See the token",
     "hint": "Enter the 12 characters of the code.",
     "malformed": "This code is not valid. It has 12 characters.",

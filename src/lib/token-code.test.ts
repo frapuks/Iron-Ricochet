@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  codeBoxesValue,
   generateTokenCode,
   normalizeTokenCode,
   parseScannedText,
@@ -67,5 +68,24 @@ describe("parseScannedText", () => {
     ["ftp://x/j/4F7K-2QXM-H8TB", null],
   ])("parseScannedText(%j) = %j", (i, o) => {
     expect(parseScannedText(i)).toBe(o);
+  });
+});
+
+describe("codeBoxesValue", () => {
+  it("keeps up to 12 uppercase characters, without dashes or spaces", () => {
+    expect(codeBoxesValue("4f7k-2q")).toBe("4F7K2Q");
+    expect(codeBoxesValue("4f7k 2qxm h8tb 99")).toBe("4F7K2QXMH8TB");
+  });
+
+  it("keeps characters outside the alphabet, so the hint can say the code is not valid yet", () => {
+    expect(codeBoxesValue("o0i1")).toBe("O0I1");
+  });
+
+  it("drops non-ASCII letters", () => {
+    expect(codeBoxesValue("é4F")).toBe("4F");
+  });
+
+  it("takes the code of a pasted token link", () => {
+    expect(codeBoxesValue("https://ricochet.example/j/4f7k-2qxm-h8tb")).toBe("4F7K2QXMH8TB");
   });
 });
