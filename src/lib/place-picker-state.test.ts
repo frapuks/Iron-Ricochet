@@ -93,6 +93,18 @@ describe("placePickerReducer", () => {
     expect(s.point).toEqual({ lat: 48.58, lng: 7.75 });
   });
 
+  it("the « Ma position » button replaces a chosen point, even in city mode", () => {
+    const s = run([
+      { type: "searchPicked", place: strasbourg },
+      { type: "precisionToggled", precision: "CITY" },
+      { type: "relocated", point: { lat: 1, lng: 2 } },
+    ]);
+    expect(s).toMatchObject({ point: { lat: 1, lng: 2 }, city: null, status: "resolving" });
+    expect(placeValue(s)).toBeNull();
+    const done = reduce(s, { type: "reverseOk", city: { label: "Colmar", lat: 48.08, lng: 7.36 } });
+    expect(placeValue(done)).toEqual({ precision: "CITY", lat: 48.08, lng: 7.36, locationLabel: "Colmar" });
+  });
+
   it("a late geolocation failure does not reopen manual after a pick", () => {
     const s = run([{ type: "searchPicked", place: strasbourg }, { type: "geolocationFailed" }]);
     expect(s.status).toBe("ready");

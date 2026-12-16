@@ -510,7 +510,9 @@
     "searchPlaceholder": "Ville ou lieu",
     "searching": "Recherche…",
     "noResults": "Aucun résultat.",
-    "results": "Résultats"
+    "results": "Résultats",
+    "locate": "Ma position",
+    "locateFailed": "On n’a pas pu trouver ta position. Vérifie que la localisation est autorisée, ou cherche une ville."
   },
   "thanks": {
     "title": "Merci ! Ce jeton est à toi.",

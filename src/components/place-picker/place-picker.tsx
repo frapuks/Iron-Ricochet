@@ -53,6 +53,9 @@ export function PlacePicker({
   const t = useTranslations("place");
   const typedLabelId = useId();
   const [state, dispatch] = useReducer(placePickerReducer, null, () => initialPlacePickerState(value, savedState));
+  const canLocate = typeof navigator !== "undefined" && "geolocation" in navigator;
+  const [relocating, setRelocating] = useState(false);
+  const [relocateFailed, setRelocateFailed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(
     () => (typeof navigator !== "undefined" && !("geolocation" in navigator)) || state.status === "manual",
   );
@@ -103,6 +106,25 @@ export function PlacePicker({
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
   }, []);
+
+  function relocate() {
+    setRelocating(true);
+    setRelocateFailed(false);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setRelocating(false);
+        const point = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        immediateReverse.current = true;
+        dispatch({ type: "relocated", point });
+        mapRef.current?.setView([point.lat, point.lng], Math.max(mapRef.current.getZoom(), POINT_ZOOM));
+      },
+      () => {
+        setRelocating(false);
+        setRelocateFailed(true);
+      },
+      { timeout: 10_000, maximumAge: 0 },
+    );
+  }
 
   // Reverse lookup, debounced after moves, aborted when stale.
   const resolvingPoint = state.status === "resolving" ? state.point : null;
@@ -187,8 +209,10 @@ export function PlacePicker({
   }, [markerLat, markerLng, draggable]);
 
   const message =
-    state.status === "locating"
+    state.status === "locating" || relocating
       ? t("locating")
+      : relocateFailed
+        ? t("locateFailed")
       : state.status === "resolving"
         ? t("resolving")
         : state.status === "noCity"
@@ -196,7 +220,7 @@ export function PlacePicker({
           : state.status === "error"
             ? t("error")
             : null;
-  const isProblem = state.status === "noCity" || state.status === "error";
+  const isProblem = state.status === "noCity" || state.status === "error" || (relocateFailed && !relocating);
 
   const segment = (precision: Precision, label: string) => {
     const active = state.precision === precision;
@@ -222,13 +246,27 @@ export function PlacePicker({
         {segment("EXACT", t("exact"))}
         {segment("CITY", t("city"))}
       </div>
-      <div className="isolate overflow-hidden rounded-[20px] border border-[#EFE2DC]">
+      <div className="relative isolate overflow-hidden rounded-[20px] border border-[#EFE2DC]">
         <div
           ref={mapEl}
           role="application"
           aria-label={state.precision === "EXACT" ? t("mapAriaExact") : t("mapAriaCity")}
           className="h-[180px] w-full bg-[#F0E6E1]"
         />
+        {canLocate && (
+          <button
+            type="button"
+            onClick={relocate}
+            disabled={relocating}
+            className="absolute top-2.5 right-2.5 z-[1000] flex h-11 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-primary shadow-[0_1px_6px_rgba(31,27,24,0.25)] outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+            </svg>
+            {t("locate")}
+          </button>
+        )}
       </div>
       <p role="status" aria-live="polite" className={message ? cn("text-sm leading-5", isProblem ? "text-error" : "text-ink-muted") : "sr-only"}>
         {message}

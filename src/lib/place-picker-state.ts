@@ -20,6 +20,8 @@ export type PlacePickerState = {
 
 export type PlacePickerAction =
   | { type: "geolocated"; point: LatLng }
+  /** The « Ma position » button: unlike a late `geolocated`, it replaces any point or city, in both modes. */
+  | { type: "relocated"; point: LatLng }
   | { type: "geolocationFailed" }
   | { type: "moved"; point: LatLng }
   | { type: "reverseOk"; city: Place }
@@ -61,6 +63,8 @@ export function placePickerReducer(state: PlacePickerState, action: PlacePickerA
     case "geolocated":
       // A point or city already chosen (by hand, search or restore) wins over a late answer.
       if (state.point || state.city) return state;
+      return { ...state, point: action.point, city: null, status: "resolving" };
+    case "relocated":
       return { ...state, point: action.point, city: null, status: "resolving" };
     case "geolocationFailed":
       return state.status === "locating" ? { ...state, status: "manual" } : state;

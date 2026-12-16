@@ -510,7 +510,9 @@
     "searchPlaceholder": "City or place",
     "searching": "Searching…",
     "noResults": "No results.",
-    "results": "Results"
+    "results": "Results",
+    "locate": "My location",
+    "locateFailed": "We couldn’t find your location. Check that location access is allowed, or search for a city."
   },
   "thanks": {
     "title": "Thank you! This token is yours.",
