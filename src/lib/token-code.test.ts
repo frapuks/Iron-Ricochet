@@ -77,7 +77,7 @@ describe("codeBoxesValue", () => {
     expect(codeBoxesValue("4f7k 2qxm h8tb 99")).toBe("4F7K2QXMH8TB");
   });
 
-  it("keeps characters outside the alphabet, so the hint can say the code is not valid yet", () => {
+  it("keeps characters outside the alphabet: such a code is sent and finds no token", () => {
     expect(codeBoxesValue("o0i1")).toBe("O0I1");
   });
 

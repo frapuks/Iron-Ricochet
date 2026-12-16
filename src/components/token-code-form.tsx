@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { lookupToken, type LookupState } from "@/app/lookup/actions";
 import { SubmitHint } from "@/components/submit-hint";
 import { Button } from "@/components/ui/button";
-import { codeBoxesValue, normalizeTokenCode } from "@/lib/token-code";
+import { codeBoxesValue } from "@/lib/token-code";
 
 const INITIAL: LookupState = {};
 
@@ -14,11 +14,11 @@ export function TokenCodeForm({ id = "code", className }: { id?: string; classNa
   const format = useFormatter();
   const [state, action, pending] = useActionState(lookupToken, INITIAL);
   const [value, setValue] = useState("");
-  const complete = normalizeTokenCode(value) !== null;
+  // Any 12 characters can be sent: one that no code holds only finds no token.
+  const complete = value.length === 12;
 
   let error: string | null = null;
-  if (state.error === "malformed") error = t("malformed");
-  else if (state.error === "notFound") error = t("notFound");
+  if (state.error === "notFound") error = t("notFound");
   else if (state.error === "blocked" && state.until) {
     const time = format.dateTime(new Date(state.until), {
       hour: "2-digit",

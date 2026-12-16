@@ -5,7 +5,7 @@ import { getDeviceId } from "@/lib/device";
 import { lookupTokenCode } from "@/server/lookup";
 
 export type LookupState = {
-  error?: "malformed" | "notFound" | "blocked";
+  error?: "notFound" | "blocked";
   /** ISO date of the unblock time, when blocked. */
   until?: string;
 };
@@ -17,5 +17,6 @@ export async function lookupToken(_prev: LookupState, formData: FormData): Promi
   const result = await lookupTokenCode(value, deviceId);
   if (result.ok) redirect(`/j/${result.code}?scan=1`);
   if (result.reason === "blocked") return { error: "blocked", until: result.until.toISOString() };
-  return { error: result.reason };
+  // 12 characters that no code can hold (0, O, 1, I, L...) simply match no token.
+  return { error: "notFound" };
 }

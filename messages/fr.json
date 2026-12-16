@@ -422,7 +422,6 @@
     "label": "J'ai reçu un jeton",
     "submit": "Voir le jeton",
     "hint": "Saisis les 12 caractères de l'identifiant.",
-    "malformed": "Cet identifiant n'est pas valide. Il compte 12 caractères.",
     "notFound": "Aucun jeton ne porte cet identifiant.",
     "blocked": "Trop d'essais. Réessaie à {time}."
   },

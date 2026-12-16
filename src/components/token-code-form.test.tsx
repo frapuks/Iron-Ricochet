@@ -36,6 +36,12 @@ describe("TokenCodeForm", () => {
     expect(screen.getByRole("button", { name: "Voir le jeton" })).toBeEnabled();
   });
 
+  it("lets 12 characters be sent even when no code can hold them", async () => {
+    renderForm();
+    await userEvent.setup().type(screen.getByLabelText("J'ai reçu un jeton"), "OOOO-1111-IIII");
+    expect(screen.getByRole("button", { name: "Voir le jeton" })).toBeEnabled();
+  });
+
   it("empties the last box on backspace", async () => {
     const { container } = renderForm();
     await userEvent.setup().type(screen.getByLabelText("J'ai reçu un jeton"), "4F7{Backspace}");

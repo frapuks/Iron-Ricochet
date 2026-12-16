@@ -422,7 +422,6 @@
     "label": "I received a token",
     "submit": "See the token",
     "hint": "Enter the 12 characters of the code.",
-    "malformed": "This code is not valid. It has 12 characters.",
     "notFound": "No token has this code.",
     "blocked": "Too many attempts. Try again at {time}."
   },

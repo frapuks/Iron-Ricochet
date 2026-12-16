@@ -62,7 +62,7 @@ Conséquences directes sur la conception :
 
 - Chaque jeton a un identifiant unique de **12 caractères, en 3 blocs de 4 séparés par un tiret** (ex. `4F7K-2QXM-H8TB`).
 - Les caractères sont tirés au hasard, sans caractères ambigus (`0/O`, `1/I/L`) : il est impossible de deviner un identifiant valide.
-- À la saisie, les tirets et les majuscules sont facultatifs : `4f7k2qxmh8tb` est accepté. Le champ montre 3 groupes de 4 cases séparés par des tirets, comme un code de vérification : chaque caractère tapé remplit la case suivante, en majuscule ; coller l'identifiant ou le lien du jeton remplit toutes les cases.
+- À la saisie, les tirets et les majuscules sont facultatifs : `4f7k2qxmh8tb` est accepté. Le champ montre 3 groupes de 4 cases séparés par des tirets, comme un code de vérification : chaque caractère tapé remplit la case suivante, en majuscule ; coller l'identifiant ou le lien du jeton remplit toutes les cases. Le bouton s'active dès que les 12 cases sont remplies, même avec un caractère qui n'existe pas dans les identifiants : la recherche répond alors « Aucun jeton ne porte cet identifiant », pour que le site ne paraisse pas bloqué.
 - **Limite de tentatives** : 10 identifiants introuvables par heure et par appareil. Au-delà, la saisie est bloquée jusqu'à l'heure suivante.
 - Pas de code caché : **scanner le QR code ou saisir l'identifiant suffit** pour consulter et réclamer le jeton.
 - **V1** : seuls les jetons fabriqués par l'équipe existent. Ils sont créés en lots depuis l'interface admin.

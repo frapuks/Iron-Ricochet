@@ -8,17 +8,18 @@ test("typing a messy code on the home page opens the token", async ({ page }) =>
   await expect(page).toHaveURL(`/j/${VOYAGE_CODE}?scan=1`);
 });
 
-test("submit stays disabled until 12 valid characters are typed", async ({ page }) => {
+test("submit stays disabled until 12 characters are typed, even ones no code holds", async ({ page }) => {
   await page.goto("/");
   const field = page.getByLabel("J'ai reçu un jeton");
   const button = page.getByRole("button", { name: "Voir le jeton" });
   await field.fill("E2EA-VYGE-333");
   await expect(button).toBeDisabled();
   await expect(page.getByText("Saisis les 12 caractères de l'identifiant.")).toBeVisible();
+  // « 0 » is never in a code: the search runs and finds nothing.
   await field.fill("E2EA-VYGE-3330");
-  await expect(button).toBeDisabled();
-  await field.fill("E2EA-VYGE-3333");
   await expect(button).toBeEnabled();
+  await button.click();
+  await expect(page.locator("#home-code-error")).toHaveText("Aucun jeton ne porte cet identifiant.");
 });
 
 test("unknown code shows an error and keeps the typed value", async ({ page }) => {
