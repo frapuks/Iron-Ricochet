@@ -79,7 +79,8 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
           >
             <TokenSummary summary={view.summary} showHolder={state === "scan" || state === "ancien" || state === "admin"} />
             {state === "scan" && <ClaimCta code={view.code} kind="receive" />}
-            {state === "admin" && <AdminLink code={view.code} />}
+            {/* Also for an admin who held this token, and who then sees it as a holder. */}
+            {admin && <AdminLink code={view.code} />}
           </TokenHeader>
           {state === "scan" && (
             <div className="flex gap-3 rounded-[20px] bg-soft p-4">

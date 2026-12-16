@@ -7,7 +7,7 @@
  */
 :root {
   color-scheme: light dark;
-  /* Height of the fixed bottom nav (without the safe area); the claim bar sits right above it. */
+  /* Height of the fixed bottom nav (without the safe area). */
   --nav-h: 75.5px;
   --background: light-dark(#fff8f5, #1a1412);
   --foreground: light-dark(#1f1b18, #f0e4df);

@@ -132,7 +132,7 @@ export function ClaimFlow({
               setWantsAccount(false);
               setStep(2);
             }}
-            className="flex flex-col gap-3 rounded-[28px] border border-line bg-white p-[22px] shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]"
+            className="flex flex-col gap-3 rounded-[28px] border border-card-line bg-white p-[22px] shadow-[0_4px_20px_-2px_rgba(84,62,45,0.06)]"
           >
             <Label htmlFor="pseudonym" className="text-[15px]">
               {t("pseudonymLabel")}
