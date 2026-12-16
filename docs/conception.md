@@ -823,10 +823,6 @@ Profil
 Réglages
  Langue  (•) Français  ( ) English
 
-Mes récits
- Liste de tous mes récits
- [ Modifier ] [ Supprimer ] sur chacun
-
 Notifications
  🔔 Push sur cet appareil  [ Activer ]
  (réglage jeton par jeton dans « Mes jetons »)
@@ -840,6 +836,7 @@ Mes données
 
 - **Pseudo** : modifiable, le nouveau pseudo s'affiche sur tous mes passages, anciens compris.
 - **Email** : modifiable, avec un lien de confirmation envoyé à la nouvelle adresse.
+- **Pas de liste « Mes récits »** : on retrouve ses récits sur la page de chaque jeton, avec « Modifier mon récit ». L'écran de modification propose aussi, en bas et après confirmation, « Supprimer ce récit ».
 - **Télécharger mes données** : export de mes informations et récits (droit à la portabilité, RGPD).
 
 ### 14.8 Signaler (fenêtre)

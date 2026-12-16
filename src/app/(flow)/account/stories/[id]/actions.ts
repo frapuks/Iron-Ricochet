@@ -31,6 +31,6 @@ export async function deleteStoryAction(storyId: string): Promise<{ ok: boolean 
   const user = await getCurrentUser();
   if (!user) return { ok: false };
   const result = await deleteStory(storyId, user.id);
-  if (result.ok) revalidatePath("/account");
+  if (result.ok) revalidatePath("/j/[code]", "page");
   return { ok: result.ok };
 }

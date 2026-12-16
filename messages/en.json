@@ -93,15 +93,6 @@
     "resend": "Resend the link",
     "resent": "Link sent.",
     "passwordChanged": "Password changed.",
-    "stories": "My stories",
-    "noStories": "You haven't written a story yet.",
-    "storyHidden": "This story has been hidden by moderation.",
-    "edit": "Edit",
-    "delete": "Delete",
-    "deleteConfirm": "Delete this story?",
-    "deleteYes": "Yes, delete",
-    "cancel": "Cancel",
-    "deleteFailed": "The story could not be deleted.",
     "data": "My data",
     "download": "Download my data",
     "back": "Back",
@@ -696,7 +687,12 @@
       "invalid": "Write between 3 and 1000 characters.",
       "notFound": "This story could not be found.",
       "notAuthor": "You can only edit your own stories."
-    }
+    },
+    "delete": "Delete this story",
+    "deleteConfirm": "Delete this story?",
+    "deleteYes": "Yes, delete",
+    "cancel": "Cancel",
+    "deleteFailed": "The story could not be deleted."
   },
   "report": {
     "title": "Report this content",

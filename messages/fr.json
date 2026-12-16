@@ -93,15 +93,6 @@
     "resend": "Renvoyer le lien",
     "resent": "Lien envoyé.",
     "passwordChanged": "Mot de passe changé.",
-    "stories": "Mes récits",
-    "noStories": "Tu n'as pas encore écrit de récit.",
-    "storyHidden": "Ce récit a été masqué par la modération.",
-    "edit": "Modifier",
-    "delete": "Supprimer",
-    "deleteConfirm": "Supprimer ce récit ?",
-    "deleteYes": "Oui, supprimer",
-    "cancel": "Annuler",
-    "deleteFailed": "Le récit n'a pas pu être supprimé.",
     "data": "Mes données",
     "download": "Télécharger mes données",
     "back": "Retour",
@@ -696,7 +687,12 @@
       "invalid": "Écris entre 3 et 1000 caractères.",
       "notFound": "Ce récit est introuvable.",
       "notAuthor": "Tu ne peux modifier que tes propres récits."
-    }
+    },
+    "delete": "Supprimer ce récit",
+    "deleteConfirm": "Supprimer ce récit ?",
+    "deleteYes": "Oui, supprimer",
+    "cancel": "Annuler",
+    "deleteFailed": "Le récit n’a pas pu être supprimé."
   },
   "report": {
     "title": "Signaler ce contenu",

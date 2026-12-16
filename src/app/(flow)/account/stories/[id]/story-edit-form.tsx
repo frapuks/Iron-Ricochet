@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -11,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { STORY_MAX, storyTextSchema } from "@/lib/story-input";
-import { editStoryAction, type StoryEditError } from "./actions";
+import { deleteStoryAction, editStoryAction, type StoryEditError } from "./actions";
 
 const schema = z.object({ text: storyTextSchema });
 type Values = z.input<typeof schema>;
@@ -88,7 +89,50 @@ export function StoryEditForm({
             <SubmitHint>{isValid ? null : t("hint")}</SubmitHint>
           </div>
         </form>
+        <DeleteStory storyId={storyId} next={next} />
       </main>
     </>
+  );
+}
+
+const textButton = "h-11 rounded-full px-3 text-sm font-semibold";
+
+/** Deleting is out of the way, under the form, and asks once more before it happens. */
+function DeleteStory({ storyId, next }: { storyId: string; next: string }) {
+  const t = useTranslations("storyEdit");
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [pending, startTransition] = useTransition();
+  return (
+    <div className="mt-8 flex flex-col items-center gap-1 border-t border-card-line pt-4">
+      {confirming ? (
+        <div className="flex flex-wrap items-center justify-center gap-1">
+          <span className="mr-2 text-sm font-semibold">{t("deleteConfirm")}</span>
+          <button type="button" className={`${textButton} text-ink`} onClick={() => setConfirming(false)} disabled={pending}>
+            {t("cancel")}
+          </button>
+          <button
+            type="button"
+            className={`${textButton} text-error`}
+            disabled={pending}
+            onClick={() =>
+              startTransition(async () => {
+                const res = await deleteStoryAction(storyId);
+                if (res.ok) router.push(next);
+                else setFailed(true);
+              })
+            }
+          >
+            {t("deleteYes")}
+          </button>
+        </div>
+      ) : (
+        <button type="button" className={`${textButton} text-error`} onClick={() => setConfirming(true)}>
+          {t("delete")}
+        </button>
+      )}
+      {failed && <p role="alert" className="text-sm font-semibold text-error">{t("deleteFailed")}</p>}
+    </div>
   );
 }

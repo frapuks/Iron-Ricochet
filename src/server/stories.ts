@@ -3,18 +3,6 @@ import { db } from "@/lib/db";
 export type StoryRole = "ORIGIN" | "RECEIVER" | "GIVER";
 type Failure = { ok: false; reason: "notFound" | "notAuthor" };
 
-export type MyStory = {
-  id: string;
-  code: string;
-  /** YYYY-MM-DD */
-  date: string;
-  locationLabel: string;
-  role: StoryRole;
-  text: string;
-  hidden: boolean;
-  editedAt: Date | null;
-};
-
 const passageSelect = { date: true, locationLabel: true, token: { select: { code: true } } } as const;
 
 /** Saves a new text for the account's own story, keeping the previous text as a version. `hidden` is never touched. */
@@ -75,30 +63,4 @@ export async function getEditableStory(
     locationLabel: story.passage.locationLabel,
     hidden: story.hidden,
   };
-}
-
-/** The account's stories, newest passage first. */
-export async function listMyStories(userId: string): Promise<MyStory[]> {
-  const stories = await db.story.findMany({
-    where: { author: { userId } },
-    orderBy: [{ passage: { date: "desc" } }, { createdAt: "desc" }],
-    select: {
-      id: true,
-      authorRole: true,
-      text: true,
-      hidden: true,
-      editedAt: true,
-      passage: { select: passageSelect },
-    },
-  });
-  return stories.map((s) => ({
-    id: s.id,
-    code: s.passage.token.code,
-    date: s.passage.date.toISOString().slice(0, 10),
-    locationLabel: s.passage.locationLabel,
-    role: s.authorRole,
-    text: s.text,
-    hidden: s.hidden,
-    editedAt: s.editedAt,
-  }));
 }

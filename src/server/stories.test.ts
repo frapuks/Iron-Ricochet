@@ -2,7 +2,7 @@ import "dotenv/config";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { generateTokenCode } from "@/lib/token-code";
-import { deleteStory, editStory, getEditableStory, listMyStories } from "./stories";
+import { deleteStory, editStory, getEditableStory } from "./stories";
 
 const run = Boolean(process.env.DATABASE_URL);
 
@@ -129,14 +129,4 @@ describe.skipIf(!run)("stories", () => {
     expect(row.versions.map((v) => v.text)).toContain("original");
   });
 
-  it("lists only the user's stories, newest passage first", async () => {
-    const lonely = await mkUser("l");
-    const old = await mkStory(code1, lonely, "2026-03-01", "old");
-    const recent = await mkStory(code2, lonely, "2026-04-01", "recent");
-    await mkStory(code2, other, "2026-05-01", "not mine");
-    const list = await listMyStories(lonely);
-    expect(list.map((s) => s.id)).toEqual([recent.id, old.id]);
-    expect(list.map((s) => s.code)).toEqual([code2, code1]);
-    expect(list[0]).toMatchObject({ date: "2026-04-01", role: "ORIGIN", text: "recent", hidden: false, editedAt: null });
-  });
 });

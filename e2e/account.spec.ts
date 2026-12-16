@@ -26,7 +26,6 @@ test("Mon compte shows the masked email, saves the pseudonym and offers the expo
   await expect(page.getByText(`a***@${email.split("@")[1]}`)).toBeVisible();
   await expect(page.getByText(email)).toHaveCount(0);
   await expect(page.getByText("Adresse non confirmée.")).toBeVisible();
-  await expect(page.getByText("Tu n'as pas encore écrit de récit.")).toBeVisible();
 
   await expect(page.getByLabel("Pseudo")).toHaveValue(email.split("@")[0]);
   await expect(page.getByRole("button", { name: "Enregistrer" })).toHaveCount(0);
