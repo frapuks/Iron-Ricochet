@@ -9,7 +9,8 @@ import { ClaimFlow } from "./claim-flow";
 /** Testing Library folds the label's non-breaking spaces into plain ones: match it the same way. */
 const label = (text: string) => text.replace(/\u00a0/g, " ");
 
-vi.mock("./actions", () => ({ claimAction: vi.fn() }));
+const claimAction = vi.hoisted(() => vi.fn());
+vi.mock("./actions", () => ({ claimAction }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/components/place-picker/place-picker-lazy", () => ({
   PlacePickerLazy: ({ onChange }: { onChange: (v: PlaceValue | null) => void }) => (
@@ -69,5 +70,20 @@ describe("ClaimFlow step 2", () => {
     await user.type(screen.getByLabelText(label(fr.claim.questionPassage)), "Merci pour tout");
     await user.click(screen.getByRole("button", { name: "stub-pick-place" }));
     expect(screen.getByRole("button", { name: fr.claim.submit })).toBeEnabled();
+  });
+
+  it("sends an account whose session ended back to the pseudonym step, empty", async () => {
+    claimAction.mockResolvedValue({ error: "ageRequired" });
+    render(
+      <NextIntlClientProvider locale="fr" messages={fr} timeZone="Europe/Paris">
+        <ClaimFlow code="4F7K-2QXM-H8TB" mode="passage" today="2026-12-14" minDate={null} knownPseudonym={null} accountPseudonym="Pseudo masqué" />
+      </NextIntlClientProvider>,
+    );
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(label(fr.claim.questionPassage)), "Merci pour tout");
+    await user.click(screen.getByRole("button", { name: "stub-pick-place" }));
+    await user.click(screen.getByRole("button", { name: fr.claim.submit }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Ta session a pris fin");
+    expect(screen.getByLabelText(label(fr.claim.pseudonymLabel))).toHaveValue("");
   });
 });

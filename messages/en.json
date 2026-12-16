@@ -483,7 +483,7 @@
       "notFound": "This token can't be found.",
       "invalid": "Some information is not valid. Check the form.",
       "busy": "This token is in high demand right now. Try again in a moment.",
-      "ageRequired": "Your session ended: confirm your age to continue."
+      "ageRequired": "Your session ended: choose a nickname and confirm your age to continue."
     },
     "errors": {
       "textTooShort": "Write at least 3 characters.",

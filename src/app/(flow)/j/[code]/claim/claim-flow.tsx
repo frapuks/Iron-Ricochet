@@ -113,8 +113,13 @@ export function ClaimFlow({
       const res = await claimAction(code, data, { wantsAccount });
       // On success the action redirects, so a returned value is always an error.
       if (res) setServerError(res.error);
-      // The session ended meanwhile: reload the page as a visitor, with the age box to tick.
-      if (res?.error === "ageRequired") router.refresh();
+      // The session ended meanwhile: reload the page as a visitor, who chooses a pseudonym (the
+      // account's one may be the masked label) and then ticks the age box.
+      if (res?.error === "ageRequired") {
+        setValue("pseudonym", "", { shouldValidate: true });
+        setStep(1);
+        router.refresh();
+      }
     });
   });
 
@@ -129,6 +134,11 @@ export function ClaimFlow({
               {origin ? t("titleOrigin1") : t("titlePassage1")}
             </h1>
             <p className="text-base leading-[25px] text-ink-muted">{t("subtitle1")}</p>
+            {serverError === "ageRequired" && (
+              <p role="alert" className="text-sm font-semibold text-error">
+                {t("serverErrors.ageRequired")}
+              </p>
+            )}
           </div>
           <form
             onSubmit={(e) => {

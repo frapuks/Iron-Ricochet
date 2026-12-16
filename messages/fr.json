@@ -483,7 +483,7 @@
       "notFound": "Ce jeton est introuvable.",
       "invalid": "Certaines informations ne sont pas valides. Vérifie le formulaire.",
       "busy": "Le jeton est très demandé en ce moment. Réessaie dans un instant.",
-      "ageRequired": "Ta session a pris fin\u00a0: confirme ton âge pour continuer."
+      "ageRequired": "Ta session a pris fin\u00a0: choisis un pseudo et confirme ton âge pour continuer."
     },
     "errors": {
       "textTooShort": "Écris au moins 3 caractères.",
