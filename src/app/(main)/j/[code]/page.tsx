@@ -82,7 +82,8 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
             {/* Also for an admin who held this token, and who then sees it as a holder. */}
             {admin && <AdminLink code={view.code} />}
           </TokenHeader>
-          {state === "scan" && (
+          {/* A former holder keeps access to the journey: for them the visit is not one-time. */}
+          {state === "scan" && !viewer.isFormerHolder && (
             <div className="flex gap-3 rounded-[20px] bg-soft p-4">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="mt-0.5 shrink-0 stroke-primary">
                 <circle cx="12" cy="12" r="9" />
