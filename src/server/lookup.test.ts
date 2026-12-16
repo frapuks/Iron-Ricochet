@@ -50,4 +50,10 @@ describe.skipIf(!run)("lookupTokenCode", () => {
     const valid = await lookupTokenCode(existing, device);
     expect(valid).toMatchObject({ ok: false, reason: "blocked" });
   });
+
+  it("tells a blocked device it is blocked, even for a code no token can hold", async () => {
+    const device = newDevice();
+    for (let i = 1; i <= LOOKUP_LIMIT; i++) await lookupTokenCode(unknown(i), device);
+    expect(await lookupTokenCode("0000-0000-0000", device)).toMatchObject({ ok: false, reason: "blocked" });
+  });
 });

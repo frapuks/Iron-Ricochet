@@ -8,13 +8,16 @@ export type LookupResult =
   | { ok: false; reason: "notFound" }
   | { ok: false; reason: "blocked"; until: Date };
 
-/** Order matters: malformed (no DB, not counted) -> blocked -> exists -> record the failure. */
+/**
+ * Order matters: blocked -> malformed (not counted: no code can match it) -> exists -> record the
+ * failure. A blocked device is told so whatever it types.
+ */
 export async function lookupTokenCode(input: string, deviceId: string): Promise<LookupResult> {
-  const code = normalizeTokenCode(input);
-  if (!code) return { ok: false, reason: "malformed" };
-
   const block = await getLookupBlock(deviceId);
   if (block.blocked) return { ok: false, reason: "blocked", until: block.until };
+
+  const code = normalizeTokenCode(input);
+  if (!code) return { ok: false, reason: "malformed" };
 
   if (await tokenExists(code)) return { ok: true, code };
 
