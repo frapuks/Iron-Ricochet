@@ -27,7 +27,8 @@ test("Mon compte shows the masked email, saves the pseudonym and offers the expo
   await expect(page.getByText(email)).toHaveCount(0);
   await expect(page.getByText("Adresse non confirmée.")).toBeVisible();
 
-  await expect(page.getByLabel("Pseudo")).toHaveValue(email.split("@")[0]);
+  // The first word of the email, with a capital letter: « acct-… » gives « Acct ».
+  await expect(page.getByLabel("Pseudo")).toHaveValue("Acct");
   await expect(page.getByRole("button", { name: "Enregistrer" })).toHaveCount(0);
   await page.getByLabel("Pseudo").fill("Alice B");
   await page.getByRole("button", { name: "Enregistrer" }).click();

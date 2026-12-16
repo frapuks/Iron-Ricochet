@@ -903,7 +903,7 @@ Jeton du mois · Novembre 2026
 ### 14.10 Connexion, inscription, mot de passe oublié
 
 - **Connexion** : email, mot de passe, lien « Mot de passe oublié ».
-- **Inscription** : email, mot de passe, case « 15 ans ou plus, ou accord d'un parent », acceptation des CGU. Pas de champ pseudo : le compte prend le début de l'email (avant le @) comme pseudo, modifiable dans « Mon compte ».
+- **Inscription** : email, mot de passe, case « 15 ans ou plus, ou accord d'un parent », acceptation des CGU. Pas de champ pseudo : le compte prend le premier mot de l'email, avec une majuscule (`jean.dupont1985@…` → « Jean »), modifiable dans « Mon compte ». Le reste de l'adresse (nom, chiffres, `+…`) n'est pas repris, pour que le pseudo public ne trahisse pas l'adresse.
 - **Vérification de l'email** : un lien de confirmation est envoyé. Le compte fonctionne tout de suite, mais les emails d'alerte ne partent qu'après confirmation.
 - **Mot de passe oublié** : saisie de l'email, puis lien de réinitialisation valable 1 h. Message affiché, que l'adresse existe ou non : « Si un compte existe pour cette adresse, tu vas recevoir un lien valable 1 heure. » On ne révèle jamais si une adresse est inscrite.
 - Les trois vues sont sur un même écran : onglets « Connexion » / « Créer un compte », et lien « Mot de passe oublié ? ».

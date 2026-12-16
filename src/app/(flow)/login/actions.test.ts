@@ -61,6 +61,6 @@ describe("signupAction", () => {
     h.signUp.mockResolvedValue({ ok: true, userId: "u2" });
     await expect(signupAction(signup, "/tokens")).rejects.toThrow("REDIRECT /tokens");
     expect(h.startSession).toHaveBeenCalledWith("u2");
-    expect(h.signUp).toHaveBeenCalledWith(expect.objectContaining({ pseudonym: "alice", email: "alice@b.fr" }), expect.any(Object));
+    expect(h.signUp).toHaveBeenCalledWith(expect.objectContaining({ pseudonym: "Alice", email: "alice@b.fr" }), expect.any(Object));
   });
 });

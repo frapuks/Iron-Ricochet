@@ -3,15 +3,23 @@ import { pseudonymFromEmail } from "./pseudonym-from-email";
 import { PSEUDONYM_MAX } from "./story-input";
 
 describe("pseudonymFromEmail", () => {
-  it("keeps the part before the @", () => {
-    expect(pseudonymFromEmail("jean.dupont@mail.fr")).toBe("jean.dupont");
-    expect(pseudonymFromEmail("  camille@exemple.org ")).toBe("camille");
+  it("keeps the first word before the @, with a capital letter", () => {
+    expect(pseudonymFromEmail("camille@exemple.org")).toBe("Camille");
+    expect(pseudonymFromEmail("  jean.dupont1985@gmail.com ")).toBe("Jean");
   });
-  it("cuts a long local part to the pseudonym limit", () => {
-    const name = pseudonymFromEmail(`${"a".repeat(60)}@mail.fr`);
-    expect(name).toBe("a".repeat(PSEUDONYM_MAX));
+
+  it("leaves out what could give the address away: last name, digits, +tag", () => {
+    expect(pseudonymFromEmail("marie_curie+ricochet@mail.fr")).toBe("Marie");
+    expect(pseudonymFromEmail("j-dupont@mail.fr")).toBe("J");
+    expect(pseudonymFromEmail("1985lea@mail.fr")).toBe("Lea");
   });
+
+  it("cuts a long word to the pseudonym limit", () => {
+    expect(pseudonymFromEmail(`${"a".repeat(60)}@mail.fr`)).toBe(`A${"a".repeat(PSEUDONYM_MAX - 1)}`);
+  });
+
   it("never returns an empty pseudonym", () => {
     expect(pseudonymFromEmail("@mail.fr")).toBe("Ricochet");
+    expect(pseudonymFromEmail("12345@mail.fr")).toBe("Ricochet");
   });
 });
