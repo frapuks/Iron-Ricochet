@@ -34,6 +34,15 @@ export async function issueEmailToken(
   return raw;
 }
 
+/**
+ * Cancels a pending address change. Called when the password changes: a link asked for by someone
+ * who knew the old password (or who signed up with this address first) must not move the account
+ * to their address afterwards.
+ */
+export async function revokePendingEmailChanges(userId: string): Promise<void> {
+  await db.emailToken.deleteMany({ where: { userId, type: "CHANGE_EMAIL", usedAt: null } });
+}
+
 /** Atomic: of two concurrent calls with the same token, only one succeeds. */
 export async function consumeEmailToken(
   raw: string,

@@ -12,7 +12,7 @@ import {
   recordAuthEvent,
 } from "./auth-throttle";
 import { renderEmail } from "./email-templates";
-import { consumeEmailToken, emailLink, issueEmailToken } from "./email-tokens";
+import { consumeEmailToken, emailLink, issueEmailToken, revokePendingEmailChanges } from "./email-tokens";
 import { describeMailError, sendMail, type MailMessage } from "./mailer";
 import { hashPassword, verifyPassword } from "./password";
 import { deleteUserSessions } from "./sessions";
@@ -171,6 +171,7 @@ export async function changePassword(
   if (check !== "ok") return { ok: false, reason: check };
   await db.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(newPassword) } });
   await deleteUserSessions(userId, sessionId);
+  await revokePendingEmailChanges(userId);
   return { ok: true };
 }
 

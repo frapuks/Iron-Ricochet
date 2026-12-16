@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { generateTokenCode } from "@/lib/token-code";
 import { sendMail } from "./mailer";
 import { hashPassword, verifyPassword } from "./password";
-import { requestPasswordReset, sendVerificationEmail } from "./accounts";
+import { requestPasswordReset, resetPassword, sendVerificationEmail } from "./accounts";
 import {
   buildAccountExport,
   changePassword,
@@ -244,6 +244,34 @@ describe.skipIf(!run)("profile", () => {
       expect(
         await db.emailToken.count({ where: { userId: u.id, type: { in: ["RESET_PASSWORD", "VERIFY_EMAIL"] }, usedAt: null } }),
       ).toBe(0);
+    });
+  });
+
+  describe("a password change cancels a pending address change", () => {
+    it("after changePassword, the confirmation link no longer works", async () => {
+      const u = await mkUser("pc");
+      await requestEmailChange(u.id, email("pc-new"), "old password 1");
+      await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(1));
+      const raw = lastLink();
+      await createSession(u.id);
+      const sess = await db.session.findFirstOrThrow({ where: { userId: u.id } });
+      expect(await changePassword(u.id, sess.id, "old password 1", "brand new pass 1")).toEqual({ ok: true });
+      expect(await confirmEmailChange(raw)).toEqual({ ok: false, reason: "invalid" });
+      expect((await db.user.findUniqueOrThrow({ where: { id: u.id } })).email).toBe(u.email);
+    });
+
+    it("after a reset by email, the confirmation link no longer works", async () => {
+      const u = await mkUser("pr");
+      await requestEmailChange(u.id, email("pr-new"), "old password 1");
+      await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(1));
+      const raw = lastLink();
+      sendMailMock.mockClear();
+      await requestPasswordReset(u.email);
+      await vi.waitFor(() => expect(sendMailMock).toHaveBeenCalledTimes(1));
+      const resetLink = sendMailMock.mock.calls.at(-1)![0].text.match(/\/reset-password\?token=([A-Za-z0-9_-]+)/)![1];
+      expect(await resetPassword(resetLink, "brand new pass 1")).toMatchObject({ ok: true });
+      expect(await confirmEmailChange(raw)).toEqual({ ok: false, reason: "invalid" });
+      expect((await db.user.findUniqueOrThrow({ where: { id: u.id } })).email).toBe(u.email);
     });
   });
 

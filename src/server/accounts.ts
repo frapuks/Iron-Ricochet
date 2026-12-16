@@ -14,7 +14,7 @@ import {
   recordAuthEvent,
 } from "./auth-throttle";
 import { renderEmail } from "./email-templates";
-import { consumeEmailToken, emailLink, issueEmailToken } from "./email-tokens";
+import { consumeEmailToken, emailLink, issueEmailToken, revokePendingEmailChanges } from "./email-tokens";
 import { describeMailError, sendMail } from "./mailer";
 import { hashPassword, verifyPassword } from "./password";
 import { deleteUserSessions } from "./sessions";
@@ -133,6 +133,7 @@ export async function resetPassword(
     select: { email: true, locale: true },
   });
   await deleteUserSessions(consumed.userId);
+  await revokePendingEmailChanges(consumed.userId);
   // The owner proved control of the address: earlier failed logins no longer count against it.
   await clearAuthEvents([`login:e:${user.email}`]);
   return { ok: true, userId: consumed.userId, locale: user.locale };
