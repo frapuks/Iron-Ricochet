@@ -12,7 +12,7 @@ function ArrowIcon() {
 
 type Kind = "start" | "receive";
 
-/** Primary button shown under the header. */
+/** Primary button: under the header, and again at the bottom of the page. */
 export function ClaimCta({ code, kind }: { code: string; kind: Kind }) {
   const t = useTranslations("token.cta");
   return (
@@ -22,20 +22,5 @@ export function ClaimCta({ code, kind }: { code: string; kind: Kind }) {
         <ArrowIcon />
       </Link>
     </Button>
-  );
-}
-
-/**
- * Same action, fixed above the navigation bar while scrolling. The bar's own bottom
- * padding leaves room for the raised Scanner button, which protrudes into it.
- */
-export function ClaimBar({ code, kind }: { code: string; kind: Kind }) {
-  const t = useTranslations("token.cta");
-  return (
-    <div className="fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom))] z-10 mx-auto max-w-[480px] border-t border-sand bg-linen px-5 pt-3 pb-9">
-      <Button asChild size="md" className="w-full text-[15px]">
-        <Link href={`/j/${code}/claim?scan=1`}>{t(kind)}</Link>
-      </Button>
-    </div>
   );
 }

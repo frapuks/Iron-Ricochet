@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { AlertsSection } from "@/components/alerts/alerts-section";
 import { HowItWorks } from "@/components/how-it-works";
 import { BlockedNotice } from "@/components/token/blocked-notice";
-import { ClaimBar, ClaimCta } from "@/components/token/claim-cta";
+import { ClaimCta } from "@/components/token/claim-cta";
 import { AccountInvite } from "@/components/token/account-invite";
 import { History } from "@/components/token/history";
 import { JourneyCard } from "@/components/token/journey-card";
@@ -65,7 +65,7 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
   const showAlerts = identity.user !== null && (state === "actuel" || state === "ancien");
 
   return (
-    <div className={`flex flex-col gap-7 pt-2 ${showCta ? "pb-28" : ""}`}>
+    <div className="flex flex-col gap-7 pt-2">
       {marksSeen ? <MarkTokenSeen code={code} /> : null}
       {view.summary ? (
         <>
@@ -109,7 +109,8 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
         </TokenHeader>
       )}
       {showCta && <HowItWorks />}
-      {showCta && <ClaimBar code={view.code} kind={state === "neuf" ? "start" : "receive"} />}
+      {/* The same button again once the page is read, in the content rather than fixed on screen. */}
+      {showCta && <ClaimCta code={view.code} kind={state === "neuf" ? "start" : "receive"} />}
     </div>
   );
 }
