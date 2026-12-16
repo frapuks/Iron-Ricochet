@@ -14,14 +14,18 @@
   },
   "home": {
     "title": "One good deed, one token, and a chain that travels.",
-    "howItWorksTitle": "How does it work?",
-    "steps": {
-      "1": "Do a good deed",
-      "2": "Give the token",
-      "3": "They scan it and tell the story",
-      "4": "They pass it on in turn"
-    },
     "tagline": "Nothing to win. Just good deeds."
+  },
+  "howItWorks": {
+    "title": "How does it work?",
+    "step1Title": "Do a good deed",
+    "step1Text": "Help a neighbor, a friend or a stranger.",
+    "step2Title": "Give the token",
+    "step2Text": "Hand it to the person you helped.",
+    "step3Title": "They scan it",
+    "step3Text": "And tell what happened.",
+    "step4Title": "They pass it on",
+    "step4Text": "With a good deed of their own."
   },
   "footer": {
     "legal": "Legal notice",
@@ -381,17 +385,6 @@
     "blocked": {
       "title": "Too many tries",
       "body": "You can try again at {time}."
-    },
-    "how": {
-      "title": "How does it work?",
-      "step1Title": "Do a good deed",
-      "step1Text": "Help a neighbor, a friend or a stranger.",
-      "step2Title": "Give the token",
-      "step2Text": "Hand it to the person you helped.",
-      "step3Title": "They scan it",
-      "step3Text": "And tell what happened.",
-      "step4Title": "They pass it on",
-      "step4Text": "With a good deed of their own."
     },
     "cta": {
       "start": "Start the chain",

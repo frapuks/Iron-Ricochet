@@ -14,14 +14,18 @@
   },
   "home": {
     "title": "Une bonne action, un jeton, et une chaîne qui voyage.",
-    "howItWorksTitle": "Comment ça marche ?",
-    "steps": {
-      "1": "Fais une bonne action",
-      "2": "Donne le jeton",
-      "3": "La personne le scanne et raconte",
-      "4": "Elle le transmet à son tour"
-    },
     "tagline": "Rien à gagner. Juste des bonnes actions."
+  },
+  "howItWorks": {
+    "title": "Comment ça marche ?",
+    "step1Title": "Fais une bonne action",
+    "step1Text": "Aide un voisin, un ami ou un inconnu.",
+    "step2Title": "Donne le jeton",
+    "step2Text": "Offre-le à la personne que tu as aidée.",
+    "step3Title": "Elle le scanne",
+    "step3Text": "Et raconte ce qui s'est passé.",
+    "step4Title": "Elle le transmet",
+    "step4Text": "Par une bonne action, à son tour."
   },
   "footer": {
     "legal": "Mentions légales",
@@ -381,17 +385,6 @@
     "blocked": {
       "title": "Trop d'essais",
       "body": "Tu pourras réessayer à {time}."
-    },
-    "how": {
-      "title": "Comment ça marche ?",
-      "step1Title": "Fais une bonne action",
-      "step1Text": "Aide un voisin, un ami ou un inconnu.",
-      "step2Title": "Donne le jeton",
-      "step2Text": "Offre-le à la personne que tu as aidée.",
-      "step3Title": "Elle le scanne",
-      "step3Text": "Et raconte ce qui s'est passé.",
-      "step4Title": "Elle le transmet",
-      "step4Text": "Par une bonne action, à son tour."
     },
     "cta": {
       "start": "Lancer la chaîne",

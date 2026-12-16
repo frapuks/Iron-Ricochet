@@ -773,11 +773,11 @@ et une chaîne qui voyage.
 
 [ J'ai reçu un jeton : saisir son numéro (3 × 4 cases) ]
 
-Comment ça marche ?
- 1. Fais une bonne action
- 2. Donne le jeton
- 3. La personne le scanne et raconte
- 4. Elle le transmet à son tour
+Comment ça marche ?   (le même encadré que sur la page jeton)
+ 1. Fais une bonne action : Aide un voisin, un ami ou un inconnu.
+ 2. Donne le jeton : Offre-le à la personne que tu as aidée.
+ 3. Elle le scanne : Et raconte ce qui s'est passé.
+ 4. Elle le transmet : Par une bonne action, à son tour.
 
 [ Jeton du mois : carte du voyage + dernier récit partagé + récit de départ ]
 
