@@ -62,10 +62,10 @@ describe("renderEmail", () => {
   it("renders the outro only when the kind has one", async () => {
     const hidden = await renderEmail("storyHidden", "fr", {
       pseudonym: "Lou",
-      link: "https://x.test/account",
+      link: "https://x.test/j/C",
       values: { code: "C" },
     });
-    expect(hidden.text).toContain("Tu le retrouves dans Mon compte.");
+    expect(hidden.text).toContain("Tu peux le modifier ou le supprimer depuis la page du jeton.");
     const deleted = await renderEmail("storyDeleted", "fr", { values: { code: "C" } });
     expect(deleted.text).not.toContain("undefined");
     expect(deleted.text.split("\n\n")).toHaveLength(3);

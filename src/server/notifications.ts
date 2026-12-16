@@ -94,9 +94,8 @@ export function notificationHref(item: NotificationItem): string {
   switch (item.kind) {
     case "newPassage":
     case "giverVersion":
-      return `/j/${item.code}`;
     case "storyHidden":
-      return "/account";
+      return `/j/${item.code}`;
     case "reportResolved":
       return "/notifications";
   }

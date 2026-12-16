@@ -104,7 +104,7 @@
   - Cost: one small request per navigation.
 - **R16. Opening a notification** is a `<form>` posting a server action. The action marks the row read and redirects to a link computed on the server:
   - `NEW_PASSAGE` and `GIVER_VERSION` → `/j/<code>`;
-  - `STORY_HIDDEN` → `/account`;
+  - `STORY_HIDDEN` → `/j/<code>` (« Mes récits » left the account page);
   - `REPORT_RESOLVED` → stays on `/notifications` (Lot 5 R9: no page).
   - It works without JS and is never triggered by a prefetch.
 - **R17. Retention.**

@@ -173,7 +173,7 @@ describe.skipIf(!run)("moderation decisions", () => {
     expect(res.mails.filter((m) => m.subject === "Ton signalement a été traité").map((m) => m.to).sort()).toEqual([r1.email, r2.email].sort());
     const author = res.mails.find((m) => m.subject === "Ton récit a été masqué");
     expect(author?.to).toBe(c.ninaUser!.email);
-    expect(author?.text).toContain("https://ricochet.test/account");
+    expect(author?.text).toContain(`https://ricochet.test/j/${c.code}`);
   });
 
   it("notifies the author (story hidden) and the reporter accounts (report resolved), and nobody else", async () => {

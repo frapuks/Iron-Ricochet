@@ -206,7 +206,7 @@ export async function decideReport(
         // On an already hidden story, it confirms the hiding: the author was told at the time.
         if (story && !story.hidden) {
           await tx.story.update({ where: { id: story.id }, data: { hidden: true } });
-          if (author) pending.push({ kind: "storyHidden", to: author, linkPath: "/account" });
+          if (author) pending.push({ kind: "storyHidden", to: author, linkPath: `/j/${passage.token.code}` });
           if (holder.user) {
             notifications.push({ userId: holder.user.id, type: "STORY_HIDDEN", targetType: "passage", targetId: story.passageId });
           }
@@ -326,7 +326,7 @@ export async function decideDirect(
       if (story.hidden === hide) return fail("notApplicable");
       await tx.story.update({ where: { id: targetId }, data: { hidden: hide } });
       if (hide && story.author.user) {
-        pending.push({ kind: "storyHidden", to: recipientOf(story.author.user), linkPath: "/account" });
+        pending.push({ kind: "storyHidden", to: recipientOf(story.author.user), linkPath: `/j/${story.passage.token.code}` });
         await createNotifications(
           tx,
           [{ userId: story.author.user.id, type: "STORY_HIDDEN", targetType: "passage", targetId: story.passageId }],

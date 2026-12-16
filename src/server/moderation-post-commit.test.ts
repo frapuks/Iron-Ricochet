@@ -16,7 +16,7 @@ import { decideReport } from "./moderation";
 const committed = {
   ok: true,
   tokenCode: "4F7K2QXMH8TB",
-  pending: [{ kind: "storyHidden", to: { email: "author@x.fr", locale: "fr", pseudonym: null }, linkPath: "/account" }],
+  pending: [{ kind: "storyHidden", to: { email: "author@x.fr", locale: "fr", pseudonym: null }, linkPath: "/j/ABCD-EFGH-JKLM" }],
   reporters: [
     { email: "stored@x.fr", locale: "en", reporterUserId: "u1" },
     { email: "anon@x.fr", locale: "fr", reporterUserId: null },

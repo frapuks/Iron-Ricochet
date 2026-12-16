@@ -82,7 +82,7 @@ describe.skipIf(!run)("notifications store", () => {
     expect(items[2]).toMatchObject({ kind: "storyHidden", code });
     expect(JSON.stringify(items)).not.toContain("Max");
     expect(notificationHref(items[0])).toBe(`/j/${code}`);
-    expect(notificationHref(items[2])).toBe("/account");
+    expect(notificationHref(items[2])).toBe(`/j/${code}`);
     expect(notificationHref({ id: "x", read: false, createdAt: new Date(), kind: "reportResolved" })).toBe("/notifications");
   });
 

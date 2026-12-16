@@ -166,7 +166,7 @@ export async function fileReport(
             // A masked pseudonym is never used to greet its owner.
             { email: account.email, locale: account.locale, pseudonym: account.pseudonymMasked ? null : account.pseudonym },
             { code: story.passage.token.code },
-            "/account",
+            `/j/${story.passage.token.code}`,
           ),
         ]
       : [];
