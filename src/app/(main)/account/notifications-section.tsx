@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { removePushDeviceAction, savePushDeviceAction } from "@/app/(main)/tokens/actions";
@@ -100,12 +99,6 @@ export function NotificationsSection({ pushPublicKey }: { pushPublicKey: string 
           )}
         </>
       )}
-      <Link href="/tokens" className="flex min-h-11 items-center justify-between text-[15px] font-medium text-ink">
-        {t("perToken")}
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#57423D" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <path d="M9 6l6 6-6 6" />
-        </svg>
-      </Link>
     </section>
   );
 }

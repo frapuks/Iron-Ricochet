@@ -144,8 +144,7 @@
       "title": "Notifications",
       "device": "Sur ce téléphone",
       "enable": "Activer",
-      "disable": "Désactiver",
-      "perToken": "Réglages jeton par jeton"
+      "disable": "Désactiver"
     },
     "admin": "Espace admin"
   },

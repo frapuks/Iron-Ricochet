@@ -825,7 +825,6 @@ Réglages
 
 Notifications
  🔔 Push sur cet appareil  [ Activer ]
- (réglage jeton par jeton dans « Mes jetons »)
 
 Mes données
  [ Télécharger mes données ]

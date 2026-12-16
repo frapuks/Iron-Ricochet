@@ -144,8 +144,7 @@
       "title": "Notifications",
       "device": "On this phone",
       "enable": "Turn on",
-      "disable": "Turn off",
-      "perToken": "Settings token by token"
+      "disable": "Turn off"
     },
     "admin": "Admin area"
   },

@@ -54,10 +54,10 @@ describe("NotificationsSection", () => {
   });
   afterEach(cleanup);
 
-  it("hides the device row without a public key but keeps the per-token link", () => {
+  it("hides the device row without a public key, and has no per-token link", () => {
     view(null);
     expect(screen.queryByText("Sur ce téléphone")).toBeNull();
-    expect(screen.getByRole("link", { name: "Réglages jeton par jeton" })).toHaveAttribute("href", "/tokens");
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("turns this device off: unsubscribes, then removes the endpoint", async () => {
