@@ -36,3 +36,52 @@ export async function listBatches(): Promise<
     orderBy: { createdAt: "desc" },
   });
 }
+
+export type BatchTokenRow = {
+  code: string;
+  status: "ACTIVE" | "LOST" | "RETIRED";
+  passages: number;
+  /** Place of the latest passage; null for a token nobody has claimed yet. */
+  currentCity: string | null;
+};
+
+/** One batch and its tokens (in code order), for the admin; null when the batch does not exist. */
+export async function getBatch(
+  id: string,
+): Promise<{ id: string; name: string; quantity: number; createdAt: Date; tokens: BatchTokenRow[] } | null> {
+  const batch = await db.batch.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      quantity: true,
+      createdAt: true,
+      tokens: {
+        select: {
+          code: true,
+          status: true,
+          _count: { select: { passages: true } },
+          passages: {
+            select: { locationLabel: true },
+            orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+            take: 1,
+          },
+        },
+        orderBy: { code: "asc" },
+      },
+    },
+  });
+  if (!batch) return null;
+  return {
+    id: batch.id,
+    name: batch.name,
+    quantity: batch.quantity,
+    createdAt: batch.createdAt,
+    tokens: batch.tokens.map((t) => ({
+      code: t.code,
+      status: t.status,
+      passages: t._count.passages,
+      currentCity: t.passages[0]?.locationLabel ?? null,
+    })),
+  };
+}

@@ -175,7 +175,16 @@
       "title": "Lots",
       "empty": "Aucun lot pour l’instant.",
       "count": "{count, plural, one {# jeton} other {# jetons}}",
-      "pdf": "Télécharger le PDF"
+      "pdf": "Télécharger le PDF",
+      "open": "Voir les jetons",
+      "tokensTitle": "Jetons du lot",
+      "new": "Neuf",
+      "passages": "{count, plural, one {# passage} other {# passages}} · {city}",
+      "back": "Tous les lots",
+      "status": {
+        "LOST": "Perdu",
+        "RETIRED": "Retiré"
+      }
     },
     "nav": {
       "label": "Navigation admin",

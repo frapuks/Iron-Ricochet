@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/card";
@@ -57,13 +58,18 @@ export default async function AdminTokensPage({ searchParams }: PageProps<"/admi
                     {format.dateTime(batch.createdAt, { dateStyle: "medium" })} ·{" "}
                     {t("batches.count", { count: batch.quantity })}
                   </span>
-                  <a
-                    href={`/admin/batches/${batch.id}/pdf`}
-                    download
-                    className="mt-1 text-sm font-semibold text-primary underline"
-                  >
-                    {t("batches.pdf")}
-                  </a>
+                  <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                    <Link href={`/admin/batches/${batch.id}`} className="text-sm font-semibold text-primary underline">
+                      {t("batches.open")}
+                    </Link>
+                    <a
+                      href={`/admin/batches/${batch.id}/pdf`}
+                      download
+                      className="text-sm font-semibold text-primary underline"
+                    >
+                      {t("batches.pdf")}
+                    </a>
+                  </div>
                 </Card>
               </li>
             ))}

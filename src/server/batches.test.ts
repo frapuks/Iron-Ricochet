@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { createBatch, listBatches } from "./batches";
+import { createBatch, getBatch, listBatches } from "./batches";
 
 const run = Boolean(process.env.DATABASE_URL);
 
@@ -48,5 +48,16 @@ describe.skipIf(!run)("batches", () => {
     expect(ib).toBeLessThan(ia);
     expect(list[ib]).toMatchObject({ name: "List B", quantity: 3 });
     expect(list[ib].createdAt).toBeInstanceOf(Date);
+  });
+
+  it("returns a batch with its tokens in code order, and null for an unknown id", async () => {
+    const { id } = await createBatch({ name: "Detail", quantity: 3 });
+    ids.push(id);
+    const batch = await getBatch(id);
+    expect(batch).toMatchObject({ id, name: "Detail", quantity: 3 });
+    const codes = batch!.tokens.map((t) => t.code);
+    expect(codes).toEqual([...codes].sort());
+    expect(batch!.tokens.every((t) => t.passages === 0 && t.currentCity === null && t.status === "ACTIVE")).toBe(true);
+    expect(await getBatch("missing-batch-id")).toBeNull();
   });
 });

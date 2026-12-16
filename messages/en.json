@@ -175,7 +175,16 @@
       "title": "Batches",
       "empty": "No batches yet.",
       "count": "{count, plural, one {# token} other {# tokens}}",
-      "pdf": "Download the PDF"
+      "pdf": "Download the PDF",
+      "open": "See the tokens",
+      "tokensTitle": "Tokens in this batch",
+      "new": "New",
+      "passages": "{count, plural, one {# passage} other {# passages}} · {city}",
+      "back": "All batches",
+      "status": {
+        "LOST": "Lost",
+        "RETIRED": "Retired"
+      }
     },
     "nav": {
       "label": "Admin navigation",
