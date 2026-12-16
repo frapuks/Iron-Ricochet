@@ -87,6 +87,7 @@
     "email": "Email",
     "password": "Mot de passe",
     "language": "Langue",
+    "settings": "Réglages",
     "change": "Changer",
     "emailUnverified": "Adresse non confirmée.",
     "resend": "Renvoyer le lien",

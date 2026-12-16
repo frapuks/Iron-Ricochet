@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { SubmitHint } from "@/components/submit-hint";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -129,11 +128,6 @@ export function ProfileSection({
         <Button asChild variant="soft" className={smallButton}>
           <Link href="/account/password">{t("change")}</Link>
         </Button>
-      </div>
-
-      <div className={rowClass}>
-        <span className="text-sm font-semibold">{t("language")}</span>
-        <LanguageSwitcher variant="full" />
       </div>
     </section>
   );

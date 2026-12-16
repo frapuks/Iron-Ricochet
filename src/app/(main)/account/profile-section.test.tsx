@@ -9,7 +9,6 @@ vi.mock("./actions", () => ({
   updatePseudonymAction: (...a: unknown[]) => updatePseudonymAction(...a),
   resendVerificationAction: vi.fn(),
 }));
-vi.mock("@/components/layout/language-switcher", () => ({ LanguageSwitcher: () => null }));
 
 import { ProfileSection } from "./profile-section";
 

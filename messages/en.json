@@ -87,6 +87,7 @@
     "email": "Email",
     "password": "Password",
     "language": "Language",
+    "settings": "Settings",
     "change": "Change",
     "emailUnverified": "Address not confirmed.",
     "resend": "Resend the link",

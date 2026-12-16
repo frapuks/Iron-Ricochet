@@ -586,6 +586,8 @@ Barre de navigation fixée en bas de l'écran (mobile), **symétrique** : 2 entr
 
 Pas d'onglet de fil public de récits : seuls les détenteurs d'un jeton voient son historique (voir 6.1). La seule page publique de récits est le jeton du mois.
 
+**Langue** : pas de sélecteur dans l'en-tête. Elle se règle dans « Mon compte › Réglages », et, pour tout le monde, dans le pied de page de l'accueil. Sans choix, elle suit le navigateur.
+
 Ton de l'interface : **tutoiement partout**, textes simples et chaleureux, sans formules trop lyriques.
 
 **Pas de petits textes d'explication** sous les champs ou les titres, sauf s'ils ont une vraie raison d'exister : prévenir d'une conséquence que l'utilisateur ne peut pas deviner, signaler une action possible mais invisible, ou expliquer pourquoi une action est bloquée.
@@ -817,6 +819,8 @@ Mon compte
 Profil
  Pseudo [Camille]   Email [c***@mail.fr]
  [ Changer le mot de passe ]
+
+Réglages
  Langue  (•) Français  ( ) English
 
 Mes récits
