@@ -120,8 +120,8 @@ test("Camille sees the alert in the nav, the cards and the centre", async () => 
   const nav = page.getByRole("navigation", { name: "Navigation principale" });
   await expect(nav.getByRole("link", { name: "Notifications, nouvelles notifications", exact: true })).toBeVisible();
   const card = page.getByRole("region", { name: "Passés entre mes mains" }).locator(`[data-code="${NOTIF_CODE}"]`);
-  await expect(card.getByRole("button", { name: "Notification", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(card.getByRole("button", { name: "Email", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(card.getByRole("switch", { name: "Notification", exact: true })).toHaveAttribute("aria-checked", "true");
+  await expect(card.getByRole("switch", { name: "Email", exact: true })).toHaveAttribute("aria-checked", "true");
 
   await page.goto("/notifications");
   const item = page.getByRole("button", { name: new RegExp(ARRIVED) });
@@ -146,8 +146,8 @@ test("Camille stops the emails from the link in the mail", async () => {
 
   await page.goto("/tokens");
   const card = page.getByRole("region", { name: "Passés entre mes mains" }).locator(`[data-code="${NOTIF_CODE}"]`);
-  await expect(card.getByRole("button", { name: "Email", exact: true })).toHaveAttribute("aria-pressed", "false");
-  await expect(card.getByRole("button", { name: "Notification", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(card.getByRole("switch", { name: "Email", exact: true })).toHaveAttribute("aria-checked", "false");
+  await expect(card.getByRole("switch", { name: "Notification", exact: true })).toHaveAttribute("aria-checked", "true");
   await camille.context.close();
 });
 

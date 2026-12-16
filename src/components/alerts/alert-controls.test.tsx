@@ -53,7 +53,7 @@ function view(props: Partial<React.ComponentProps<typeof AlertControls>> = {}) {
         initial={{ push: false, email: false }}
         pushPublicKey="KEY"
         emailVerified
-        variant="pills"
+        variant="compact"
         {...props}
       />
     </NextIntlClientProvider>,
@@ -72,27 +72,27 @@ describe("AlertControls", () => {
 
   it("hides the push control without a public key but keeps the email one", () => {
     view({ pushPublicKey: null });
-    expect(screen.queryByRole("button", { name: "Notification" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Email" })).toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "Notification" })).toBeNull();
+    expect(screen.getByRole("switch", { name: "Email" })).toBeInTheDocument();
   });
 
   it("replaces the push control by the home-screen help on a non-installed iPhone", async () => {
     env = { ...READY, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)", platform: "iPhone" };
     view();
     expect(await screen.findByText("Ajoute le site à ton écran d'accueil pour recevoir les notifications")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Notification" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Notification" })).toBeNull();
   });
 
   it("disables Email with the reason while the address is unverified and the alert is off", () => {
     view({ emailVerified: false });
-    expect(screen.getByRole("button", { name: "Email" })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: "Email" })).toBeDisabled();
     expect(screen.getByText("Confirme ton adresse email pour recevoir les alertes par email.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Mon compte" })).toHaveAttribute("href", "/account");
   });
 
   it("keeps Email usable to turn it off while unverified", () => {
     view({ emailVerified: false, initial: { push: false, email: true } });
-    expect(screen.getByRole("button", { name: "Email" })).toBeEnabled();
+    expect(screen.getByRole("switch", { name: "Email" })).toBeEnabled();
   });
 
   it("subscribes this device, saves it, then turns the token alert on", async () => {
@@ -101,12 +101,12 @@ describe("AlertControls", () => {
     setTokenAlertAction.mockResolvedValue({ ok: true, alerts: { push: true, email: false } });
     const user = userEvent.setup();
     view();
-    await user.click(await screen.findByRole("button", { name: "Notification" }));
+    await user.click(await screen.findByRole("switch", { name: "Notification" }));
     expect(calls).toEqual(["subscribe", "save", "set"]);
     expect(subscribeThisDevice).toHaveBeenCalledWith("KEY");
     expect(savePushDeviceAction).toHaveBeenCalledWith(SUB);
     expect(setTokenAlertAction).toHaveBeenCalledWith("CODE", "push", true);
-    expect(screen.getByRole("button", { name: "Notification" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("switch", { name: "Notification" })).toHaveAttribute("aria-checked", "true");
   });
 
   it("restores the state and says so when the server refuses", async () => {
@@ -115,8 +115,8 @@ describe("AlertControls", () => {
     setTokenAlertAction.mockResolvedValue({ error: "notHolder" });
     const user = userEvent.setup();
     view();
-    await user.click(await screen.findByRole("button", { name: "Notification" }));
-    expect(screen.getByRole("button", { name: "Notification" })).toHaveAttribute("aria-pressed", "false");
+    await user.click(await screen.findByRole("switch", { name: "Notification" }));
+    expect(screen.getByRole("switch", { name: "Notification" })).toHaveAttribute("aria-checked", "false");
     expect(screen.getByText("Le réglage n’a pas pu être enregistré. Réessaie.")).toBeInTheDocument();
   });
 
@@ -124,17 +124,17 @@ describe("AlertControls", () => {
     subscribeThisDevice.mockResolvedValue("denied");
     const user = userEvent.setup();
     view();
-    await user.click(await screen.findByRole("button", { name: "Notification" }));
+    await user.click(await screen.findByRole("switch", { name: "Notification" }));
     expect(screen.getByText("Les notifications sont bloquées pour ce site dans les réglages de ton navigateur.")).toBeInTheDocument();
     expect(setTokenAlertAction).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Notification" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("switch", { name: "Notification" })).toHaveAttribute("aria-checked", "false");
   });
 
   it("turns push off with the token setting only", async () => {
     setTokenAlertAction.mockResolvedValue({ ok: true, alerts: { push: false, email: false } });
     const user = userEvent.setup();
     view({ initial: { push: true, email: false } });
-    await user.click(await screen.findByRole("button", { name: "Notification" }));
+    await user.click(await screen.findByRole("switch", { name: "Notification" }));
     expect(calls).toEqual(["set"]);
     expect(setTokenAlertAction).toHaveBeenCalledWith("CODE", "push", false);
   });
@@ -149,9 +149,9 @@ describe("AlertControls", () => {
     setTokenAlertAction.mockRejectedValue(new Error("network"));
     const user = userEvent.setup();
     view({ initial: { push: false, email: false } });
-    await user.click(screen.getByRole("button", { name: "Email" }));
-    expect(screen.getByRole("button", { name: "Email" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("button", { name: "Email" })).toBeEnabled();
+    await user.click(screen.getByRole("switch", { name: "Email" }));
+    expect(screen.getByRole("switch", { name: "Email" })).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByRole("switch", { name: "Email" })).toBeEnabled();
     expect(screen.getByText("Le réglage n’a pas pu être enregistré. Réessaie.")).toBeInTheDocument();
   });
 
@@ -161,21 +161,21 @@ describe("AlertControls", () => {
   ])("disables Notification with one reason line when push is %s", async (_, blocked, reason) => {
     env = blocked;
     view();
-    expect(await screen.findByRole("button", { name: "Notification" })).toBeDisabled();
+    expect(await screen.findByRole("switch", { name: "Notification" })).toBeDisabled();
     expect(screen.getAllByText(reason)).toHaveLength(1);
   });
 
   it("leaves the push reason to the page when reasons is off", async () => {
     env = { ...READY, permission: "denied" };
     view({ reasons: false });
-    expect(await screen.findByRole("button", { name: "Notification" })).toBeDisabled();
+    expect(await screen.findByRole("switch", { name: "Notification" })).toBeDisabled();
     expect(screen.queryByText("Les notifications sont bloquées pour ce site dans les réglages de ton navigateur.")).toBeNull();
   });
 
   it("leaves the home-screen help to the page when reasons is off", async () => {
     env = { ...READY, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)", platform: "iPhone" };
     view({ reasons: false });
-    expect(await screen.findByRole("button", { name: "Email" })).toBeInTheDocument();
+    expect(await screen.findByRole("switch", { name: "Email" })).toBeInTheDocument();
     expect(screen.queryByText("Ajoute le site à ton écran d'accueil pour recevoir les notifications")).toBeNull();
   });
 });

@@ -54,7 +54,7 @@ export function MyTokenCardView({ card, variant, alerts }: { card: MyTokenCard; 
         initial={alerts.initial}
         pushPublicKey={alerts.pushPublicKey}
         emailVerified={alerts.emailVerified}
-        variant="pills"
+        variant="compact"
         reasons={false}
       />
     </div>

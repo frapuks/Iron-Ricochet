@@ -7,7 +7,6 @@ import { savePushDeviceAction, setTokenAlertAction } from "@/app/(main)/tokens/a
 import { Switch } from "@/components/ui/switch";
 import { subscribeThisDevice } from "@/lib/push-client";
 import { usePushSupport } from "@/lib/use-push-support";
-import { cn } from "@/lib/utils";
 import { pushReasonKey } from "./push-support-line";
 import type { TokenAlerts } from "@/server/alerts";
 
@@ -19,7 +18,7 @@ type Props = {
   initial: TokenAlerts;
   pushPublicKey: string | null;
   emailVerified: boolean;
-  variant: "pills" | "switches";
+  variant: "compact" | "switches";
   /** Off when the page says the push and email reasons once for several cards. */
   reasons?: boolean;
 };
@@ -129,27 +128,19 @@ export function AlertControls({ code, initial, pushPublicKey, emailVerified, var
     </>
   );
 
-  if (variant === "pills") {
-    const pill = (channel: Channel, label: string, icon: React.ReactNode, disabled: boolean) => (
-      <button
-        type="button"
-        aria-pressed={alerts[channel]}
-        disabled={disabled}
-        onClick={() => void toggle(channel)}
-        className={cn(
-          "flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60",
-          alerts[channel] ? "bg-[#A13923] text-white" : "bg-[#F6ECE7] text-[#57423D]",
-        )}
-      >
-        {icon}
-        {label}
-      </button>
+  if (variant === "compact") {
+    const cell = (channel: Channel, label: string, icon: React.ReactNode, disabled: boolean) => (
+      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[18px] bg-[#FCF2EC] py-0.5 pr-1.5 pl-3">
+        <span className="shrink-0 text-ink-muted">{icon}</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{label}</span>
+        <Switch aria-label={label} checked={alerts[channel]} disabled={disabled} onCheckedChange={() => void toggle(channel)} />
+      </div>
     );
     return (
       <div className="flex flex-col gap-2">
         <div className="flex gap-2">
-          {showPushControl && pill("push", t("push"), bellIcon, pushDisabled)}
-          {pill("email", t("email"), mailIcon, emailDisabled)}
+          {showPushControl && cell("push", t("push"), bellIcon, pushDisabled)}
+          {cell("email", t("email"), mailIcon, emailDisabled)}
         </div>
         {feedback}
       </div>
