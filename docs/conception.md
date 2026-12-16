@@ -615,8 +615,6 @@ Détenu par : Camille
 
 [ Je viens de recevoir ce jeton ]
 
-SUIVRE SON VOYAGE  [Notification ◯] [Email ◯]   (petit, si l'on a reçu le jeton)
-
 Son voyage
  ● 14 nov. · Strasbourg            (le dernier passage)
    Récit du receveur
@@ -626,9 +624,11 @@ Son voyage
  ● 2 nov. · Colmar · Toi           (mes propres passages restent visibles)
    [ Voir 1 autre passage ]
  ● 3 mars · Mulhouse · Récit d'origine
- [ Réduire le voyage ]             (une fois tout affiché)
+ [ Réduire le voyage ]             (une fois un pli ouvert)
 
 À ton tour : fais une bonne action…   (détenteur actuel, en bas)
+
+SUIVRE SON VOYAGE  [Notification ◯] [Email ◯]   (petit, tout en bas, si l'on a reçu le jeton)
 
 [ Comment ça marche ? ]
 -------------------------------------------
@@ -640,8 +640,8 @@ Règles d'affichage :
 - **Carte en haut** de la page, avant le titre.
 - **Résumé** : identifiant, nombre de bonnes actions, nombre de villes, date de lancement, pseudo du détenteur actuel.
 - **Historique** : mis en avant juste après le résumé, du plus récent au plus ancien, le récit d'origine en dernier. Ne sont affichés d'emblée que le dernier passage, les passages de la personne qui regarde et le point de départ ; les autres sont repliés derrière des boutons « Voir les N autres passages » placés là où ils s'insèrent. Chaque bouton n'ouvre que les passages qu'il remplace. Un bouton « Réduire le voyage » les replie tous.
-- **Alertes** : une petite ligne d'interrupteurs sous le résumé, pas une carte.
-- **Rappel « À ton tour »** : en bas de la page.
+- **Rappel « À ton tour »** : en bas de la page, après l'historique.
+- **Alertes** (« Suivre son voyage ») : une petite ligne d'interrupteurs tout en bas de la page, pas une carte.
 - **Bouton « Je viens de recevoir ce jeton »** : en haut de page, puis fixé en bas de l'écran pendant le défilement. Visible uniquement après un scan ou une saisie de l'identifiant (voir 5.4).
 - La barre du bouton fixé en bas laisse assez d'espace pour que le bouton central « Scanner » de la navigation ne le chevauche pas.
 - Bouton « Signaler » sur chaque récit.

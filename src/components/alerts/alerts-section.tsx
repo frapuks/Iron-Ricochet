@@ -15,7 +15,7 @@ export async function AlertsSection({
 }: {
   code: string;
   tokenId: string;
-  /** `compact`: a small line of switches near the top of the token page. */
+  /** `compact`: a small line of switches at the bottom of the token page. */
   variant?: "card" | "compact";
 }) {
   const user = await getCurrentUser();

@@ -81,7 +81,6 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
             {state === "scan" && <ClaimCta code={view.code} kind="receive" />}
             {state === "admin" && <AdminLink code={view.code} />}
           </TokenHeader>
-          {showAlerts && <AlertsSection code={view.code} tokenId={tokenId} variant="compact" />}
           {state === "scan" && (
             <div className="flex gap-3 rounded-[20px] bg-soft p-4">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="mt-0.5 shrink-0 stroke-primary">
@@ -101,6 +100,7 @@ export default async function TokenPage({ params, searchParams }: PageProps<"/j/
           />
           {state === "actuel" && <TurnReminder />}
           {(state === "actuel" || state === "ancien") && !loggedIn && <AccountInvite code={view.code} />}
+          {showAlerts && <AlertsSection code={view.code} tokenId={tokenId} variant="compact" />}
         </>
       ) : (
         <TokenHeader code={view.code} variant="new">
