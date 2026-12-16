@@ -62,7 +62,6 @@ test("Camille launches the chain and turns on push and email for it", async ({ b
   }, ENDPOINT);
 
   await page.goto("/login?mode=signup");
-  await page.getByLabel("Pseudo").fill("Camille");
   await page.getByLabel("Email").fill(CAMILLE_EMAIL);
   await page.getByLabel("Mot de passe").fill("mot-de-passe-de-camille");
   await page.getByLabel("J'ai 15 ans ou plus, ou l'accord d'un parent.").check();

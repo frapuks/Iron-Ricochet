@@ -28,7 +28,7 @@ const mailRule = (email: string) => ({
 });
 
 export async function signUp(
-  input: SignupData,
+  input: SignupData & { pseudonym: string },
   ctx: { deviceId: string; locale: Locale; /** The pseudonym comes from a holder masked by moderation. */ pseudonymMasked?: boolean },
   now: Date = new Date(),
 ): Promise<{ ok: true; userId: string } | { ok: false; reason: "emailTaken" | "throttled" }> {

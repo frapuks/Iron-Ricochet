@@ -626,7 +626,6 @@
     "tabLoginLink": "Log in",
     "email": "Email",
     "password": "Password",
-    "pseudonym": "Nickname",
     "loginTitle": "Welcome back",
     "forgotLink": "Forgot your password?",
     "loginSubmit": "Log in",
@@ -641,7 +640,6 @@
     "signupSubmit": "Create my account",
     "signupHint": "To create your account: {items}.",
     "signupMissing": {
-      "pseudonym": "choose a nickname",
       "email": "enter your email",
       "password": "choose a password of at least 8 characters",
       "age": "confirm your age",

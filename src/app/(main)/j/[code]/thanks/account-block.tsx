@@ -31,7 +31,6 @@ export function AccountBlock({ code, focusEmail }: { code: string; focusEmail: b
 
   // The pseudonym and the age come from the claim just made.
   const missing = signupMissing({
-    pseudonymOk: true,
     emailOk: emailSchema.safeParse(email).success,
     passwordOk: passwordSchema.safeParse(password).success,
     ageOk: true,

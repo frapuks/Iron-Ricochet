@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loginMissing, signupMissing } from "@/lib/auth-hint";
 import { emailSchema, passwordSchema, type LoginInput, type SignupInput } from "@/lib/auth-input";
-import { PSEUDONYM_MAX } from "@/lib/story-input";
 import { cn } from "@/lib/utils";
 import { loginAction, signupAction, type LoginActionError, type SignupActionError } from "./actions";
 
@@ -105,7 +104,6 @@ function LoginForm({ next }: { next: string }) {
 function SignupForm({ next, onLogin }: { next: string; onLogin: () => void }) {
   const t = useTranslations("auth");
   const locale = useLocale();
-  const [pseudonym, setPseudonym] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [age, setAge] = useState(false);
@@ -114,7 +112,6 @@ function SignupForm({ next, onLogin }: { next: string; onLogin: () => void }) {
   const [pending, startTransition] = useTransition();
 
   const missing = signupMissing({
-    pseudonymOk: pseudonym.trim().length > 0,
     emailOk: emailSchema.safeParse(email).success,
     passwordOk: passwordSchema.safeParse(password).success,
     ageOk: age,
@@ -131,24 +128,13 @@ function SignupForm({ next, onLogin }: { next: string; onLogin: () => void }) {
           e.preventDefault();
           if (missing.length > 0 || pending) return;
           setError(null);
-          const input: SignupInput = { pseudonym, email, password, ageConfirmed: true, termsAccepted: true };
+          const input: SignupInput = { email, password, ageConfirmed: true, termsAccepted: true };
           startTransition(async () => {
             const res = await signupAction(input, next);
             if (res) setError(res.error);
           });
         }}
       >
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="s-pseudonym">{t("pseudonym")}</Label>
-          <Input
-            id="s-pseudonym"
-            type="text"
-            autoComplete="nickname"
-            maxLength={PSEUDONYM_MAX}
-            value={pseudonym}
-            onChange={(e) => setPseudonym(e.target.value)}
-          />
-        </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="s-email">{t("email")}</Label>
           <Input id="s-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />

@@ -26,10 +26,9 @@ test("signup shows what is missing, then lands on Mes jetons", async ({ page }) 
   await expect(submit).toBeDisabled();
   await expect(
     page.getByText(
-      "Pour créer ton compte : choisis un pseudo, indique ton email, choisis un mot de passe d'au moins 8 caractères, confirme ton âge et accepte les conditions d'utilisation.",
+      "Pour créer ton compte : indique ton email, choisis un mot de passe d'au moins 8 caractères, confirme ton âge et accepte les conditions d'utilisation.",
     ),
   ).toBeVisible();
-  await page.getByLabel("Pseudo").fill("Alice");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Mot de passe").fill(password);
   await page.getByLabel("J'ai 15 ans ou plus, ou l'accord d'un parent.").check();

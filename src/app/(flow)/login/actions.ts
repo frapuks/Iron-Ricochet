@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, isLocale } from "@/i18n/config";
+import { pseudonymFromEmail } from "@/lib/pseudonym-from-email";
 import { loginInputSchema, signupInputSchema, type LoginInput, type SignupInput } from "@/lib/auth-input";
 import { getDeviceId } from "@/lib/device";
 import { logIn, signUp } from "@/server/accounts";
@@ -30,7 +31,8 @@ export async function signupAction(input: SignupInput, next: string): Promise<{ 
   const parsed = signupInputSchema.safeParse(input);
   if (!parsed.success) return { error: "invalid" };
   const locale = (await getLocale()) === "en" ? "en" : "fr";
-  const result = await signUp(parsed.data, { deviceId: (await getDeviceId()) ?? "anonymous", locale });
+  const pseudonym = pseudonymFromEmail(parsed.data.email);
+  const result = await signUp({ ...parsed.data, pseudonym }, { deviceId: (await getDeviceId()) ?? "anonymous", locale });
   if (!result.ok) return { error: result.reason };
   await startSession(result.userId);
   return postAuthRedirect(next);

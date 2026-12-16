@@ -20,7 +20,7 @@ vi.mock("@/server/post-auth", () => ({
 const { loginAction, signupAction } = await import("./actions");
 
 const login = { email: "a@b.fr", password: "secret" };
-const signup = { pseudonym: "Alice", email: "a@b.fr", password: "motdepasse1", ageConfirmed: true as const, termsAccepted: true as const };
+const signup = { email: "alice@b.fr", password: "motdepasse1", ageConfirmed: true as const, termsAccepted: true as const };
 
 beforeEach(() => {
   for (const f of Object.values(h)) f.mockReset();
@@ -61,5 +61,6 @@ describe("signupAction", () => {
     h.signUp.mockResolvedValue({ ok: true, userId: "u2" });
     await expect(signupAction(signup, "/tokens")).rejects.toThrow("REDIRECT /tokens");
     expect(h.startSession).toHaveBeenCalledWith("u2");
+    expect(h.signUp).toHaveBeenCalledWith(expect.objectContaining({ pseudonym: "alice", email: "alice@b.fr" }), expect.any(Object));
   });
 });

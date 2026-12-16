@@ -122,7 +122,6 @@ test("C claims without an account, signs up, and attaches the passage", async ({
   const { page } = c;
   await claimLoggedOut(page, ATTACH_CODE, "Chloé", "Un livreur a rattrapé mon colis oublié.");
   await page.goto("/login?mode=signup&next=/tokens");
-  await page.getByLabel("Pseudo").fill("Chloé");
   await page.getByLabel("Email").fill(emailOf("chloe"));
   await page.getByLabel("Mot de passe").fill(PASSWORD);
   await page.getByLabel("J'ai 15 ans ou plus, ou l'accord d'un parent.").check();

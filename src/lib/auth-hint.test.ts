@@ -12,13 +12,13 @@ describe("loginMissing", () => {
 });
 
 describe("signupMissing", () => {
-  const keys = ["pseudonym", "email", "password", "age", "terms"] as const;
-  for (let mask = 0; mask < 32; mask++) {
+  const keys = ["email", "password", "age", "terms"] as const;
+  for (let mask = 0; mask < 16; mask++) {
     const ok = keys.map((_, i) => Boolean(mask & (1 << i)));
     it(`mask ${mask}`, () => {
-      expect(
-        signupMissing({ pseudonymOk: ok[0], emailOk: ok[1], passwordOk: ok[2], ageOk: ok[3], termsOk: ok[4] }),
-      ).toEqual(keys.filter((_, i) => !ok[i]));
+      expect(signupMissing({ emailOk: ok[0], passwordOk: ok[1], ageOk: ok[2], termsOk: ok[3] })).toEqual(
+        keys.filter((_, i) => !ok[i]),
+      );
     });
   }
 });

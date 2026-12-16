@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { claimInputSchema } from "./story-input";
 
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128;
@@ -26,8 +25,8 @@ export const loginInputSchema = z.object({
   password: z.string().min(1).max(PASSWORD_MAX),
 });
 
+/** No pseudonym field: the account starts with the start of the email (pseudonymFromEmail). */
 export const signupInputSchema = z.object({
-  pseudonym: claimInputSchema.shape.pseudonym,
   email: emailSchema,
   password: passwordSchema,
   ageConfirmed: z.literal(true),

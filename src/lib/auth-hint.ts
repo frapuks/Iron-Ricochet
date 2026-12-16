@@ -1,5 +1,5 @@
 export type LoginMissing = "email" | "password";
-export type SignupMissing = "pseudonym" | "email" | "password" | "age" | "terms";
+export type SignupMissing = "email" | "password" | "age" | "terms";
 
 /** What is still missing before the login form can be submitted, in display order. */
 export function loginMissing(state: { emailOk: boolean; passwordOk: boolean }): LoginMissing[] {
@@ -11,14 +11,12 @@ export function loginMissing(state: { emailOk: boolean; passwordOk: boolean }): 
 
 /** What is still missing before the signup form can be submitted, in display order. */
 export function signupMissing(state: {
-  pseudonymOk: boolean;
   emailOk: boolean;
   passwordOk: boolean;
   ageOk: boolean;
   termsOk: boolean;
 }): SignupMissing[] {
   const missing: SignupMissing[] = [];
-  if (!state.pseudonymOk) missing.push("pseudonym");
   if (!state.emailOk) missing.push("email");
   if (!state.passwordOk) missing.push("password");
   if (!state.ageOk) missing.push("age");

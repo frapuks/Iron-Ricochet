@@ -14,7 +14,6 @@ const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
 
 test("Mon compte shows the masked email, saves the pseudonym and offers the export", async ({ page }) => {
   await page.goto("/login?mode=signup");
-  await page.getByLabel("Pseudo").fill("Alice");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Mot de passe").fill(password);
   await page.getByLabel("J'ai 15 ans ou plus, ou l'accord d'un parent.").check();
@@ -29,6 +28,7 @@ test("Mon compte shows the masked email, saves the pseudonym and offers the expo
   await expect(page.getByText("Adresse non confirmée.")).toBeVisible();
   await expect(page.getByText("Tu n'as pas encore écrit de récit.")).toBeVisible();
 
+  await expect(page.getByLabel("Pseudo")).toHaveValue(email.split("@")[0]);
   await expect(page.getByRole("button", { name: "Enregistrer" })).toHaveCount(0);
   await page.getByLabel("Pseudo").fill("Alice B");
   await page.getByRole("button", { name: "Enregistrer" }).click();

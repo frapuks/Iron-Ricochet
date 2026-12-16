@@ -626,7 +626,6 @@
     "tabLoginLink": "Me connecter",
     "email": "Email",
     "password": "Mot de passe",
-    "pseudonym": "Pseudo",
     "loginTitle": "Bon retour parmi nous",
     "forgotLink": "Mot de passe oublié ?",
     "loginSubmit": "Me connecter",
@@ -641,7 +640,6 @@
     "signupSubmit": "Créer mon compte",
     "signupHint": "Pour créer ton compte : {items}.",
     "signupMissing": {
-      "pseudonym": "choisis un pseudo",
       "email": "indique ton email",
       "password": "choisis un mot de passe d'au moins 8 caractères",
       "age": "confirme ton âge",
