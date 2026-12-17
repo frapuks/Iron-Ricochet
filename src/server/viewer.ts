@@ -37,6 +37,7 @@ export async function getViewer(tokenId: string, identity: ViewerIdentity): Prom
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
       select: {
         id: true,
+        disputed: true,
         receiver: { select: holderSelect },
         giver: { select: holderSelect },
       },
@@ -56,8 +57,12 @@ export async function getViewer(tokenId: string, identity: ViewerIdentity): Prom
       : [],
   ]);
 
-  const isCurrentHolder = mine(passages[0]?.receiver ?? null);
+  // A disputed passage is not part of the chain: its receiver is neither the current holder nor a
+  // former one, and the holder before it is current again.
+  const chain = passages.filter((p) => !p.disputed);
+  const isCurrentHolder = mine(chain[0]?.receiver ?? null);
   const receivedPassageIds = passages.filter((p) => mine(p.receiver)).map((p) => p.id);
+  const heldIt = chain.some((p) => mine(p.receiver));
   const knownPseudonym = user
     ? user.pseudonymMasked
       ? null
@@ -65,7 +70,7 @@ export async function getViewer(tokenId: string, identity: ViewerIdentity): Prom
     : (known?.[0]?.receiver.pseudonym ?? null);
   return {
     isCurrentHolder,
-    isFormerHolder: receivedPassageIds.length > 0 && !isCurrentHolder,
+    isFormerHolder: heldIt && !isCurrentHolder,
     givenPassageIds: passages.filter((p) => mine(p.giver)).map((p) => p.id),
     receivedPassageIds,
     knownPseudonym,

@@ -8,7 +8,8 @@ export type AlertChannel = "push" | "email";
 const NONE: TokenAlerts = { push: false, email: false };
 
 export async function hasReceivedToken(userId: string, tokenId: string): Promise<boolean> {
-  return (await db.passage.count({ where: { tokenId, receiver: { userId } } })) > 0;
+  // A disputed passage is not part of the chain: it gives no alerts.
+  return (await db.passage.count({ where: { tokenId, disputed: false, receiver: { userId } } })) > 0;
 }
 
 export async function getTokenAlerts(userId: string, tokenId: string): Promise<TokenAlerts> {

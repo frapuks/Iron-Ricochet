@@ -369,6 +369,45 @@ describe.skipIf(!run)("claimToken / addGiverStory", () => {
     });
   });
 
+  describe("after a disputed passage", () => {
+    it("goes on from the holder before it: giver, date and current holder", async () => {
+      const t = await newToken();
+      await claimToken(t.code, input({ date: "2026-06-01" }), { keyHash: hA, userId: null }, "fr", NOW);
+      await claimToken(t.code, input({ pseudonym: "Xavier", date: "2026-06-10" }), { keyHash: hB, userId: null }, "fr", NOW);
+      const [alice, xavier] = await passagesOf(t.id);
+      await db.passage.update({ where: { id: xavier.id }, data: { disputed: true } });
+
+      // Alice holds it again: she cannot claim it, and Xavier is no holder at all.
+      expect(await getViewer(t.id, { keyHash: hA, user: null })).toMatchObject({ isCurrentHolder: true });
+      expect(await getViewer(t.id, { keyHash: hB, user: null })).toMatchObject({ isCurrentHolder: false, isFormerHolder: false });
+      expect(await claimToken(t.code, input(), { keyHash: hA, userId: null }, "fr", NOW)).toEqual({ ok: false, reason: "currentHolder" });
+
+      // The real receiver may date it before the disputed claim; Alice is the giver.
+      const r = await claimToken(t.code, input({ pseudonym: "Carole", date: "2026-06-05" }), { keyHash: hC, userId: null }, "fr", NOW);
+      expect(r).toMatchObject({ ok: true, passageNumber: 2 });
+      const carole = (await passagesOf(t.id)).find((p) => p.receiver.pseudonym === "Carole")!;
+      expect(carole.giverId).toBe(alice.receiverId);
+      expect(carole.type).toBe("GOOD_DEED");
+      expect(carole.createdAt.getTime()).toBeGreaterThan(xavier.createdAt.getTime());
+      expect(await getViewer(t.id, { keyHash: hC, user: null })).toMatchObject({ isCurrentHolder: true });
+      expect(await getViewer(t.id, { keyHash: hA, user: null })).toMatchObject({ isCurrentHolder: false, isFormerHolder: true });
+      expect((await getTokenView(t.code))?.summary).toMatchObject({ holderName: "Carole", goodDeeds: 1 });
+    });
+
+    it("starts the chain again when the only passage is disputed", async () => {
+      const t = await newToken();
+      await claimToken(t.code, input({ pseudonym: "Xavier" }), { keyHash: hB, userId: null }, "fr", NOW);
+      const [xavier] = await passagesOf(t.id);
+      await db.passage.update({ where: { id: xavier.id }, data: { disputed: true } });
+      expect((await getTokenView(t.code))?.summary).toBeNull();
+      const r = await claimToken(t.code, input({ pseudonym: "Carole" }), { keyHash: hC, userId: null }, "fr", NOW);
+      expect(r).toMatchObject({ ok: true, passageNumber: 1 });
+      const carole = (await passagesOf(t.id)).find((p) => p.receiver.pseudonym === "Carole")!;
+      expect(carole).toMatchObject({ giverId: null, type: "ORIGIN" });
+      expect(carole.stories[0].authorRole).toBe("ORIGIN");
+    });
+  });
+
   describe("addGiverStory", () => {
     async function twoPassages() {
       const t = await newToken();

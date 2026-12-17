@@ -60,8 +60,9 @@ export async function getBatch(
         select: {
           code: true,
           status: true,
-          _count: { select: { passages: true } },
+          _count: { select: { passages: { where: { disputed: false } } } },
           passages: {
+            where: { disputed: false },
             select: { locationLabel: true },
             orderBy: [{ date: "desc" }, { createdAt: "desc" }],
             take: 1,

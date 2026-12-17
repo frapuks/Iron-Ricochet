@@ -16,7 +16,8 @@ export function JourneyCard({
   titled?: boolean;
 }) {
   const t = useTranslations("token.map");
-  const chronological = [...passages].reverse();
+  // A disputed passage is not part of the chain: it is not drawn.
+  const chronological = passages.filter((p) => !p.disputed).reverse();
   const points = chronological.map((p) => ({ lat: p.lat, lng: p.lng, label: p.locationLabel }));
   const cityNames = [...new Set(chronological.map((p) => p.locationLabel))];
   return (

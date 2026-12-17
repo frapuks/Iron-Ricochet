@@ -172,6 +172,7 @@ export async function getAdminUser(id: string): Promise<AdminUser | null> {
           select: {
             code: true,
             passages: {
+              where: { disputed: false },
               orderBy: [{ date: "desc" }, { createdAt: "desc" }],
               take: 1,
               select: { receiver: { select: { userId: true } } },

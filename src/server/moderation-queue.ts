@@ -295,7 +295,7 @@ export async function getReportRecord(key: string): Promise<ReportRecord | null>
     }),
     db.passage.count({ where: { receiverId: { in: scope }, disputed: true } }),
     db.passage.findFirst({
-      where: { tokenId: passage.tokenId },
+      where: { tokenId: passage.tokenId, disputed: false },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
       select: { receiverId: true },
     }),

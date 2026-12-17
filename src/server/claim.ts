@@ -52,8 +52,9 @@ export async function claimToken(
       const tokenId = locked[0]?.id;
       if (!tokenId) return { ok: false, reason: "notFound" };
 
+      // A disputed passage is not part of the chain: the token goes on from the holder before it.
       const last = await tx.passage.findFirst({
-        where: { tokenId },
+        where: { tokenId, disputed: false },
         orderBy: [{ date: "desc" }, { createdAt: "desc" }],
         select: { date: true, createdAt: true, receiverId: true, receiver: { select: { browserToken: true, userId: true } } },
       });
@@ -86,6 +87,12 @@ export async function claimToken(
         return { ok: false, reason: "dateBeforePrevious" };
       }
 
+      // createdAt stays strictly increasing over every passage, disputed ones included.
+      const newest = await tx.passage.findFirst({
+        where: { tokenId },
+        orderBy: { createdAt: "desc" },
+        select: { createdAt: true },
+      });
       let holderData: { pseudonym: string; browserToken: string; userId?: string; pseudonymMasked?: boolean } = {
         pseudonym: data.pseudonym,
         browserToken: keyHash,
@@ -109,7 +116,7 @@ export async function claimToken(
           locationLabel: data.locationLabel,
           tokenOfTheMonthConsent: data.consent,
           // Strictly increasing under the lock, whatever the wall clock does.
-          createdAt: new Date(Math.max(Date.now(), last ? last.createdAt.getTime() + 1 : 0)),
+          createdAt: new Date(Math.max(Date.now(), newest ? newest.createdAt.getTime() + 1 : 0)),
         },
       });
       await tx.story.create({
@@ -121,7 +128,7 @@ export async function claimToken(
           language: locale,
         },
       });
-      const passageNumber = await tx.passage.count({ where: { tokenId } });
+      const passageNumber = await tx.passage.count({ where: { tokenId, disputed: false } });
       return { ok: true, code: canonical, passageNumber, passageId: passage.id };
     },
     { timeout: 10_000 },

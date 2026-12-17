@@ -32,13 +32,14 @@ export default async function ClaimPage({ params, searchParams }: PageProps<"/j/
   const view = await getTokenView(code);
   if (!view) notFound();
 
+  // Passages come newest first; a disputed one is not part of the chain.
+  const lastInChain = view.passages.find((p) => !p.disputed);
   return (
     <ClaimFlow
       code={code}
-      mode={view.passages.length === 0 ? "origin" : "passage"}
+      mode={lastInChain ? "passage" : "origin"}
       today={todayInParis()}
-      // Passages come newest first.
-      minDate={view.passages[0]?.date ?? null}
+      minDate={lastInChain?.date ?? null}
       knownPseudonym={viewer.knownPseudonym}
       accountPseudonym={identity.user ? (identity.user.pseudonymMasked ? t("masked") : identity.user.pseudonym) : null}
     />

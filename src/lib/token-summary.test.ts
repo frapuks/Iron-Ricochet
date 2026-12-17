@@ -26,6 +26,16 @@ describe("summarize", () => {
     expect(summarize([])).toBeNull();
   });
 
+  it("leaves a disputed passage out: the holder before it holds the token again", () => {
+    const passages = [
+      p({ id: "3", date: "2026-05-01", locationLabel: "Brest", receiverName: "Xavier", disputed: true }),
+      p({ id: "2", date: "2026-04-01", locationLabel: "Nantes", receiverName: "Bob" }),
+      p({ id: "1", type: "ORIGIN", date: "2026-03-10", locationLabel: "Lyon", receiverName: "Alice" }),
+    ];
+    expect(summarize(passages)).toMatchObject({ goodDeeds: 1, cities: 2, holderName: "Bob", currentCity: "Nantes" });
+    expect(summarize([passages[0]])).toBeNull();
+  });
+
   it("counts good deeds and distinct cities, ORIGIN included in cities", () => {
     const passages = [
       p({ id: "4", date: "2026-06-01", locationLabel: "Nantes", receiverName: "Dana" }),

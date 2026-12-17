@@ -24,11 +24,13 @@ export async function listMyTokens(
 ): Promise<{ current: MyTokenCard[]; past: MyTokenCard[] }> {
   const [tokens, seen] = await Promise.all([
     db.token.findMany({
-      where: { passages: { some: { receiver: { userId } } } },
+      // Disputed passages are not part of the chain: neither listed nor counted.
+      where: { passages: { some: { receiver: { userId }, disputed: false } } },
       select: {
         code: true,
         id: true,
         passages: {
+          where: { disputed: false },
           orderBy: [{ date: "asc" }, { createdAt: "asc" }],
           select: {
             date: true,

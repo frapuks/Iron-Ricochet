@@ -214,7 +214,7 @@ export async function findBrowserCurrentHolder(
   keyHash: string,
 ): Promise<{ id: string; pseudonym: string; pseudonymMasked: boolean } | null> {
   const last = await db.passage.findFirst({
-    where: { tokenId },
+    where: { tokenId, disputed: false },
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     select: { receiver: { select: { id: true, pseudonym: true, pseudonymMasked: true, browserToken: true, userId: true } } },
   });

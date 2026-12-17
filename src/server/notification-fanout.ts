@@ -129,7 +129,8 @@ export async function planNewPassage(passageId: string): Promise<FanoutPlan> {
   const recipients = await db.user.findMany({
     where: {
       deletedAt: null,
-      holders: { some: onThisToken },
+      // The receiver of a disputed passage is not part of the chain: they are not told.
+      holders: { some: { receivedPassages: { some: { tokenId, disputed: false } } } },
       ...(madeIt.length > 0 ? { NOT: madeIt } : {}),
     },
     select: recipientSelect(tokenId),

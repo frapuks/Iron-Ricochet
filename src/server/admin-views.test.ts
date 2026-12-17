@@ -125,7 +125,8 @@ describe.skipIf(!run)("admin views", () => {
   it("builds the account page", async () => {
     const user = (await getAdminUser(userId))!;
     expect(user).toMatchObject({ pseudonym: `Zebulon${salt}`, pseudonymMasked: true, role: "USER", emailVerified: false });
-    expect(user.tokens).toEqual([{ code, current: true }]);
+    // Their passage is disputed: not part of the chain, so they do not hold the token.
+    expect(user.tokens).toEqual([{ code, current: false }]);
     expect(user.stories).toEqual([
       { id: hiddenStoryId, code, role: "RECEIVER", text: `Texte caché ${salt}`, hidden: true, versions: 0 },
     ]);
