@@ -319,6 +319,13 @@ Règles prévues pour la V2 :
 - **Carte globale** de tous mes jetons dans « Mes jetons ».
 - **Chiffres globaux** sur l'accueil, quand il y aura assez de passages.
 - **Jeton perdu** : déclarer un jeton perdu pour que la chaîne affiche une fin propre.
+- **Jetons numériques**, en plus des jetons physiques :
+  - créés depuis un compte, au plus un jeton numérique jamais transmis à la fois par personne ;
+  - transmis par un **lien de passage à usage unique**, qui expire (par exemple après 7 jours) et que le donneur peut annuler ; en face à face d'abord (QR code affiché sur l'écran du donneur) ;
+  - l'identifiant d'un jeton numérique est public : le saisir permet de consulter, jamais de réclamer ; seul le lien de passage le permet ;
+  - un visage généré à partir de l'identifiant, dans la charte, pour qu'il ressemble à un objet ;
+  - à rediscuter : transmission à distance, lieu d'une bonne action faite à distance, distinction des deux types dans l'historique ;
+  - écarté pour l'instant : prolonger en numérique un jeton physique perdu (s'il est retrouvé, deux jetons vivraient en parallèle avec le même identifiant).
 - **Financement** : dons et vente de jetons, à rediscuter.
 
 ---
