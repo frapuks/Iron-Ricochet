@@ -38,9 +38,11 @@ Principe fondateur : **rien à gagner**. Pas de points, de classement, de badges
 
 ## Hébergement V1
 
-- Raspberry Pi **64 bits** (ARM64) déjà exposé sur Internet par le porteur du projet.
+- Raspberry Pi 4 déjà exposé sur Internet par le porteur du projet, **en 32 bits (ARMv7) pour le moment** ; passage en 64 bits (ARM64) recommandé plus tard.
 - Deux conteneurs Docker : `app` (Next.js `standalone`, avec le planificateur : tirage du jeton du mois par une tâche quotidienne à 00:05 dès que le mois n’en a pas, email quotidien aux admins) et `db` (PostgreSQL, volume persistant).
-- Image construite par GitHub Actions pour `linux/arm64` ; on ne compile pas sur le Pi.
+- Image construite par GitHub Actions pour `linux/arm64` et `linux/arm/v7` ; on ne compile pas sur le Pi. Base Alpine : Node.js 24 n’a plus d’image officielle ARMv7.
+- **Aucun module natif (`.node`) dans l’app** : la construction de l’image échoue s’il y en a un. Pas de `next/image` optimisé (`sharp` est exclu).
+- Au démarrage, `scripts/migrate.mjs` applique les migrations à la place de `prisma migrate deploy` (pas de moteur Prisma en ARMv7). Chaque migration tourne dans une transaction : pas de `CREATE INDEX CONCURRENTLY`.
 - Ports fournis plus tard, via variables d'environnement.
 - Sauvegarde nocturne de la base (`pg_dump`) copiée hors du Pi.
 

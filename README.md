@@ -58,9 +58,9 @@ La CI (GitHub Actions) lance tout cela contre un vrai PostgreSQL sur chaque pull
 
 ## Déploiement
 
-L'application tourne dans deux conteneurs Docker : `app` (Next.js en mode `standalone`, avec un planificateur pour les tâches de nuit et le jeton du mois) et `db` (PostgreSQL). L'image `linux/arm64` est construite par GitHub Actions et publiée sur GitHub Container Registry.
+L'application tourne dans deux conteneurs Docker : `app` (Next.js en mode `standalone`, avec un planificateur pour les tâches de nuit et le jeton du mois) et `db` (PostgreSQL). L'image, pour `linux/arm64` et `linux/arm/v7`, est construite et testée par GitHub Actions, puis publiée sur GitHub Container Registry.
 
-Le guide pas à pas, pour un Raspberry Pi 64 bits derrière un reverse proxy HTTPS, est dans [`docs/deploiement.md`](docs/deploiement.md). Il couvre aussi la sauvegarde nocturne de la base.
+Le guide pas à pas, pour un Raspberry Pi (64 bits de préférence, 32 bits possible) derrière un reverse proxy HTTPS, est dans [`docs/deploiement.md`](docs/deploiement.md). Il couvre aussi la sauvegarde nocturne de la base.
 
 Aucun secret n'est versionné : mots de passe, clés et adresses vont uniquement dans un fichier `.env` ignoré par git (modèle : [`.env.example`](.env.example)).
 

@@ -2,14 +2,17 @@
 
 Ce guide est pour toi, le porteur du projet. L'image Docker est construite par GitHub Actions : on ne compile jamais sur le Pi.
 
-## 1. Vérifier que le Pi est en 64 bits
+## 1. Vérifier le système du Pi
 
 ```bash
-uname -m                    # doit afficher : aarch64
-dpkg --print-architecture   # doit afficher : arm64
+dpkg --print-architecture   # arm64 = 64 bits, armhf = 32 bits
+uname -m                    # aarch64, ou armv7l en 32 bits
+cat /etc/os-release         # version du système
 ```
 
-Si tu vois `armv7l` ou `armhf`, le système est en 32 bits : il faut réinstaller un Raspberry Pi OS 64 bits.
+C'est `dpkg` qui compte : un système 32 bits peut afficher `aarch64` avec `uname -m`.
+
+L'image existe pour les deux, sous le même nom : Docker prend la bonne tout seul. Le 64 bits reste **recommandé**. En 32 bits, il faut un processeur ARMv7 ou plus récent (Pi 2, 3 ou 4 ; pas le Pi 1 ni le premier Pi Zero) et Raspberry Pi OS 11 (Bullseye) ou 12 (Bookworm).
 
 ## 2. Installer Docker
 
@@ -18,6 +21,8 @@ curl -fsSL https://get.docker.com | sh
 sudo usermod -aG docker $USER   # puis déconnecte-toi et reconnecte-toi
 docker compose version
 ```
+
+En 32 bits, Docker 28 est la dernière version publiée pour Raspberry Pi OS : elle suffit, mais elle ne recevra pas les versions suivantes. C'est une raison de plus de passer un jour en 64 bits (section 10).
 
 Conseil : fais tourner la base sur un SSD (USB ou NVMe) plutôt que sur la carte SD, qui s'use vite avec les écritures de PostgreSQL.
 
@@ -153,6 +158,8 @@ docker compose pull && docker compose up -d
 
 Chaque version fusionnée sur `main` (une fois la CI verte) produit une nouvelle image `latest`, aussi taguée `sha-<court>`. Pour figer une version précise, mets `IMAGE_TAG=sha-abc1234` dans `.env`.
 
+Au démarrage, l'app applique elle-même les migrations de la base qui manquent (`scripts/migrate.mjs`). Si l'une échoue, elle est annulée en entier et l'app ne démarre pas : l'erreur est dans `docker compose logs app`.
+
 ## 7. Sauvegarde nocturne
 
 Le script `scripts/backup-db.sh` fait un `pg_dump` dans `BACKUP_DIR`, copie le fichier hors du Pi avec `rclone`, puis garde `BACKUP_KEEP_DAYS` jours de sauvegardes (14 par défaut) **sur le Pi comme sur la copie** : il efface lui-même les plus anciennes des deux côtés. La politique de confidentialité annonce ces 14 jours.
@@ -230,3 +237,15 @@ location / {
     proxy_pass http://127.0.0.1:APP_PORT;
 }
 ```
+
+## 10. Passer le Pi de 32 à 64 bits
+
+Les fichiers de PostgreSQL ne sont **pas compatibles** entre 32 et 64 bits : ne recopie jamais le volume `db-data`, passe par une sauvegarde.
+
+1. Arrête l'app pour que plus rien ne change : `docker compose stop app`.
+2. Lance `scripts/backup-db.sh`, puis copie le fichier `.dump` et le `.env` hors du Pi. Le `.env` contient des secrets : garde-le en lieu sûr.
+3. Sauvegarde aussi le reste du Pi : reverse proxy, certificats, configuration rclone, crontab et autres services.
+4. Installe Raspberry Pi OS 64 bits sur **une autre** carte SD ou un SSD. Garde l'ancienne telle quelle pour pouvoir revenir en arrière.
+5. Refais les sections 2 et 4, avec le même `.env`, puis démarre seulement la base : `docker compose up -d db`.
+6. Restaure la sauvegarde (section 8) : sa dernière commande démarre aussi l'app.
+7. Remets la crontab et la configuration rclone (section 7), puis vérifie le site.

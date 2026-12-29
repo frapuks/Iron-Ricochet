@@ -463,22 +463,22 @@ Règle d'accès : un utilisateur voit l'historique complet d'un jeton s'il exist
 | PWA et notifications | Manifest + service worker, Web Push (protocole VAPID, bibliothèque `web-push`) |
 | Traduction | `next-intl`, textes FR et EN dans des fichiers séparés |
 | Limite de tentatives | Compteur par appareil et adresse IP (ex. Redis ou table en base), 10 identifiants introuvables par heure |
-| Hébergement | V1 : Raspberry Pi du porteur du projet, système 64 bits obligatoire (voir ci-dessous). Plus tard : hébergeur européen (Clever Cloud ou serveur loué) |
+| Hébergement | V1 : Raspberry Pi du porteur du projet, en 32 ou 64 bits (voir ci-dessous). Plus tard : hébergeur européen (Clever Cloud ou serveur loué) |
 | Tâches planifiées | Planificateur dans le conteneur de l'application (tirage du jeton du mois, email quotidien aux admins) |
 
 Le site doit être pensé **mobile d'abord** : la quasi totalité des scans se fera depuis un téléphone.
 
 ### Hébergement de la V1 sur Raspberry Pi
 
-- **Système 64 bits obligatoire** : Raspberry Pi 4 réinstallé en Raspberry Pi OS 64 bits, ou Raspberry Pi 5 (déjà en 64 bits). Le 32 bits est exclu : Node.js ne publie plus de versions pour ARMv7 depuis Node 24, et Prisma ne le prend pas en charge officiellement.
-- Vérification sur le Pi : `uname -m` doit donner `aarch64` et `dpkg --print-architecture` doit donner `arm64`.
+- **Système 64 bits recommandé, 32 bits (ARMv7) accepté** : le Raspberry Pi 4 du porteur du projet reste en 32 bits pour le moment. Node.js et Prisma ne publient plus tout pour ARMv7 : l'image utilise donc le Node.js 24 d'Alpine Linux, et un script du projet applique les migrations à la place du moteur de Prisma.
+- Vérification sur le Pi : `dpkg --print-architecture` donne `arm64` (64 bits) ou `armhf` (32 bits).
 - Le Raspberry Pi est **déjà installé et exposé sur Internet** par le porteur du projet ; l'application doit seulement fournir ses conteneurs.
-- Versions : Node.js 24 LTS, PostgreSQL officiel (image ARM64).
+- Versions : Node.js 24 LTS (paquet Alpine), PostgreSQL officiel.
 - **Deux conteneurs Docker** :
   - `app` : l'application Next.js (mode `standalone`), avec le planificateur des tâches automatiques ;
   - `db` : PostgreSQL, avec ses données dans un volume persistant.
 - Les **ports** seront fournis plus tard par le porteur du projet et configurés par variables d'environnement.
-- L'image de l'application est **construite par GitHub Actions pour l'architecture ARM64**, puis téléchargée par le Pi : on ne compile pas sur le Pi.
+- L'image de l'application est **construite par GitHub Actions pour ARM64 et ARMv7**, démarrée avec une vraie base pour vérification, puis téléchargée par le Pi : on ne compile pas sur le Pi.
 - **Sauvegarde automatique** de la base chaque nuit (`pg_dump`), copiée en dehors du Pi.
 - Recommandé : données sur un SSD plutôt que sur la carte SD.
 - Grâce à Docker, la migration vers un hébergeur (Clever Cloud ou serveur loué) se fera sans réécrire l'application.
@@ -965,7 +965,7 @@ La V1 est découpée en 7 lots. Chaque lot se termine par quelque chose qu'on pe
 - Modèle de données complet de la section 9 (tables V2 comprises : `Photo`, types de passage `don_simple` et `depot`), pour ne pas avoir à le refaire.
 - Charte graphique (section 11) : couleurs, polices, composants de base (boutons, champs, cartes, pastilles, interrupteurs), barre de navigation.
 - Traduction FR / EN avec `next-intl`.
-- Conteneurs Docker `app` et `db`, image ARM64 construite par GitHub Actions, déploiement sur le Raspberry Pi (64 bits), sauvegarde nocturne de la base.
+- Conteneurs Docker `app` et `db`, image ARM64 et ARMv7 construite par GitHub Actions, déploiement sur le Raspberry Pi, sauvegarde nocturne de la base.
 
 **Terminé quand** : le site vide est en ligne, en français et en anglais, avec la barre de navigation.
 
