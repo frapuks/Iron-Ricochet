@@ -7,6 +7,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   allowedDevOrigins: ["127.0.0.1"],
   serverExternalPackages: ["web-push"],
+  // No image optimization: the site does not use next/image, and sharp is a native module that would
+  // tie the standalone output to the architecture of the machine that builds it (see Dockerfile).
+  images: { unoptimized: true },
+  outputFileTracingExcludes: {
+    "**": ["**/node_modules/sharp/**/*", "**/node_modules/@img/**/*"],
+  },
   async headers() {
     return [
       {

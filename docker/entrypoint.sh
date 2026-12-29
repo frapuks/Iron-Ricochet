@@ -1,9 +1,7 @@
 #!/bin/sh
 set -eu
 
-# Apply pending migrations (the Prisma CLI lives in /app/migrate), then start the app.
-cd /app/migrate
-node node_modules/prisma/build/index.js migrate deploy
-
+# Apply pending migrations, then start the app.
 cd /app
+node scripts/migrate.mjs
 exec node server.js

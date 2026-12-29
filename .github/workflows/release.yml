@@ -16,12 +16,46 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  image:
+  # Starts the image on each platform (emulated) with a real database before anything is published.
+  smoke:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - platform: linux/arm64
+            scope: arm64
+          - platform: linux/arm/v7
+            scope: armv7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: docker/setup-qemu-action@v3
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          load: true
+          tags: ricochet:smoke
+          cache-from: type=gha,scope=${{ matrix.scope }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.scope }}
+
+      - run: scripts/smoke-image.sh ricochet:smoke ${{ matrix.platform }}
+
+  image:
+    needs: smoke
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -55,11 +89,13 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          platforms: linux/arm64
+          platforms: linux/arm64,linux/arm/v7
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: |
             ${{ steps.meta.outputs.labels }}
             org.opencontainers.image.revision=${{ steps.sha.outputs.full }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Reuses the layers that the smoke jobs have just tested.
+          cache-from: |
+            type=gha,scope=arm64
+            type=gha,scope=armv7
